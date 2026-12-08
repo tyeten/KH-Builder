@@ -251,6 +251,9 @@ function applyLib(){const del=new Set(LX.del),ids=new Set(BASE.items.map(i=>i.id
  LIB.items=BASE.items.filter(i=>!del.has(i.id)).map(i=>LX.items[i.id]||i).concat(Object.values(LX.items).filter(i=>!ids.has(i.id)&&!del.has(i.id)));
  Object.keys(LI).forEach(k=>delete LI[k]);LIB.items.forEach(i=>LI[i.id]=i);
  CATS=(LX.cats||BASECATS).map(c=>c.slice());LIB.items.forEach(i=>{if(!CATS.some(c=>c[0]===i.category))CATS.push([i.category,'box'])})}
+/* drop browser overrides that only lag behind the built-in library (same model, built-in has the same or more documents), so new built-in documents show up */
+(()=>{let n=0;const strip=o=>{const c={...o};delete c.docs;return JSON.stringify(c)};Object.keys(LX.items).forEach(id=>{const b=BASE.items.find(i=>i.id===id),o=LX.items[id];if(!b)return;
+ const bd=new Set((b.docs||[]).map(d=>d.id));if(strip(o)===strip(b)&&(o.docs||[]).every(d=>bd.has(d.id))){delete LX.items[id];n++}});if(n){try{localStorage.setItem('khs_lib',JSON.stringify(LX))}catch(e){}}})();
 applyLib();
 const isBase=id=>BASE.items.some(i=>i.id===id);
 function libState(id){return!isBase(id)?'New':LX.items[id]?'Edited':'Built-in'}
@@ -428,7 +431,7 @@ function docList(it,edit){const ds=it.docs||[];if(!ds.length)return edit?'<p cla
  return ds.map(d=>'<div class="pe" style="align-items:center"><i class="ti ti-'+(d.kind==='link'?'link':'file-text')+'" style="flex:0 0 22px;font-size:18px;color:var(--ac)"></i>'
   +(edit?'<input class="field" data-dt="title" data-did="'+d.id+'" value="'+esc(d.title)+'" aria-label="Document title"><select class="field" data-dt="type" data-did="'+d.id+'" aria-label="Document type">'+DOCT.map(o=>'<option value="'+o[0]+'"'+(o[0]===d.type?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
    :'<span style="flex:1 1 auto"><span class="chip">'+esc(docTL(d.type))+'</span> '+esc(d.title)+'</span>')
-  +'<span class="muted" style="font-size:12px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px" title="'+esc(d.kind==='link'?d.url:d.file)+'">'+(d.kind==='link'?esc(d.url.replace(/^https?:\/\/(www\.)?/,''))+(d.file?' · copy saved':''):esc(d.file.split('/').pop())+' · '+fmtSize(d.size||0))+'</span>'
+  +'<span class="muted" style="font-size:12px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px" title="'+esc((d.kind==='link'?d.url:d.file)+(d.note?' | '+d.note:''))+'">'+(d.kind==='link'?esc(d.url.replace(/^https?:\/\/(www\.)?/,''))+(d.file?' · copy saved':d.copy===false?' · link only':''):esc(d.file.split('/').pop())+' · '+fmtSize(d.size||0))+'</span>'
   +'<button class="btn sm" data-act="dopen" data-mid="'+esc(it.id)+'" data-did="'+d.id+'"><i class="ti ti-external-link"></i>Open</button>'+(edit?'<button class="btn sm" data-act="drm" data-did="'+d.id+'" aria-label="Remove document"><i class="ti ti-x"></i></button>':'')+'</div>').join('')}
 function docSection(it){const T=DOCT.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
  return'<h3>Documents</h3><div class="card"><p class="muted" style="margin:0 0 10px">Manuals and spec sheets for this model: PDF, Word, images or web pages. Uploads are kept in this browser until you Export library, which puts them in the repo’s manuals folder.</p>'+docList(it,true)
@@ -436,7 +439,7 @@ function docSection(it){const T=DOCT.map(o=>'<option value="'+o[0]+'">'+o[1]+'</
  +'<div class="row"><button class="btn sm pri" data-act="dup"><i class="ti ti-upload"></i>Upload file</button><input class="field" id="durl" style="flex:1;min-width:180px;width:auto" placeholder="https://… link to a manual or web page" aria-label="Document link"><button class="btn sm" data-act="dlink"><i class="ti ti-link"></i>Add link</button></div>'
  +'<input type="file" id="dfile" accept="'+DOCACC+'" hidden></div>'}
 /* manifest of every document: what the parsing module reads (also rebuilt by tools/fetch_manuals.py) */
-function docManifest(){const docs=[];LIB.items.forEach(it=>(it.docs||[]).forEach(d=>docs.push({model:it.id,modelName:it.name,brand:it.brand||'',part:it.model||'',category:it.category,id:d.id,type:d.type,title:d.title,kind:d.kind,file:d.file||null,url:d.url||null,mime:d.mime||null,size:d.size||null,sha256:d.sha256||null,added:d.added||null,fetched:d.fetched||null})));
+function docManifest(){const docs=[];LIB.items.forEach(it=>(it.docs||[]).forEach(d=>docs.push({model:it.id,modelName:it.name,brand:it.brand||'',part:it.model||'',category:it.category,id:d.id,type:d.type,title:d.title,kind:d.kind,copy:d.copy!==false,note:d.note||null,file:d.file||null,url:d.url||null,mime:d.mime||null,size:d.size||null,sha256:d.sha256||null,added:d.added||null,fetched:d.fetched||null})));
  return{app:'kh-manuals',version:1,generated:new Date().toISOString(),docs}}
 async function exportLibZip(){const files={},te=new TextEncoder();const j={version:BASE.version,source:BASE.source,categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:LIB.portTypes,cables:LIB.cables,items:LIB.items};
  files['data/library.json']=JSON.stringify(j,null,1);let miss=0;
