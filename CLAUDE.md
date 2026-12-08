@@ -15,6 +15,7 @@ Categories (Audio, Video, Network, Security Cameras, Computers) -> equipment car
 - Instance `{iid,lib,cname?,cat?,loc?,ports?,img?,imgAR?,pp?,cw?}`; ports are customizable per device (add/remove/reorder/relabel). `S.locs` location list.
 - Graph: absolute cards on a 2400x1800 canvas, SVG lines overlay above cards (z 5), jack dots z 6. Drag jack to another card = picker of matching jacks; drag line end off = remove; onto another jack = move. Add equipment from graph. Category filter. Undo. Auto-arrange (clears waypoints).
 - Image upload per card: enables free placement of jack nodes on the image and card resizing.
+- Zoom/pan: `GZ` (0.25-2, localStorage `khs_z`); `#cv` scrolls `#cvs` (sized 2400*GZ x 1800*GZ), which holds `#cvi` scaled by CSS transform. `cpt(e)` returns unscaled canvas coords, so all drag math stays in canvas units. Popups counter-scale. Ctrl/Cmd+wheel or pinch zooms at the pointer; toolbar -, +, Fit, 100%; keys + - 0. Pan by dragging empty canvas, space+drag, middle button, or one finger on touch.
 - Lines: drag a line to add a waypoint; drag waypoint to move; double-click to remove; popup has cable select, Reset path, Delete. Waypoints are absolute canvas coords (do not follow card moves).
 
 ## Known gaps / ideas
