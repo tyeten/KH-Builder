@@ -1,0 +1,29 @@
+# KH Builder (Kingdom Hall AV Manual Builder)
+
+Single-file vanilla HTML/CSS/JS app. Edit `src/app.html` and `data/library.json`, then run `python3 build.py` to produce `index.html` (the deliverable; library is embedded at the `/*LIB*/` placeholder). No framework or build tooling.
+
+## Product vision
+A dynamic AV instruction-manual builder used by many Kingdom Halls. Each hall describes its gear and connections; a manual (PDF-exportable) is generated from templates and adapts to that setup. The user works one function at a time. Ask pointed questions at each step; offer visual options. The user gives me coding control.
+
+## Current focus: Hall Setup (everything else hidden)
+Categories (Audio, Video, Network, Security Cameras, Computers) -> equipment cards -> per-device jack pages with type-aware connect pull-downs -> drag-and-drop graph editor. Hidden for now: manual reader, PDF export, guided wizard, auto diagram and cable list (old code in `archive/index_v01.html` reader prototype and `archive/index_v02.html` wizard/diagram version). Zoom, Troubleshooting and Equipment care are manual chapters, not part of Setup.
+
+## Implemented rules
+- State `S` in localStorage key `khs`; setup export/import JSON (`app:'kh-setup'`).
+- Port directions in/out/bi (rj45, sfp, PC USB are bi). `dirOK`, `fits`, `candidates` give type-valid free targets in ANY category. One connection per jack on both ends. Connection `{id,a,b,cable,via?}`; `a` = source side.
+- Inputs always on the left, outputs on the right; bi jacks start at bottom of card and jump sides dynamically to match the originating jack.
+- Instance `{iid,lib,cname?,cat?,loc?,ports?,img?,imgAR?,pp?,cw?}`; ports are customizable per device (add/remove/reorder/relabel). `S.locs` location list.
+- Graph: absolute cards on a 2400x1800 canvas, SVG lines overlay above cards (z 5), jack dots z 6. Drag jack to another card = picker of matching jacks; drag line end off = remove; onto another jack = move. Add equipment from graph. Category filter. Undo. Auto-arrange (clears waypoints).
+- Image upload per card: enables free placement of jack nodes on the image and card resizing.
+- Lines: drag a line to add a waypoint; drag waypoint to move; double-click to remove; popup has cable select, Reset path, Delete. Waypoints are absolute canvas coords (do not follow card moves).
+
+## Known gaps / ideas
+- 32 of 34 items with ports are "ports unverified" (from general knowledge, not spec sheets). Verify against manuals.
+- No remove-equipment or add-jack directly on graph cards (only in the device page).
+- Images stored as data URLs in localStorage (~5 MB limit). Image cards may overlap neighbors until Auto-arrange.
+- Waypoints should ideally follow card moves.
+- Docs artifact "Kingdom Hall AV manual: Chapter 1, Audio (draft)" (claude.ai/artifact/CeF2ezQK9CMoqQmmGtMC7r): 7-page draft with {placeholders} and [Review] notes.
+- Source gear list: LDC_LV_AV_Items.xlsx (LDC AV low-voltage supplies).
+
+## Testing
+Playwright headless tests in `tests/` (t2-t8.py; they point to file:///home/claude/index.html and a scratchpad path, so adjust paths). Run Python with `python3 -I`. Load the sample hall via the "Load sample hall" button.
