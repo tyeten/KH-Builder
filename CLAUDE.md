@@ -17,6 +17,7 @@ Categories (Audio, Video, Network, Security Cameras, Computers) -> equipment car
 - Image upload per card: enables free placement of jack nodes on the image and card resizing.
 - Zoom/pan: `GZ` (0.25-2, localStorage `khs_z`); `#cv` scrolls `#cvs` (sized 2400*GZ x 1800*GZ), which holds `#cvi` scaled by CSS transform. `cpt(e)` returns unscaled canvas coords, so all drag math stays in canvas units. Popups counter-scale. Ctrl/Cmd+wheel or pinch zooms at the pointer; toolbar -, +, Fit, 100%; keys + - 0. Pan by dragging empty canvas, space+drag, middle button, or one finger on touch.
 - Lines: drag a line to add a waypoint; drag waypoint to move; double-click to remove; popup has cable select, Reset path, Delete. Waypoints are absolute canvas coords (do not follow card moves).
+- Selection: `SEL` (Set of iids, not saved) shown as `.gc.sel`. Box select = Shift/Ctrl/Cmd+drag on empty canvas, or plain drag when the Select toolbar toggle (`SELM`) is on; plain empty-canvas drag still pans otherwise. Shift/Ctrl/Cmd+click a card toggles it; Ctrl/Cmd+A selects all shown; Esc or a click on empty canvas clears. Cards drag by title or any empty part; dragging a selected card moves the whole group (clamped to the canvas) plus waypoints of lines whose both ends are in the group. Undo (`snap`) now stores conns and positions, and card moves are undoable.
 
 ## Known gaps / ideas
 - 32 of 34 items with ports are "ports unverified" (from general knowledge, not spec sheets). Verify against manuals.
