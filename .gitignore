@@ -16,3 +16,6 @@ Thumbs.db
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Equipment documents are kept, images included
+!manuals/**

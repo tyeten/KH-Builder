@@ -143,7 +143,7 @@ function xBook(sheets){const W='http://schemas.openxmlformats.org/spreadsheetml/
  sheets.forEach((s,k)=>f['xl/worksheets/sheet'+(k+1)+'.xml']=xSheet(s.rows,s.o));return zipStore(f)}
 let CRCT=null;function crc32(b){if(!CRCT){CRCT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c}}let c=0xFFFFFFFF;for(let k=0;k<b.length;k++)c=CRCT[(c^b[k])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
- Object.keys(files).forEach(name=>{const nb=te.encode(name),data=te.encode(files[name]),crc=crc32(data),h=new DataView(new ArrayBuffer(30));
+ Object.keys(files).forEach(name=>{const nb=te.encode(name),data=files[name] instanceof Uint8Array?files[name]:te.encode(files[name]),crc=crc32(data),h=new DataView(new ArrayBuffer(30));
   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
   parts.push(new Uint8Array(h.buffer),nb,data);
   const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
@@ -234,6 +234,7 @@ function devPage(id){
  +'<h1>'+esc(iname(i))+'</h1><div class="row" style="margin-bottom:8px"><span class="chip">'+esc(cat(i))+'</span>'+(PS.length&&!L.portsVerified&&!i.ports?'<span class="chip w">Jacks not verified yet</span>':'')+'</div><div style="margin:8px 0 6px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Where it lives</label>'+locSelect(i)+'</div>'+(L.notes?'<p class="muted" style="margin:0 0 6px">'+esc(L.notes)+'</p>':'')
  +(PS.length?sec('Inputs',by('in'))+sec('Outputs',by('out'))+sec('Two-way jacks',by('bi')):'<p class="muted">This item has no jacks yet. Use Customize jacks to add some.</p>')
  +'<div style="margin-top:16px"><button class="btn'+(EJ[i.iid]||!PS.length?' on':'')+'" data-act="tpe" data-id="'+i.iid+'"><i class="ti ti-adjustments"></i>Customize jacks</button></div>'+(EJ[i.iid]||!PS.length?portEditor(i):'')
++((L.docs||[]).length?'<h3>Documents</h3><div class="card">'+docList(L,false)+'<button class="btn sm link" data-act="go" data-to="#/lib/'+encodeURIComponent(i.lib)+'">Manage in Equipment Configurator</button></div>':'')
 +'<h3>Equipment image</h3><div class="card">'+(hasImg(i)?'<img src="'+esc(i.img)+'" alt="" style="width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin-bottom:10px;background:#fff">':'<p class="muted" style="margin:0 0 10px">Add a photo or drawing of this item. In the graphical editor you can then drag each jack to its place on the image.</p>')+'<div class="row"><button class="btn" data-act="imgrep" data-id="'+i.iid+'"><i class="ti ti-upload"></i>'+(hasImg(i)?'Replace image':'Upload image')+'</button>'+(hasImg(i)?'<button class="btn" data-act="imgrst" data-id="'+i.iid+'">Reset jack positions</button><button class="btn" data-act="imgsz" data-id="'+i.iid+'">Reset card size</button><button class="btn" data-act="imgrm" data-id="'+i.iid+'"><i class="ti ti-trash"></i>Remove image</button>':'')+'</div></div>'
   +'<div style="margin-top:20px"><button class="btn" data-act="rmdev" data-id="'+i.iid+'"><i class="ti ti-trash"></i>Remove from hall</button></div>'}
 
@@ -314,7 +315,7 @@ function libPage(){
   return'<h3 class="row" style="gap:6px"><i class="ti ti-'+esc(c[1])+'" style="color:var(--ac)"></i>'+esc(c[0])+'<span class="muted">'+its.length+'</span></h3><div class="card" style="padding:4px 14px">'+(its.length?its.map(i=>lrow(i)).join(''):'<p class="muted" style="margin:10px 0">No models yet.</p>')+'</div>'}).join('')
  +(delB.length?'<h3>Deleted built-in models</h3><div class="card" style="padding:4px 14px">'+delB.map(i=>'<div class="jack row" style="justify-content:space-between"><span>'+esc(i.name)+' <span class="muted">('+esc(i.category)+')</span></span><button class="btn sm" data-act="lrestore" data-id="'+esc(i.id)+'"><i class="ti ti-arrow-back-up"></i>Restore</button></div>').join('')+'</div>':'')
  +catEditor()
- +'<input type="file" id="limpf" accept=".json,application/json" hidden>'}
+ +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden>'}
 function catEditor(){const ic=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n.replace(/-/g,' '))+'</option>').join('');
  return'<h3>Categories</h3><div class="card"><p class="muted" style="margin:0 0 10px">The categories on the Hall setup page, in this order. A category must be empty before you delete it.</p>'
  +CATS.map((c,k)=>{const n=LIB.items.filter(i=>i.category===c[0]).length;return'<div class="pe" style="align-items:center"><i class="ti ti-'+esc(c[1])+'" style="font-size:20px;color:var(--ac);flex:0 0 24px"></i><input class="field" data-cn="'+k+'" value="'+esc(c[0])+'" aria-label="Category name"><select class="field" data-ci="'+k+'" aria-label="Icon">'+ic(c[1])+'</select><span class="muted" style="font-size:13px;flex:0 0 auto">'+n+' model'+(n===1?'':'s')+'</span><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="-1" aria-label="Move up"'+(k?'':' disabled')+'><i class="ti ti-arrow-up"></i></button><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="1" aria-label="Move down"'+(k<CATS.length-1?'':' disabled')+'><i class="ti ti-arrow-down"></i></button><button class="btn sm" data-act="crm" data-k="'+k+'" aria-label="Delete category"><i class="ti ti-trash"></i></button></div>'}).join('')
@@ -334,6 +335,7 @@ function libEditPage(id){const it=LI[id];if(!it)return libPage();const st=libSta
   +'<button class="btn sm" data-act="ljrm" data-k="'+k+'" aria-label="Remove jack"><i class="ti ti-x"></i></button></div>').join(''):'<p class="muted" style="margin:0 0 8px">No jacks. Passive items like wall plates still need jacks to connect.</p>')
  +'<h3 style="margin-top:14px">Add a jack</h3><div class="pe"><input class="field" id="lnpl" placeholder="Name, e.g. HDMI in 2" aria-label="New jack name"><select class="field" id="lnpt" aria-label="New jack type">'+T('xlr')+'</select><select class="field" id="lnpd" aria-label="New jack direction">'+D('in')+'</select><button class="btn sm pri" data-act="ljadd"><i class="ti ti-plus"></i>Add</button></div>'
  +'<label class="row" style="margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" data-lf="portsVerified"'+(it.portsVerified?' checked':'')+'>Jacks checked against the manual or spec sheet</label></div>'
+ +docSection(it)
  +'<h3>Image</h3><div class="card">'+(hasImg(it)?'<img src="'+esc(it.img)+'" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-bottom:10px;background:#fff">':'<p class="muted" style="margin:0 0 10px">Optional. Every card of this model shows it, and you place the jacks on it in the graphical editor.</p>')
  +'<div class="row"><button class="btn" data-act="lphoto"><i class="ti ti-upload"></i>'+(hasImg(it)?'Replace image':'Upload image')+'</button>'+(hasImg(it)?'<button class="btn" data-act="lphotorm">Remove image</button>'+(it.pp?'<button class="btn" data-act="lpprst">Reset jack positions</button>':''):'')+'</div></div>'
  +'<input type="file" id="lphf" accept="image/*" hidden>'
@@ -343,10 +345,14 @@ const curLib=()=>{const m=(location.hash||'').match(/^#\/lib\/(.+)$/);return m?d
 function newModelId(n){const b=String(n||'model').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'model';let id='u_'+b,k=2;while(LI[id]||LX.items[id]||isBase(id))id='u_'+b+'_'+(k++);return id}
 /* returns true when it handled the action */
 function libAct(a,d,t){const id=curLib();
- if(a==='lexp')exportLib();
+ if(a==='lexp')exportLibZip();
+ else if(a==='dopen')openDoc(d.mid,d.did);
+ else if(a==='dfup')$('#dfile').click();
+ else if(a==='dlink')addDocLink(id,$('#durl').value,$('#dty').value,$('#dti').value.trim());
+ else if(a==='drm'){const dd=(LI[id].docs||[]).find(x=>x.id===d.did);if(!dd||!twice('drm'+d.did,'This removes “'+dd.title+'” from the model.'))return true;if(dd.kind==='file')docDel(dd.id);editItem(id,it=>it.docs=it.docs.filter(x=>x.id!==d.did));render()}
  else if(a==='limp')$('#limpf').click();
  else if(a==='lnew'){const c=LCAT||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');LX.items[nid2]={id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]};saveLib();applyLib();location.hash='#/lib/'+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
- else if(a==='ldup'){const it=JSON.parse(JSON.stringify(LI[id])),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;LX.items[nid2]=it;saveLib();applyLib();location.hash='#/lib/'+encodeURIComponent(nid2);toast('Copy created')}
+ else if(a==='ldup'){const it=JSON.parse(JSON.stringify(LI[id])),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.file){c.file=c.file.replace('manuals/'+id+'/','manuals/'+nid2+'/');docGet(dd.id).then(b=>{if(b)docPut(c.id,b)})}return c});if(!it.docs.length)delete it.docs;LX.items[nid2]=it;saveLib();applyLib();location.hash='#/lib/'+encodeURIComponent(nid2);toast('Copy created')}
  else if(a==='lreset'){if(!twice('lr'+id,'This puts back the built-in name, details and jacks for this model.'))return true;delete LX.items[id];saveLib();applyLib();prune();save();render();toast('Model reset to built-in')}
  else if(a==='ldel'){const u=usesOf(id);if(!twice('ld'+id,u?'This model is placed '+u+' time'+(u>1?'s':'')+' in your hall; those cards and their connections will be removed.':'This deletes the model from the library.'))return true;
   S.inst.filter(i=>i.lib===id).map(i=>i.iid).forEach(dropInst);delete LX.items[id];if(isBase(id)&&!LX.del.includes(id))LX.del.push(id);saveLib();applyLib();save();location.hash='#/lib';toast(isBase(id)?'Model deleted. You can restore it at the bottom of the list.':'Model deleted.')}
@@ -374,17 +380,77 @@ function libChange(t,d){const id=curLib();
  if(d.lj==='phantom'){editItem(id,it=>{const p=it.ports[+d.k];if(t.checked)p.phantom=true;else delete p.phantom});return true}
  if(d.lj==='type'||d.lj==='dir'){editItem(id,it=>it.ports[+d.k][d.lj]=t.value);render();return true}
  if(d.lj==='label')return true;
+ if(d.dt==='type'){editItem(id,it=>{const x=it.docs.find(q=>q.id===d.did);if(x)x.type=t.value});return true}
+ if(d.dt==='title')return true;
  if(d.lcat!==undefined){LCAT=t.value;render();return true}
  if(d.ci!==undefined){const c=CATS.map(x=>x.slice());c[+d.ci][1]=t.value;LX.cats=c;saveLib();applyLib();render();return true}
  if(d.cn!==undefined){renameCat(+d.cn,t.value);return true}
  if(t.id==='lphf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.78),ar=c.height/c.width;editItem(id,it=>{it.img=url;it.imgAR=ar});render();toast('Image saved on the model and its cards.')};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f);return true}
- if(t.id==='limpf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.items))throw 0;const n=importLib(j);render();toast(n+' model'+(n===1?'':'s')+' imported')}catch(x){toast('That isn’t a library file.')}};r.readAsText(f);return true}
+ if(t.id==='dfile'){const f=t.files[0];t.value='';if(f)addDocFile(id,f,$('#dty').value,$('#dti').value.trim());return true}
+ if(t.id==='limpf'){const f=t.files[0];t.value='';if(!f)return true;if(/\.zip$/i.test(f.name)){f.arrayBuffer().then(importLibZip);return true}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.items))throw 0;const n=importLib(j);render();toast(n+' model'+(n===1?'':'s')+' imported')}catch(x){toast('That isn’t a library file.')}};r.readAsText(f);return true}
  return false}
 function libInput(t,d){const id=curLib();
  if(d.lq!==undefined){LQ=t.value;const pos=t.selectionStart;render();const f=document.querySelector('[data-lq]');if(f){f.focus();f.setSelectionRange(pos,pos)}return true}
  if(d.lf&&d.lf!=='category'&&d.lf!=='portsVerified'){editItem(id,it=>it[d.lf]=t.value);if(d.lf==='name'){const h=$('#lname');if(h)h.textContent=t.value}return true}
+ if(d.dt==='title'){editItem(id,it=>{const x=it.docs.find(q=>q.id===d.did);if(x)x.title=t.value});return true}
  if(d.lj==='label'){editItem(id,it=>it.ports[+d.k].label=t.value);return true}
  return false}
+
+/* ---------- model documents (manuals) ---------- */
+/* item.docs: [{id,type,title,kind:'file'|'link',url?,file?,mime?,size?,sha256?,added,fetched?}]. type is one of DOCT.
+   Uploaded files: the bytes live in IndexedDB (db kh-docs, store files, key doc id) while you work; file is the repo path
+   manuals/<model-id>/<type>-<slug>.<ext>. Export library downloads kh-library.zip = data/library.json + manuals/... + manuals/index.json;
+   unzip it at the repo root. tools/fetch_manuals.py downloads linked documents into manuals/ and rebuilds manuals/index.json.
+   Opening a file doc: IndexedDB copy first, else the repo path relative to index.html. */
+const DOCT=[['manual','User manual'],['spec','Spec sheet'],['quick','Quick start'],['install','Install guide'],['other','Other']];
+const DOCACC='.pdf,.doc,.docx,.rtf,.odt,.txt,.htm,.html,.mht,.mhtml,.png,.jpg,.jpeg,.gif,.webp,image/*,application/pdf';
+const docTL=t=>(DOCT.find(x=>x[0]===t)||DOCT[4])[1];
+let DBP=null;function docDB(){if(!DBP)DBP=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no IndexedDB'));const r=indexedDB.open('kh-docs',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return DBP}
+function docPut(id,blob){return docDB().then(db=>new Promise((ok,no)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(blob,id);t.oncomplete=ok;t.onerror=()=>no(t.error)}))}
+function docGet(id){return docDB().then(db=>new Promise((ok,no)=>{const r=db.transaction('files').objectStore('files').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})).catch(()=>null)}
+function docDel(id){return docDB().then(db=>new Promise(ok=>{const t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=ok;t.onerror=ok})).catch(()=>{})}
+const slugF=s=>String(s||'document').toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'document';
+function docPath(mid,type,name,ext,docs){let b='manuals/'+mid+'/'+type+'-'+slugF(name),p=b+ext,k=2;while(docs.some(d=>d.file===p))p=b+'-'+(k++)+ext;return p}
+async function sha256(buf){try{const h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function addDocFile(mid,f,type,title){const ext=(f.name.match(/\.[A-Za-z0-9]+$/)||[''])[0].toLowerCase(),buf=await f.arrayBuffer(),id='d'+nid();
+ const d={id,type,title:title||f.name.replace(/\.[A-Za-z0-9]+$/,''),kind:'file',file:docPath(mid,type,title||f.name,ext,LI[mid].docs||[]),mime:f.type||'',size:f.size,sha256:await sha256(buf),added:new Date().toISOString().slice(0,10)};
+ try{await docPut(id,new Blob([buf],{type:f.type}))}catch(e){toast('This browser couldn’t store the file.');return}
+ editItem(mid,it=>(it.docs=it.docs||[]).push(d));render();toast('Document added')}
+function addDocLink(mid,url,type,title){url=url.trim();if(!/^https?:\/\/\S+$/i.test(url))return toast('Enter a web address that starts with http:// or https://');
+ let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
+ editItem(mid,it=>(it.docs=it.docs||[]).push({id:'d'+nid(),type,title:title||docTL(type)+(host?' ('+host+')':''),kind:'link',url,added:new Date().toISOString().slice(0,10)}));render();toast('Link added. Run tools/fetch_manuals.py to keep a copy in the repo.')}
+async function openDoc(mid,did){const d=(LI[mid].docs||[]).find(x=>x.id===did);if(!d)return;const w=window.open('about:blank','_blank');
+ if(d.kind==='link'){if(w)w.location=d.url;return}
+ const b=await docGet(d.id);if(b){const u=URL.createObjectURL(b);if(w)w.location=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}else if(w)w.location=d.file}
+function docList(it,edit){const ds=it.docs||[];if(!ds.length)return edit?'<p class="muted" style="margin:0 0 10px">No documents yet.</p>':'';
+ return ds.map(d=>'<div class="pe" style="align-items:center"><i class="ti ti-'+(d.kind==='link'?'link':'file-text')+'" style="flex:0 0 22px;font-size:18px;color:var(--ac)"></i>'
+  +(edit?'<input class="field" data-dt="title" data-did="'+d.id+'" value="'+esc(d.title)+'" aria-label="Document title"><select class="field" data-dt="type" data-did="'+d.id+'" aria-label="Document type">'+DOCT.map(o=>'<option value="'+o[0]+'"'+(o[0]===d.type?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
+   :'<span style="flex:1 1 auto"><span class="chip">'+esc(docTL(d.type))+'</span> '+esc(d.title)+'</span>')
+  +'<span class="muted" style="font-size:12px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px" title="'+esc(d.kind==='link'?d.url:d.file)+'">'+(d.kind==='link'?esc(d.url.replace(/^https?:\/\/(www\.)?/,''))+(d.file?' · copy saved':''):esc(d.file.split('/').pop())+' · '+fmtSize(d.size||0))+'</span>'
+  +'<button class="btn sm" data-act="dopen" data-mid="'+esc(it.id)+'" data-did="'+d.id+'"><i class="ti ti-external-link"></i>Open</button>'+(edit?'<button class="btn sm" data-act="drm" data-did="'+d.id+'" aria-label="Remove document"><i class="ti ti-x"></i></button>':'')+'</div>').join('')}
+function docSection(it){const T=DOCT.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
+ return'<h3>Documents</h3><div class="card"><p class="muted" style="margin:0 0 10px">Manuals and spec sheets for this model: PDF, Word, images or web pages. Uploads are kept in this browser until you Export library, which puts them in the repo’s manuals folder.</p>'+docList(it,true)
+ +'<div class="pe" style="margin-top:10px"><select class="field" id="dty" aria-label="Document type" style="flex:0 0 140px">'+T+'</select><input class="field" id="dti" placeholder="Title (optional)" aria-label="Document title"></div>'
+ +'<div class="row"><button class="btn sm pri" data-act="dup"><i class="ti ti-upload"></i>Upload file</button><input class="field" id="durl" style="flex:1;min-width:180px;width:auto" placeholder="https://… link to a manual or web page" aria-label="Document link"><button class="btn sm" data-act="dlink"><i class="ti ti-link"></i>Add link</button></div>'
+ +'<input type="file" id="dfile" accept="'+DOCACC+'" hidden></div>'}
+/* manifest of every document: what the parsing module reads (also rebuilt by tools/fetch_manuals.py) */
+function docManifest(){const docs=[];LIB.items.forEach(it=>(it.docs||[]).forEach(d=>docs.push({model:it.id,modelName:it.name,brand:it.brand||'',part:it.model||'',category:it.category,id:d.id,type:d.type,title:d.title,kind:d.kind,file:d.file||null,url:d.url||null,mime:d.mime||null,size:d.size||null,sha256:d.sha256||null,added:d.added||null,fetched:d.fetched||null})));
+ return{app:'kh-manuals',version:1,generated:new Date().toISOString(),docs}}
+async function exportLibZip(){const files={},te=new TextEncoder();const j={version:BASE.version,source:BASE.source,categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:LIB.portTypes,cables:LIB.cables,items:LIB.items};
+ files['data/library.json']=JSON.stringify(j,null,1);let miss=0;
+ for(const it of LIB.items)for(const d of(it.docs||[]))if(d.kind==='file'){const b=await docGet(d.id);if(b)files[d.file]=new Uint8Array(await b.arrayBuffer());else miss++}
+ files['manuals/index.json']=JSON.stringify(docManifest(),null,1);
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([zipStore(files)],{type:'application/zip'}));el.download='kh-library.zip';document.body.appendChild(el);el.click();el.remove();
+ toast('Library exported. Unzip kh-library.zip at the repo root.'+(miss?' '+miss+' file'+(miss>1?'s were':' was')+' not in this browser and are expected in the repo already.':''))}
+/* read a stored (uncompressed) zip, like the ones exportLibZip writes */
+function unzipStore(buf){const v=new DataView(buf),td=new TextDecoder(),out={};let p=0;
+ while(p+30<=buf.byteLength&&v.getUint32(p,true)===0x04034b50){const m=v.getUint16(p+8,true),n=v.getUint32(p+18,true),fl=v.getUint16(p+26,true),xl=v.getUint16(p+28,true),name=td.decode(new Uint8Array(buf,p+30,fl)),s=p+30+fl+xl;
+  if(m!==0)throw new Error('compressed');out[name]=new Uint8Array(buf.slice(s,s+n));p=s+n}return out}
+async function importLibZip(buf){let z;try{z=unzipStore(buf)}catch(e){return toast(e.message==='compressed'?'That zip is compressed. Import the kh-library.zip exported here, or its data/library.json.':'That isn’t a library zip.')}
+ const lj=z['data/library.json']||z['library.json'];if(!lj)return toast('No data/library.json in that zip.');const j=JSON.parse(new TextDecoder().decode(lj));let nf=0;
+ for(const it of j.items||[])for(const d of it.docs||[])if(d.kind==='file'&&z[d.file]){await docPut(d.id,new Blob([z[d.file]],{type:d.mime||''}));nf++}
+ const n=importLib(j);render();toast(n+' models and '+nf+' document file'+(nf===1?'':'s')+' imported')}
 
 /* ---------- graph ---------- */
 const GWI=300,GW=220,GH=36,GR=22,GP=8,MAXV=10;
