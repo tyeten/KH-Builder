@@ -754,10 +754,10 @@ function sample(){S.hall=S.hall||'Sample Kingdom Hall';S.inst=[];S.conns=[];S.po
  const[furman]=mk('furman_m8x2'),[toa]=mk('toa_a824d'),[b01]=mk('toa_b01f'),[rx1,rx2]=mk('shure_blx24r',2),[tx1,tx2]=mk('shure_blx_tx',2),[p2]=mk('plate_xlr2'),[m1,m2]=mk('sm58',2),[vol]=mk('at35d'),[spk]=mk('atlas_fap42t'),[uca]=mk('uca222'),[ltx]=mk('listen_tx'),[lant]=mk('listen_ant'),
  [pc]=mk('hp_elite'),[cam]=mk('usbcam'),[h2s]=mk('bmd_h2s'),[dist]=mk('bmd_dist'),[s2h]=mk('bmd_s2h'),[d65]=mk('disp65'),[conf]=mk('conf24'),[udm]=mk('udm'),[usw]=mk('usw24'),[ap]=mk('u7pro'),[unvr]=mk('unvr'),[g6]=mk('g6');
  const L=(a,pa,b,pb)=>addConn(a+'|'+pa,b+'|'+pb);
- L(tx1,'rf',rx1,'rf');L(tx2,'rf',rx2,'rf');L(rx1,'xlr',toa,'scr1');L(rx2,'xlr',toa,'scr2');L(m1,'xlr',p2,'front1');L(m2,'xlr',p2,'front2');L(p2,'back1',b01,'wire');L(b01,'xlr',toa,'in1');
- L(pc,'usb1',uca,'usb');L(uca,'rca1',toa,'line1');L(toa,'spk',vol,'in');L(vol,'out',spk,'in');L(ltx,'ant',lant,'ant');
+ L(tx1,'rf',rx1,'rf');L(tx2,'rf',rx2,'rf');L(rx1,'xlr',toa,'scr1');L(rx2,'xlr',toa,'pimxf25nnw1');L(m1,'xlr',p2,'front1');L(m2,'xlr',p2,'front2');L(p2,'back1',b01,'pimxf9b9mh1');L(b01,'mod',toa,'scr2');
+ L(pc,'usb1',uca,'usb');L(toa,'pimxf3bek31',uca,'pimxf3cuoz3');L(toa,'spk',vol,'in');L(vol,'out',spk,'in');L(ltx,'ant',lant,'ant');
  L(pc,'hdmi',h2s,'hdmi');L(h2s,'sdi',dist,'in');L(dist,'out1',s2h,'sdi');L(s2h,'hdmi',d65,'hdmi');L(pc,'dp1',conf,'dp');L(pc,'usb2',cam,'usb');
- L(udm,'lan1',usw,'port1');L(usw,'port2',ap,'eth');L(usw,'port3',unvr,'eth');L(usw,'port4',g6,'eth');
+ L(udm,'lan1',usw,'port1');L(usw,'port2',ap,'eth');L(usw,'sfp1',unvr,'eth');L(usw,'port4',g6,'eth');
  arrange()}
 
 function render(){
