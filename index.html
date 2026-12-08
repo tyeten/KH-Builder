@@ -84,7 +84,7 @@ const TC={xlr:'#185FA5',xlr_scr:'#378ADD',rca:'#D85A30',ts:'#993C1D',mini:'#BA75
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=load(),UNDO=[],PEND=null,uid=0,GEXP={};
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem('khs')||'null')}catch(e){}s=s||{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];return s}
-let warned=false;function save(){try{localStorage.setItem('khs',JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
+let warned=false;function save(){let out=S;if(typeof syncModels==='function'){syncModels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}try{localStorage.setItem('khs',JSON.stringify(out))}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
 function toast(m,act,fn){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{fn();d.remove()};d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),act?6000:3200)}
 let armed={};function twice(k,m){if(armed[k]){delete armed[k];return true}armed[k]=1;toast(m+' Tap again to confirm.');setTimeout(()=>delete armed[k],4000);return false}
 function nid(){return'i'+Date.now().toString(36)+(++uid)}
@@ -187,6 +187,7 @@ function home(){
  return'<div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px">KH Builder</div><div class="row" style="justify-content:space-between;align-items:center"><h1>Hall setup</h1><button class="btn pri" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Graphical editor</button></div><p class="muted" style="margin:0 0 14px">Add your equipment by category, then connect it jack by jack or on the graphical editor.</p>'
  +'<div class="card" style="margin-bottom:6px"><label class="muted" style="display:block;margin-bottom:4px">Hall name</label><input class="field" data-hall value="'+esc(S.hall)+'" placeholder="Maple Street Kingdom Hall"></div>'
  +locCard()
+ +(MIG?'<div class="call" style="margin-top:12px"><b style="font-weight:500">Your cards are now linked to their models.</b> '+(MIG.models.length?'Cards of '+esc(MIG.models.join(', '))+' had different jacks from each other; each model kept the jacks of its most-connected card. ':'')+(MIG.lost?MIG.lost+' connection'+(MIG.lost>1?'s':'')+' to jacks that no longer exist were removed. ':'')+'<button class="btn sm" data-act="migok" style="margin-left:6px">Got it</button></div>':'')
  +(PEND?'<div class="card" style="margin:12px 0"><b style="font-weight:500">Import '+esc(PEND.hall||'this setup')+'?</b><p class="muted" style="margin:4px 0 10px">This replaces the setup on this device.</p><div class="row"><button class="btn pri" data-act="pok">Replace</button><button class="btn" data-act="pno">Cancel</button></div></div>':'')
  +'<div class="grid">'+CATS.map(c=>{const n=S.inst.filter(i=>cat(i)===c[0]).length;return'<div class="card tile" data-act="go" data-to="#/cat/'+encodeURIComponent(c[0])+'"><i class="ti ti-'+c[1]+'"></i><b>'+esc(c[0])+'</b><span class="muted">'+n+' item'+(n===1?'':'s')+'</span></div>'}).join('')
  +'</div>'
@@ -222,10 +223,10 @@ function ownPorts(i){if(!i.ports)i.ports=JSON.parse(JSON.stringify(lib(i).ports)
 function prune(){const n0=S.conns.length;S.conns=S.conns.filter(c=>{const A=portOf(c.a),B=portOf(c.b);if(!A||!B)return false;const f=fits(A.p.type,B.p.type);if(!dirOK(A.p,B.p)||!f.length)return false;if(!f.some(k=>k.id===c.cable))c.cable=f[0].id;return true});return n0-S.conns.length}
 function portEditor(i){
  const T=sel=>Object.keys(PTL).map(t=>'<option value="'+t+'"'+(t===sel?' selected':'')+'>'+esc(PTL[t])+'</option>').join(''),D=sel=>DIRL.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
- return'<div class="card" style="margin-top:10px"><p class="muted" style="margin:0 0 10px">Rename, retype, or remove any jack, or add your own. Drag the handle to reorder. Changes apply to this item only.</p>'
+ return'<div class="card" style="margin-top:10px"><p class="muted" style="margin:0 0 10px">Rename, retype, or remove any jack, or add your own. Drag the handle to reorder. Changes apply to the model, so every card of it and the Equipment Configurator update too.</p>'
  +ports(i).map(p=>'<div class="pe" data-row="'+esc(p.id)+'"><span class="grip" data-grip data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" title="Drag to reorder"><i class="ti ti-grip-vertical"></i></span><input class="field" data-pe="label" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" value="'+esc(p.label)+'" aria-label="Jack name"><select class="field" data-pe="type" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" aria-label="Jack type">'+T(p.type)+'</select><select class="field" data-pe="dir" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" aria-label="Direction">'+D(p.dir)+'</select>'+(SIGT.has(p.type)?'<div class="pe2"><span class="muted">Signal</span><select class="field sg" data-pe="sig" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" aria-label="Signal level">'+SIGL.map(o=>'<option value="'+o[0]+'"'+(o[0]===(p.sig||'')?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+(PHT.has(p.type)?'<label class="ph" title="Phantom power"><input type="checkbox" data-pe="phantom" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'"'+(p.phantom?' checked':'')+'>Phantom power</label>':'')+'</div>':'')+'<button class="btn sm" data-act="rmp" data-id="'+i.iid+'" data-pid="'+esc(p.id)+'" aria-label="Remove jack"><i class="ti ti-trash"></i></button></div>').join('')
  +'<h3 style="margin-top:14px">Add a jack</h3><div class="pe"><input class="field" id="npl" placeholder="Name, e.g. HDMI in 2" aria-label="New jack name"><select class="field" id="npt" aria-label="New jack type">'+T('hdmi')+'</select><select class="field" id="npd" aria-label="New jack direction">'+D('in')+'</select><button class="btn sm pri" data-act="addp" data-id="'+i.iid+'"><i class="ti ti-plus"></i>Add</button></div>'
- +(i.ports&&i.lib!=='custom'?'<div style="margin-top:12px"><button class="btn sm" data-act="resetp" data-id="'+i.iid+'"><i class="ti ti-arrow-back-up"></i>Reset to library jacks</button></div>':'')+'</div>'}
+ +'<div style="margin-top:12px"><button class="btn sm" data-act="go" data-to="#/lib/'+encodeURIComponent(i.lib)+'"><i class="ti ti-settings"></i>Open in Equipment Configurator</button></div></div>'}
 function devPage(id){
  const i=S.inst.find(x=>x.iid===id);if(!i)return home();const L=lib(i),PS=ports(i),cm=connMap(),by=d=>PS.filter(p=>p.dir===d);
  const sec=(t,ps)=>ps.length?'<h3>'+t+'</h3><div class="card" style="padding:4px 14px">'+ps.map(p=>jackRow(i,p,cm)).join('')+'</div>':'';
@@ -252,7 +253,7 @@ applyLib();
 const isBase=id=>BASE.items.some(i=>i.id===id);
 function libState(id){return!isBase(id)?'New':LX.items[id]?'Edited':'Built-in'}
 /* copy a model into the overrides and change it */
-function editItem(id,fn){const cur=LI[id];if(!cur)return;const it=LX.items[id]||JSON.parse(JSON.stringify(cur));fn(it);LX.items[id]=it;saveLib();applyLib();const n=prune();save();if(n)toast(n+' connection'+(n>1?'s':'')+' removed because a jack no longer matches.')}
+function editItem(id,fn){const cur=LI[id];if(!cur)return;const it=LX.items[id]||JSON.parse(JSON.stringify(cur));fn(it);LX.items[id]=it;saveLib();applyLib();save();const n=LASTPRUNE;if(n)toast(n+' connection'+(n>1?'s':'')+' removed because a jack no longer matches.')}
 function usesOf(id){return S.inst.filter(i=>i.lib===id).length}
 function newInst(lb){return{iid:nid(),lib:lb}}
 function libFileName(){return'library.json'}
@@ -264,20 +265,53 @@ function importLib(j){const n0=Object.keys(LX.items).length;(j.items||[]).forEac
 /* models a setup file needs that aren't built in (new or edited ones) */
 function setupLib(){const used=new Set(S.inst.map(i=>i.lib)),o={};used.forEach(id=>{if(LX.items[id])o[id]=LX.items[id]});return o}
 function mergeSetupLib(m){if(!m)return 0;let n=0;Object.keys(m).forEach(id=>{if(!LI[id]){LX.items[id]=m[id];LX.del=LX.del.filter(x=>x!==id);n++}});if(n){saveLib();applyLib()}return n}
+/* cards and models are one record: MF fields (jacks, image, jack positions on the image, image card width) live on the model and are mirrored onto every card of it.
+   save() runs syncModels(): a card whose MF differs from what it last synced (SYNC[iid]) pushes into the model (LX override), then every card pulls the model.
+   migrateModels() (load, setup import): turns old custom gear into models and copies older per-card customizations into their model (most-connected card wins) */
+const MF=['ports','img','imgAR','pp','cw'],cl=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));let SYNC={},SYNCING=false;
+function mfOf(o){const r={};MF.forEach(k=>{if(o[k]!==undefined&&o[k]!==null)r[k]=o[k]});return r}
+function setMF(o,v){MF.forEach(k=>{if(k==='ports'&&!v.ports)return;if(v[k]!==undefined)o[k]=cl(v[k]);else delete o[k]})}
+function syncModels(){if(SYNCING)return;SYNCING=true;let ch=false;
+ S.inst.forEach(i=>{const L=LI[i.lib],sy=SYNC[i.iid];if(!L||!sy||sy.lib!==i.lib)return;const v=mfOf(i);if(!v.ports)v.ports=L.ports;const j=JSON.stringify(v);if(j===sy.j||j===JSON.stringify(mfOf(L)))return;
+  const it=LX.items[i.lib]||cl(L);setMF(it,v);LX.items[i.lib]=it;ch=true;applyLib()});
+ if(ch)saveLib();
+ let pulled=ch;S.inst.forEach(i=>{const L=LI[i.lib];if(!L)return;const b=JSON.stringify(mfOf(i));setMF(i,mfOf(L));const a=JSON.stringify(mfOf(i));if(a!==b)pulled=true;SYNC[i.iid]={lib:i.lib,j:a}});
+ LASTPRUNE=pulled?prune():0;SYNCING=false}
+let LASTPRUNE=0;
+function mkModel(name,c,ports){const id=newModelId(name);LX.items[id]={id,category:c||(CATS[0]||['Audio'])[0],brand:'',model:'',name:name||'New model',role:'gear',ports:ports||[],qty:'',link:'',portsVerified:false,notes:'',instructions:[]};saveLib();applyLib();return id}
+function migrateModels(){const notes=[],made={};let ch=false;
+ S.inst.forEach(i=>{if(i.lib!=='custom')return;const k=(i.cat||'')+'|'+(i.cname||'Custom gear');if(!made[k])made[k]=mkModel(i.cname||'Custom gear',i.cat,cl(i.ports)||[]);i.lib=made[k];delete i.cname;delete i.cat;ch=true});
+ const cc=i=>S.conns.filter(c=>c.a.split('|')[0]===i.iid||c.b.split('|')[0]===i.iid).length,by={};
+ S.inst.forEach(i=>{if(LI[i.lib])(by[i.lib]=by[i.lib]||[]).push(i)});
+ Object.keys(by).forEach(id=>{const L=LI[id],it=LX.items[id]||cl(L);let any=false;
+  MF.forEach(k=>{const lv=JSON.stringify(L[k]),cand=by[id].filter(i=>i[k]!==undefined&&i[k]!==null&&JSON.stringify(i[k])!==lv);if(!cand.length)return;
+   cand.sort((a,b)=>cc(b)-cc(a));it[k]=cl(cand[0][k]);any=true;
+   if(k==='ports'&&new Set(cand.map(i=>JSON.stringify(i.ports))).size>1)notes.push(L.name)});
+  if(any){LX.items[id]=it;ch=true}});
+ SYNC={};if(ch){saveLib();applyLib()}S.inst.forEach(i=>{const L=LI[i.lib];if(L)setMF(i,mfOf(L));SYNC[i.iid]={lib:i.lib,j:JSON.stringify(mfOf(i))}});
+ if(ch){const n=prune();if(notes.length||n){MIG={models:[...new Set(notes)],lost:n};try{localStorage.setItem('khs_mig',JSON.stringify(MIG))}catch(e){}}}
+ return ch}
+let MIG=(()=>{try{return JSON.parse(localStorage.getItem('khs_mig')||'null')}catch(e){return null}})();
 let LQ='',LCAT='',LEJ=null;
 function catIcon(n){const c=CATS.find(x=>x[0]===n);return c?c[1]:'box'}
+/* one model row: hall count shown as "N in hall" (or as the qty badge in the In this hall section) */
+function lrow(i,qty){const st=libState(i.id),u=usesOf(i.id),ic=catIcon(i.category);
+ return'<div class="jack lrow" data-act="go" data-to="#/lib/'+encodeURIComponent(i.id)+'" style="cursor:pointer;display:flex;gap:10px;align-items:center">'+(hasImg(i)?'<img src="'+esc(i.img)+'" alt="" style="width:40px;height:30px;object-fit:contain;background:#fff;border-radius:4px;flex:none">':'<i class="ti ti-'+esc(ic)+'" style="width:40px;text-align:center;color:var(--tx2);flex:none"></i>')
+ +(qty?'<b style="font-weight:500;min-width:34px;text-align:right;flex:none">'+u+'×</b>':'')
+ +'<div style="flex:1;min-width:0"><div>'+esc(i.name)+'</div><div class="muted" style="font-size:13px">'+(qty?esc(i.category)+' · ':'')+esc([i.brand,i.model].filter(Boolean).join(' · ')||'No manufacturer or part #')+' · '+i.ports.length+' jack'+(i.ports.length===1?'':'s')+(u&&!qty?' · '+u+' in hall':'')+'</div></div>'
+ +(st!=='Built-in'?'<span class="chip '+(st==='New'?'g':'t')+'">'+st+'</span>':'')+(i.ports.length&&!i.portsVerified?'<span class="chip w" title="Jacks not verified against the manual">Unverified</span>':'')+'<i class="ti ti-chevron-right muted"></i></div>'}
 function libPage(){
  const q=LQ.toLowerCase(),match=i=>!q||[i.name,i.brand,i.model,i.notes].join(' ').toLowerCase().includes(q);
- const cats=CATS.filter(c=>!LCAT||c[0]===LCAT);
+ const cats=CATS.filter(c=>!LCAT||c[0]===LCAT),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
+ const hall=LIB.items.filter(i=>usesOf(i.id)&&match(i)&&(!LCAT||i.category===LCAT)).sort((a,b)=>ci(a.category)-ci(b.category)||a.name.localeCompare(b.name)),tot=hall.reduce((n,i)=>n+usesOf(i.id),0);
  const delB=LX.del.filter(isBase).map(id=>BASE.items.find(i=>i.id===id));
  return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn" data-act="lexp"><i class="ti ti-download"></i>Export library</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import library</button></div></div>'
- +'<h1>Equipment Configurator</h1><p class="muted" style="margin:0 0 14px">Every model the hall setup can use. Edit a model and the cards already in your hall follow it, except cards whose jacks you customized. Changes are saved on this device; Export library to back them up or make them built in. Images are added per card on the device page.</p>'
+ +'<h1>Equipment Configurator</h1><p class="muted" style="margin:0 0 14px">The equipment database for your hall. Models and cards are linked: edit a model here or a card on the graphical editor, and both change. Location, position, flip, card name and connections stay per card. Changes are saved on this device; Export library to back them up or make them built in.</p>'
  +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-lq placeholder="Search models" value="'+esc(LQ)+'" aria-label="Search models"><select class="field" style="width:auto" data-lcat aria-label="Category"><option value="">All categories</option>'+CATS.map(c=>'<option'+(c[0]===LCAT?' selected':'')+'>'+esc(c[0])+'</option>').join('')+'</select><button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button></div>'
+ +'<h3 class="row" style="gap:6px"><i class="ti ti-building" style="color:var(--ac)"></i>In this hall<span class="muted">'+tot+' item'+(tot===1?'':'s')+', '+hall.length+' model'+(hall.length===1?'':'s')+'</span></h3><div class="card" style="padding:4px 14px">'+(hall.length?hall.map(i=>lrow(i,true)).join(''):'<p class="muted" style="margin:10px 0">'+(q||LCAT?'No matching equipment in your hall.':'Nothing placed yet. Add equipment from Hall setup or the graphical editor.')+'</p>')+'</div>'
+ +'<h2 style="font-size:18px;font-weight:500;margin:26px 0 0">Catalog</h2><p class="muted" style="margin:0">Every model you can add to the hall.</p>'
  +cats.map(c=>{const its=LIB.items.filter(i=>i.category===c[0]&&match(i));if(q&&!its.length)return'';
-  return'<h3 class="row" style="gap:6px"><i class="ti ti-'+esc(c[1])+'" style="color:var(--ac)"></i>'+esc(c[0])+'<span class="muted">'+its.length+'</span></h3><div class="card" style="padding:4px 14px">'+(its.length?its.map(i=>{const st=libState(i.id),u=usesOf(i.id);
-   return'<div class="jack lrow" data-act="go" data-to="#/lib/'+encodeURIComponent(i.id)+'" style="cursor:pointer;display:flex;gap:10px;align-items:center">'+('<i class="ti ti-'+esc(c[1])+'" style="width:40px;text-align:center;color:var(--tx2);flex:none"></i>')
-   +'<div style="flex:1;min-width:0"><div>'+esc(i.name)+'</div><div class="muted" style="font-size:13px">'+esc([i.brand,i.model].filter(Boolean).join(' · ')||'No manufacturer or part #')+' · '+i.ports.length+' jack'+(i.ports.length===1?'':'s')+(u?' · '+u+' in hall':'')+'</div></div>'
-   +(st!=='Built-in'?'<span class="chip '+(st==='New'?'g':'t')+'">'+st+'</span>':'')+(i.ports.length&&!i.portsVerified?'<span class="chip w" title="Jacks not verified against the manual">Unverified</span>':'')+'<i class="ti ti-chevron-right muted"></i></div>'}).join(''):'<p class="muted" style="margin:10px 0">No models yet.</p>')+'</div>'}).join('')
+  return'<h3 class="row" style="gap:6px"><i class="ti ti-'+esc(c[1])+'" style="color:var(--ac)"></i>'+esc(c[0])+'<span class="muted">'+its.length+'</span></h3><div class="card" style="padding:4px 14px">'+(its.length?its.map(i=>lrow(i)).join(''):'<p class="muted" style="margin:10px 0">No models yet.</p>')+'</div>'}).join('')
  +(delB.length?'<h3>Deleted built-in models</h3><div class="card" style="padding:4px 14px">'+delB.map(i=>'<div class="jack row" style="justify-content:space-between"><span>'+esc(i.name)+' <span class="muted">('+esc(i.category)+')</span></span><button class="btn sm" data-act="lrestore" data-id="'+esc(i.id)+'"><i class="ti ti-arrow-back-up"></i>Restore</button></div>').join('')+'</div>':'')
  +catEditor()
  +'<input type="file" id="limpf" accept=".json,application/json" hidden>'}
@@ -290,7 +324,7 @@ function libEditPage(id){const it=LI[id];if(!it)return libPage();const st=libSta
  const T=sel=>Object.keys(PTL).map(t=>'<option value="'+t+'"'+(t===sel?' selected':'')+'>'+esc(PTL[t])+'</option>').join(''),D=sel=>DIRL.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
  const F=(k,l,ph)=>'<div style="flex:1 1 200px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">'+l+'</label><input class="field" data-lf="'+k+'" value="'+esc(it[k]||'')+'" placeholder="'+esc(ph||'')+'"></div>';
  return'<div class="bar"><button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button><span class="chip '+(st==='New'?'g':st==='Edited'?'t':'')+'">'+st+'</span></div>'
- +'<h1 id="lname">'+esc(it.name)+'</h1><p class="muted" style="margin:0 0 12px">'+(u?u+' placed in your hall. They update as you edit'+(S.inst.some(i=>i.lib===id&&i.ports)?' (cards with customized jacks keep their own jacks)':'')+'.':'Not placed in your hall yet.')+' Changes save as you go.</p>'
+ +'<h1 id="lname">'+esc(it.name)+'</h1><p class="muted" style="margin:0 0 12px">'+(u?u+' in your hall. Those cards change with every edit here, and edits on the cards change this model.':'Not placed in your hall yet.')+' Changes save as you go.</p>'
  +'<div class="card"><div class="row" style="align-items:flex-end">'+F('name','Name','e.g. Shure SM58 microphone')+'</div><div class="row" style="margin-top:8px;align-items:flex-end">'+F('brand','Manufacturer','e.g. Shure')+F('model','Part #','e.g. SM58-LC')+'</div>'
  +'<div class="row" style="margin-top:8px;align-items:flex-end"><div style="flex:1 1 200px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Category</label><select class="field" data-lf="category">'+CATS.map(c=>'<option'+(c[0]===it.category?' selected':'')+'>'+esc(c[0])+'</option>').join('')+'</select></div>'+F('link','Product page link','https://')+'</div>'
  +'<div style="margin-top:8px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Notes</label><textarea class="field" data-lf="notes" rows="2" placeholder="Shown on the device page">'+esc(it.notes||'')+'</textarea></div></div>'
@@ -300,6 +334,9 @@ function libEditPage(id){const it=LI[id];if(!it)return libPage();const st=libSta
   +'<button class="btn sm" data-act="ljrm" data-k="'+k+'" aria-label="Remove jack"><i class="ti ti-x"></i></button></div>').join(''):'<p class="muted" style="margin:0 0 8px">No jacks. Passive items like wall plates still need jacks to connect.</p>')
  +'<h3 style="margin-top:14px">Add a jack</h3><div class="pe"><input class="field" id="lnpl" placeholder="Name, e.g. HDMI in 2" aria-label="New jack name"><select class="field" id="lnpt" aria-label="New jack type">'+T('xlr')+'</select><select class="field" id="lnpd" aria-label="New jack direction">'+D('in')+'</select><button class="btn sm pri" data-act="ljadd"><i class="ti ti-plus"></i>Add</button></div>'
  +'<label class="row" style="margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" data-lf="portsVerified"'+(it.portsVerified?' checked':'')+'>Jacks checked against the manual or spec sheet</label></div>'
+ +'<h3>Image</h3><div class="card">'+(hasImg(it)?'<img src="'+esc(it.img)+'" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-bottom:10px;background:#fff">':'<p class="muted" style="margin:0 0 10px">Optional. Every card of this model shows it, and you place the jacks on it in the graphical editor.</p>')
+ +'<div class="row"><button class="btn" data-act="lphoto"><i class="ti ti-upload"></i>'+(hasImg(it)?'Replace image':'Upload image')+'</button>'+(hasImg(it)?'<button class="btn" data-act="lphotorm">Remove image</button>'+(it.pp?'<button class="btn" data-act="lpprst">Reset jack positions</button>':''):'')+'</div></div>'
+ +'<input type="file" id="lphf" accept="image/*" hidden>'
  +'<div class="row" style="margin-top:20px"><button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new model</button>'+(st==='Edited'?'<button class="btn" data-act="lreset"><i class="ti ti-arrow-back-up"></i>Reset to built-in</button>':'')+'<button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Delete model</button></div>'}
 
 const curLib=()=>{const m=(location.hash||'').match(/^#\/lib\/(.+)$/);return m?decodeURIComponent(m[1]):null};
@@ -313,9 +350,12 @@ function libAct(a,d,t){const id=curLib();
  else if(a==='lreset'){if(!twice('lr'+id,'This puts back the built-in name, details and jacks for this model.'))return true;delete LX.items[id];saveLib();applyLib();prune();save();render();toast('Model reset to built-in')}
  else if(a==='ldel'){const u=usesOf(id);if(!twice('ld'+id,u?'This model is placed '+u+' time'+(u>1?'s':'')+' in your hall; those cards and their connections will be removed.':'This deletes the model from the library.'))return true;
   S.inst.filter(i=>i.lib===id).map(i=>i.iid).forEach(dropInst);delete LX.items[id];if(isBase(id)&&!LX.del.includes(id))LX.del.push(id);saveLib();applyLib();save();location.hash='#/lib';toast(isBase(id)?'Model deleted. You can restore it at the bottom of the list.':'Model deleted.')}
+ else if(a==='lphoto')$('#lphf').click();
+ else if(a==='lphotorm'){if(!twice('lpr'+id,'This removes the image from every card of this model.'))return true;editItem(id,it=>{delete it.img;delete it.imgAR;delete it.pp;delete it.cw});render()}
+ else if(a==='lpprst'){editItem(id,it=>delete it.pp);render()}
  else if(a==='lrestore'){LX.del=LX.del.filter(x=>x!==d.id);saveLib();applyLib();render();toast('Model restored')}
  else if(a==='ljadd'){const lb=$('#lnpl').value.trim();if(!lb)return toast('Enter a name for the jack.'),true;editItem(id,it=>it.ports.push({id:'p'+nid(),label:lb,dir:$('#lnpd').value,type:$('#lnpt').value}));render();toast('Jack added')}
- else if(a==='ljrm'){const p=LI[id].ports[+d.k],used=S.conns.some(c=>[c.a,c.b].some(r=>{const k=r.split('|'),i=S.inst.find(x=>x.iid===k[0]);return i&&i.lib===id&&!i.ports&&k[1]===p.id}));if(used&&!twice('ljrm'+id+p.id,'This jack is connected in your hall; those connections will be removed.'))return true;editItem(id,it=>it.ports.splice(+d.k,1));render()}
+ else if(a==='ljrm'){const p=LI[id].ports[+d.k],used=S.conns.some(c=>[c.a,c.b].some(r=>{const k=r.split('|'),i=S.inst.find(x=>x.iid===k[0]);return i&&i.lib===id&&k[1]===p.id}));if(used&&!twice('ljrm'+id+p.id,'This jack is connected in your hall; those connections will be removed.'))return true;editItem(id,it=>it.ports.splice(+d.k,1));render()}
  else if(a==='ljmv'){const k=+d.k,j=k+(+d.d);editItem(id,it=>{if(j<0||j>=it.ports.length)return;const x=it.ports.splice(k,1)[0];it.ports.splice(j,0,x)});render()}
  else if(a==='cadd'){const v=$('#ncat').value.trim();if(!v)return toast('Enter a category name.'),true;if(CATS.some(c=>c[0].toLowerCase()===v.toLowerCase()))return toast('That category already exists.'),true;LX.cats=CATS.concat([[v,$('#ncati').value]]);saveLib();applyLib();render();toast('Category added')}
  else if(a==='cmv'){const k=+d.k,j=k+(+d.d),c=CATS.map(x=>x.slice());if(j<0||j>=c.length)return true;const x=c.splice(k,1)[0];c.splice(j,0,x);LX.cats=c;saveLib();applyLib();render()}
@@ -337,6 +377,7 @@ function libChange(t,d){const id=curLib();
  if(d.lcat!==undefined){LCAT=t.value;render();return true}
  if(d.ci!==undefined){const c=CATS.map(x=>x.slice());c[+d.ci][1]=t.value;LX.cats=c;saveLib();applyLib();render();return true}
  if(d.cn!==undefined){renameCat(+d.cn,t.value);return true}
+ if(t.id==='lphf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.78),ar=c.height/c.width;editItem(id,it=>{it.img=url;it.imgAR=ar});render();toast('Image saved on the model and its cards.')};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f);return true}
  if(t.id==='limpf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.items))throw 0;const n=importLib(j);render();toast(n+' model'+(n===1?'':'s')+' imported')}catch(x){toast('That isn’t a library file.')}};r.readAsText(f);return true}
  return false}
 function libInput(t,d){const id=curLib();
@@ -567,10 +608,11 @@ document.addEventListener('click',e=>{
   const pop=popAt(pt.x,pt.y,'<div style="font-size:13px;margin-bottom:8px">'+esc(iname(A.i)+' · '+A.p.label)+'<br>to '+esc(iname(B.i)+' · '+B.p.label)+'</div><select class="field" data-cable="'+c.id+'" style="margin-bottom:8px">'+f.map(k=>'<option value="'+k.id+'"'+(k.id===c.cable?' selected':'')+'>'+esc(k.label)+'</option>').join('')+'</select>'+lenIn(c,'margin-bottom:8px')+'<div class="row">'+(c.via&&c.via.length?'<button class="btn sm" data-act="viarst" data-id="'+c.id+'">Reset path</button>':'')+'<button class="btn sm" data-act="rmconn" data-id="'+c.id+'"><i class="ti ti-trash"></i>Delete</button><button class="btn sm" data-popclose>Close</button></div>');
   pop.onclick=ev=>{if(ev.target.closest('[data-popclose]'))closePop()};return}
  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,d=t.dataset;
+ if(a==='migok'){MIG=null;try{localStorage.removeItem('khs_mig')}catch(x){}render();return}
  if(libAct(a,d,t))return;
  if(a==='go'){location.hash=d.to;window.scrollTo(0,0)}
  else if(a==='addg'){const lb=$('#gs').value,q=Math.max(1,Math.min(20,+$('#gq').value||1));for(let k=0;k<q;k++){S.inst.push(newInst(lb))}save();render()}
- else if(a==='addcust'){const v=$('#gc').value.trim();if(!v)return toast('Enter a name for the custom gear.');S.inst.push({iid:nid(),lib:'custom',cname:v,cat:d.c});save();render()}
+ else if(a==='addcust'){const v=$('#gc').value.trim();if(!v)return toast('Enter a name for the custom gear.');S.inst.push(newInst(mkModel(v,d.c)));save();render()}
  else if(a==='rmdev'){if(twice('rm'+d.id,'This removes the item and its connections.')){dropInst(d.id);save();location.hash='#/'}}
  else if(a==='tpe'){EJ[d.id]=!EJ[d.id];render()}
  else if(a==='addp'){const i=S.inst.find(x=>x.iid===d.id),lb=$('#npl').value.trim();if(!lb)return toast('Enter a name for the jack.');ownPorts(i).push({id:'p'+nid(),label:lb,dir:$('#npd').value,type:$('#npt').value});save();render();toast('Jack added')}
@@ -578,14 +620,14 @@ document.addEventListener('click',e=>{
  else if(a==='resetp'){if(!twice('rs'+d.id,'This restores the library jacks and removes connections to any custom jacks.'))return;const i=S.inst.find(x=>x.iid===d.id);delete i.ports;prune();save();render()}
  else if(a==='gadd'){GADD=!GADD;render()}
  else if(a==='gaddi'){const lb=$('#ga_s').value,q=Math.max(1,Math.min(20,+$('#ga_q').value||1)),c=LI[lb].category;for(let k=0;k<q;k++){const i=newInst(lb);S.inst.push(i);placeInView(i.iid,k)}S.filter[c]=true;save();render();toast(q+' added to the canvas.')}
- else if(a==='gaddc'){const v=$('#ga_c').value.trim();if(!v)return toast('Enter a name for the custom gear.');const c=$('#ga_cat').value,i={iid:nid(),lib:'custom',cname:v,cat:c};S.inst.push(i);placeInView(i.iid,0);S.filter[c]=true;save();render();toast('Added. Use its Jacks link to add jacks.')}
+ else if(a==='gaddc'){const v=$('#ga_c').value.trim();if(!v)return toast('Enter a name for the custom gear.');const c=$('#ga_cat').value,i=newInst(mkModel(v,c));S.inst.push(i);placeInView(i.iid,0);S.filter[c]=true;save();render();toast('Added. Use its Jacks link to add jacks.')}
  else if(a==='addloc'){const v=$('#nl').value.trim();if(!v)return toast('Enter a location name.');if(!S.locs.includes(v))S.locs.push(v);save();render()}
  else if(a==='rmloc'){const used=S.inst.some(i=>i.loc===d.n);if(used&&!twice('rl'+d.n,'Equipment in “'+d.n+'” will be set to no location.'))return;S.locs=S.locs.filter(l=>l!==d.n);if(S.locc)delete S.locc[d.n];S.inst.forEach(i=>{if(i.loc===d.n)delete i.loc});save();render()}
  else if(a==='imgmenu'){const i=S.inst.find(x=>x.iid===d.id);if(!i)return;if(!hasImg(i)){IMGT=i.iid;$('#imgf').click()}else{const pt=cpt(e),pop=popAt(pt.x,pt.y,'<div class="muted" style="margin-bottom:6px">Equipment image</div><button class="opt" data-act="imgrep" data-id="'+i.iid+'">Replace image</button><button class="opt" data-act="imgrst" data-id="'+i.iid+'">Reset jack positions</button><button class="opt" data-act="imgsz" data-id="'+i.iid+'">Reset card size</button><button class="opt" data-act="imgrm" data-id="'+i.iid+'">Remove image</button><button class="btn sm" data-popclose>Close</button>');pop.onclick=ev=>{if(ev.target.closest('[data-popclose]'))closePop()}}}
  else if(a==='imgrep'){IMGT=d.id;closePop();$('#imgf').click()}
  else if(a==='imgrst'){const i=S.inst.find(x=>x.iid===d.id);if(i){delete i.pp;save();render();reopenCM()}}
  else if(a==='imgsz'){const i=S.inst.find(x=>x.iid===d.id);if(i){delete i.cw;save();render();reopenCM()}}
- else if(a==='imgrm'){if(!twice('imgrm'+d.id,'This removes the image from the card.'))return;const i=S.inst.find(x=>x.iid===d.id);if(i){delete i.img;delete i.imgAR;save();render();reopenCM()}}
+ else if(a==='imgrm'){if(!twice('imgrm'+d.id,'This removes the image from every card of this model.'))return;const i=S.inst.find(x=>x.iid===d.id);if(i){delete i.img;delete i.imgAR;save();render();reopenCM()}}
  else if(a==='viarst'){const c=S.conns.find(x=>x.id===d.id);if(c){snap();delete c.via;save();render()}}
  else if(a==='undo')undo();
  else if(a==='zin')setZoom(GZ*1.2);
@@ -607,7 +649,7 @@ document.addEventListener('click',e=>{
  else if(a==='mto')exportTakeoff();
  else if(a==='exp'){const j={app:'kh-setup',version:'0.3',libVersion:LIB.version,hall:S.hall,inst:S.inst,conns:S.conns,pos:S.pos,locs:S.locs,locc:S.locc,cv:S.cv,lib:setupLib()};const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/json'}));el.download=((S.hall||'kingdom-hall').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'-')||'hall')+'-setup.json';document.body.appendChild(el);el.click();el.remove();toast('Setup file exported')}
  else if(a==='imp')$('#imp').click();
- else if(a==='pok'){const j=PEND;const nm=mergeSetupLib(j.lib);(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});S={hall:j.hall||'',inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside']};PEND=null;UNDO=[];save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' added to your library':''))}
+ else if(a==='pok'){const j=PEND;const nm=mergeSetupLib(j.lib);(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});S={hall:j.hall||'',inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside']};PEND=null;UNDO=[];SYNC={};migrateModels();save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' added to your library':''))}
  else if(a==='pno'){PEND=null;render()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(libChange(t,d))return;
  if(d.pe==='sig'||d.pe==='phantom'){const i=S.inst.find(x=>x.iid===d.iid),p=ownPorts(i).find(q=>q.id===d.pid);if(p){if(d.pe==='sig'){if(t.value)p.sig=t.value;else delete p.sig}else{if(t.checked)p.phantom=true;else delete p.phantom}save()}}
@@ -642,6 +684,7 @@ function render(){
  const oc=$('#cv'),sl=oc?oc.scrollLeft:0,stp=oc?oc.scrollTop:0;
  a.innerHTML=h.startsWith('#/graph')?graphPage():h==='#/lib'?libPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):m?(m[1]==='cat'?catPage(decodeURIComponent(m[2])):devPage(m[2])):home();
  if(h.startsWith('#/graph')){drawLines();const nc=$('#cv');if(oc&&nc){nc.scrollLeft=sl;nc.scrollTop=stp}}}
+if(migrateModels())save();
 window.addEventListener('hashchange',render);render();
 </script>
 </body>
