@@ -74,12 +74,12 @@ button,select,input{font:inherit;color:inherit}
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
 const LIB=/*LIB*/;
-const CATS=[['Audio','microphone'],['Video','device-tv'],['Network','network'],['Security Cameras','cctv'],['Computers','device-desktop']];
+const CATS=[['Audio','microphone'],['Video','device-tv'],['Network','network'],['Security Cameras','cctv'],['Computers','device-desktop'],['Power','plug']];
 const LI={};LIB.items.forEach(i=>LI[i.id]=i);
 const PTL=LIB.portTypes,CAB={};LIB.cables.forEach(c=>CAB[c.id]=c);
 CAB.wireless={id:'wireless',label:'Wireless link',ends:['rf','rf']};
-const SH={xlr_mf:'XLR',xlr_scr:'XLR to screw',xlr_scr_m:'XLR to screw',scr_scr:'Screw to screw',xlr_short:'Short XLR',mic_wire:'Mic wire',rca_mm:'RCA',rca_xlr:'RCA to XLR',hdmi:'HDMI',dp:'DisplayPort',sdi:'SDI',cat6:'Cat 6',usb:'USB',spk16:'70V wire',sfp:'SFP',ant:'Antenna',ts:'1/4"',mini_rca:'3.5mm to RCA',wireless:'Wireless'};
-const TC={xlr:'#185FA5',xlr_scr:'#378ADD',rca:'#D85A30',ts:'#993C1D',mini:'#BA7517',usb:'#5F5E5A',hdmi:'#0F6E56',dp:'#534AB7',sdi:'#1D9E75',rj45:'#639922',spk70:'#A32D2D',mic_wire:'#3C3489',rf:'#D4537E',rf_ant:'#72243E',sfp:'#444441'};
+const SH={xlr_mf:'XLR',xlr_scr:'XLR to screw',xlr_scr_m:'XLR to screw',scr_scr:'Screw to screw',xlr_short:'Short XLR',mic_wire:'Mic wire',rca_mm:'RCA',rca_xlr:'RCA to XLR',hdmi:'HDMI',dp:'DisplayPort',sdi:'SDI',cat6:'Cat 6',usb:'USB',spk16:'70V wire',sfp:'SFP',ant:'Antenna',ts:'1/4"',mini_rca:'3.5mm to RCA',wireless:'Wireless',mic_wire_xlr:'Mic wire to XLR',mic_wire_scr:'Mic wire to screw',ac_cord:'Power cord',ac_ext:'Extension cord',dc_adapter:'DC adapter'};
+const TC={xlr:'#185FA5',xlr_scr:'#378ADD',rca:'#D85A30',ts:'#993C1D',mini:'#BA7517',usb:'#5F5E5A',hdmi:'#0F6E56',dp:'#534AB7',sdi:'#1D9E75',rj45:'#639922',spk70:'#A32D2D',mic_wire:'#3C3489',rf:'#D4537E',rf_ant:'#72243E',sfp:'#444441',ac:'#B8860B',dc:'#7A6A3A'};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=load(),UNDO=[],PEND=null,uid=0,GEXP={};
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem('khs')||'null')}catch(e){}s=s||{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];return s}
