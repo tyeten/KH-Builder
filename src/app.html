@@ -41,7 +41,8 @@ button,select,input{font:inherit;color:inherit}
 #lines{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .cl{pointer-events:stroke;cursor:pointer;touch-action:none}.vh{pointer-events:all;cursor:move;touch-action:none}
 .gc{position:absolute;width:220px;background:var(--card);border:.5px solid var(--bd2);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.gc.dim{opacity:.4}.gc.sel{border-color:var(--ac)}
+.gc.dim{opacity:.4}.gc.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#marq{position:absolute;z-index:7;border:1px solid var(--ac);background:rgba(24,95,165,.1);pointer-events:none}#cv.selm{cursor:crosshair}
 .gh{height:34px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:grab;touch-action:none;border-bottom:.5px solid var(--bd);border-radius:10px 10px 0 0;background:var(--rbg);font-size:13px;font-weight:500;user-select:none}
 .gh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gh a{color:var(--ac);cursor:pointer;font-weight:400;font-size:12px;flex:none}
@@ -94,8 +95,8 @@ function fits(ta,tb){return Object.values(CAB).filter(k=>(k.ends[0]===ta&&k.ends
 function dirOK(p,q){if(p.dir==='bi'||q.dir==='bi')return true;return p.dir!==q.dir}
 function candidates(ref,cm,withinInst){const A=portOf(ref);if(!A)return[];const out=[];S.inst.forEach(i=>{if(i===A.i)return;if(withinInst&&i!==withinInst)return;ports(i).forEach(p=>{const r=pref(i,p);if(cm[r])return;if(!dirOK(A.p,p))return;if(!fits(A.p.type,p.type).length)return;out.push({i,p,ref:r})})});return out}
 function addConn(r1,r2,r1Src){const A=portOf(r1),B=portOf(r2);if(!A||!B)return;let src=r1;if(A.p.dir==='out'||B.p.dir==='in')src=r1;else if(B.p.dir==='out'||A.p.dir==='in')src=r2;else if(r1Src===false)src=r2;const a=src,b=src===r1?r2:r1,f=fits(A.p.type,B.p.type);S.conns.push({id:nid(),a,b,cable:f[0]?f[0].id:''})}
-function snap(){UNDO.push(JSON.stringify(S.conns));if(UNDO.length>30)UNDO.shift()}
-function undo(){if(!UNDO.length)return toast('Nothing to undo.');S.conns=JSON.parse(UNDO.pop());save();render()}
+function snap(){UNDO.push(JSON.stringify({c:S.conns,p:S.pos}));if(UNDO.length>30)UNDO.shift()}
+function undo(){if(!UNDO.length)return toast('Nothing to undo.');const u=JSON.parse(UNDO.pop());if(Array.isArray(u))S.conns=u;else{S.conns=u.c;S.pos=u.p}save();render()}
 function dropInst(id){S.conns=S.conns.filter(c=>c.a.split('|')[0]!==id&&c.b.split('|')[0]!==id);S.inst=S.inst.filter(i=>i.iid!==id);delete S.pos[id]}
 function jacksOf(i){const cm=connMap(),ps=ports(i);return[ps.filter(p=>cm[pref(i,p)]).length,ps.length]}
 
@@ -174,20 +175,20 @@ function arrange(){S.conns.forEach(c=>{delete c.via});const nodes=S.inst.filter(
  cols.forEach((c,x)=>{if(!c)return;let y=30;c.forEach(n=>{S.pos[n.iid]={x:30+x*(Math.max(GW,...S.inst.filter(hasImg).map(iw))+50),y};y+=lay(n).h+20})});save();render()}
 function graphPage(){
  const shownI=S.inst.filter(visible),types=new Set();shownI.forEach(i=>ports(i).forEach(p=>types.add(p.type)));
- return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn sm pri" data-act="gadd"><i class="ti ti-plus"></i>Add equipment</button><button class="btn sm" data-act="undo"><i class="ti ti-arrow-back-up"></i>Undo</button><button class="btn sm" data-act="arr"><i class="ti ti-layout-distribute-horizontal"></i>Auto-arrange</button><span style="width:8px"></span><button class="btn sm" data-act="zout" title="Zoom out" aria-label="Zoom out"><i class="ti ti-zoom-out"></i></button><span class="zl" id="zl">'+Math.round(GZ*100)+'%</span><button class="btn sm" data-act="zin" title="Zoom in" aria-label="Zoom in"><i class="ti ti-zoom-in"></i></button><button class="btn sm" data-act="zfit" title="Fit all equipment in view"><i class="ti ti-arrows-maximize"></i>Fit</button><button class="btn sm" data-act="z100" title="Reset zoom to 100%">100%</button></div></div>'
+ return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn sm pri" data-act="gadd"><i class="ti ti-plus"></i>Add equipment</button><button class="btn sm" data-act="undo"><i class="ti ti-arrow-back-up"></i>Undo</button><button class="btn sm" data-act="arr"><i class="ti ti-layout-distribute-horizontal"></i>Auto-arrange</button><button class="btn sm'+(SELM?' on':'')+'" data-act="selm" aria-pressed="'+SELM+'" title="Box select: drag on empty canvas to select cards (or hold Shift and drag)"><i class="ti ti-marquee-2"></i>Select</button><span style="width:8px"></span><button class="btn sm" data-act="zout" title="Zoom out" aria-label="Zoom out"><i class="ti ti-zoom-out"></i></button><span class="zl" id="zl">'+Math.round(GZ*100)+'%</span><button class="btn sm" data-act="zin" title="Zoom in" aria-label="Zoom in"><i class="ti ti-zoom-in"></i></button><button class="btn sm" data-act="zfit" title="Fit all equipment in view"><i class="ti ti-arrows-maximize"></i>Fit</button><button class="btn sm" data-act="z100" title="Reset zoom to 100%">100%</button></div></div>'
  +'<div class="row" style="margin-bottom:10px">'+CATS.map(c=>'<button class="btn sm'+(S.filter[c[0]]!==false?' on':'')+'" data-act="filt" data-c="'+esc(c[0])+'">'+esc(c[0])+'</button>').join('')+'</div>'
  +(GADD?addPanel():'')
  +(S.inst.length||GADD?'':'<div class="call info">Your canvas is empty. Choose Add equipment to place your first card.</div>')
- +'<div id="cv"><div id="cvs" style="width:'+2400*GZ+'px;height:'+1800*GZ+'px"><div id="cvi" style="transform:scale('+GZ+')"><svg id="lines"></svg>'+shownI.map(cardHTML).join('')+'</div></div></div>'
+ +'<div id="cv"'+(SELM?' class="selm"':'')+'><div id="cvs" style="width:'+2400*GZ+'px;height:'+1800*GZ+'px"><div id="cvi" style="transform:scale('+GZ+')"><svg id="lines"></svg>'+shownI.map(cardHTML).join('')+'</div></div></div>'
  +'<div class="leg">'+[...types].map(t=>'<span><i style="background:'+TC[t]+'"></i>'+esc(PTL[t])+'</span>').join('')+'</div>'
- +'<p class="muted" style="margin-top:8px">Drag a card by its title. Drag from a jack to another jack or card to connect. Drag a line end off its jack to remove it, or onto another jack to move it. Tap a line to change the cable. Drag any line to bend it, drag a waypoint to move it, and double-click a waypoint to remove it. Drag a jack’s name up or down to reorder it. On a card with an image, drag the name to place the jack anywhere on the image, and drag the card’s bottom-right corner to resize it. Two-way jacks, like USB and network, wait at the bottom of a card and move to the input or output side once connected. To zoom, use the zoom buttons, Ctrl or ⌘ plus the mouse wheel, a trackpad pinch, or a two-finger pinch on a touch screen. To pan, drag an empty part of the canvas, hold the space bar and drag anywhere, or drag with the middle mouse button.</p>'}
+ +'<p class="muted" style="margin-top:8px">Drag a card by its title or any empty part of it. To select several cards, hold Shift and drag a box on an empty part of the canvas, or turn on Select and drag. Shift, Ctrl or ⌘ plus a click adds or removes one card, Ctrl or ⌘ plus A selects all, and Esc clears the selection. Drag any selected card to move the whole group, along with the bends in the lines between them. Drag from a jack to another jack or card to connect. Drag a line end off its jack to remove it, or onto another jack to move it. Tap a line to change the cable. Drag any line to bend it, drag a waypoint to move it, and double-click a waypoint to remove it. Drag a jack’s name up or down to reorder it. On a card with an image, drag the name to place the jack anywhere on the image, and drag the card’s bottom-right corner to resize it. Two-way jacks, like USB and network, wait at the bottom of a card and move to the input or output side once connected. To zoom, use the zoom buttons, Ctrl or ⌘ plus the mouse wheel, a trackpad pinch, or a two-finger pinch on a touch screen. To pan, drag an empty part of the canvas (when Select is off), hold the space bar and drag anywhere, or drag with the middle mouse button.</p>'}
 function addPanel(){const co=CATS.map(c=>'<option value="'+esc(c[0])+'">'+esc(c[0])+'</option>').join(''),opts=CATS.map(c=>'<optgroup label="'+esc(c[0])+'">'+LIB.items.filter(i=>i.category===c[0]).map(i=>'<option value="'+i.id+'">'+esc(i.name)+'</option>').join('')+'</optgroup>').join('');
  return'<div class="card" style="margin-bottom:10px"><div class="row"><select class="field" style="flex:2 1 220px;width:auto" id="ga_s" aria-label="Equipment">'+opts+'</select><input class="field" style="width:70px" type="number" min="1" max="20" value="1" id="ga_q" aria-label="Quantity"><button class="btn sm pri" data-act="gaddi"><i class="ti ti-plus"></i>Add to canvas</button></div><div class="row" style="margin-top:8px"><input class="field" style="flex:2 1 160px;width:auto" id="ga_c" placeholder="Custom gear name" aria-label="Custom gear name"><select class="field" style="flex:1 1 130px;width:auto" id="ga_cat" aria-label="Category">'+co+'</select><button class="btn sm" data-act="gaddc">Add custom</button></div></div>'}
 function placeInView(iid,k){const cv=$('#cv'),x=Math.min(2400-GW-10,(cv?cv.scrollLeft/GZ:0)+30+k*28),y=Math.min(1700,(cv?cv.scrollTop/GZ:0)+30+k*28);S.pos[iid]={x,y}}
 function hdrHTML(i){return'<div class="gh" data-iid="'+i.iid+'"><span title="'+esc(iname(i))+'">'+esc(iname(i))+'</span><span style="flex:none;display:flex;gap:8px"><a data-act="imgmenu" data-id="'+i.iid+'">Image</a><a data-act="go" data-to="#/dev/'+i.iid+'">Jacks</a></span></div><div class="gl">'+locSelect(i,true)+'</div>'}
 function chipCss(f,w,ih){const x=f.x*w,y=GH+f.y*ih-9;return(f.x<.5?'left:'+(x+12)+'px;':'right:'+(w-x+12)+'px;')+'top:'+y+'px'}
 function nodeCss(f,w,ih){return'left:'+(f.x*w-7)+'px;top:'+(GH+f.y*ih-7)+'px'}
-function cardImg(i,l,pos,cm,n){return'<div class="gc" data-iid="'+i.iid+'" style="left:'+pos.x+'px;top:'+pos.y+'px;width:'+l.w+'px;height:'+l.h+'px">'+hdrHTML(i)
+function cardImg(i,l,pos,cm,n){return'<div class="gc'+(SEL.has(i.iid)?' sel':'')+'" data-iid="'+i.iid+'" style="left:'+pos.x+'px;top:'+pos.y+'px;width:'+l.w+'px;height:'+l.h+'px">'+hdrHTML(i)
  +'<div class="gi" style="top:'+GH+'px;height:'+l.ih+'px"><img alt="'+esc(iname(i))+'" src="'+esc(i.img)+'" draggable="false"></div>'
  +shown(i).map(p=>{const f=l.fr[p.id],r=pref(i,p);return'<span class="pn'+(cm[r]?' c':'')+'" data-ref="'+esc(r)+'" style="--pc:'+TC[p.type]+';'+nodeCss(f,l.w,l.ih)+'" title="'+esc(p.label+' · '+PTL[p.type])+'"></span><span class="pl pi" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" data-side="I" style="'+chipCss(f,l.w,l.ih)+'">'+esc(p.label)+'</span>'}).join('')
  +(n>MAXV?'<div class="pm" style="top:'+(l.h-22)+'px;line-height:22px" data-act="gexp" data-id="'+i.iid+'">'+(GEXP[i.iid]||!l.hid?'Show fewer jacks':'Show all '+n+' jacks')+'</div>':'')+'<span class="rz" data-iid="'+i.iid+'" title="Drag to resize"></span></div>'}
@@ -195,7 +196,7 @@ function cardHTML(i){
  if(!S.pos[i.iid])place(i);const pos=S.pos[i.iid],l=lay(i),cm=connMap(),n=ports(i).length,by=GH+l.rows*GR+8;
  const pn=(p,x,y,cls,st)=>{const r=pref(i,p);return'<span class="pn'+(cm[r]?' c':'')+'" data-ref="'+esc(r)+'" style="--pc:'+TC[p.type]+';left:'+x+'px;top:'+(y+GR/2-7)+'px" title="'+esc(p.label+' · '+PTL[p.type])+'"></span><span class="pl '+cls+'" data-iid="'+i.iid+'" data-pid="'+esc(p.id)+'" data-side="'+(cls||'B')+'" style="top:'+y+'px;'+st+'">'+esc(p.label)+'</span>'};
  if(l.img)return cardImg(i,l,pos,cm,n);
- return'<div class="gc" data-iid="'+i.iid+'" style="left:'+pos.x+'px;top:'+pos.y+'px;height:'+l.h+'px">'+hdrHTML(i)
+ return'<div class="gc'+(SEL.has(i.iid)?' sel':'')+'" data-iid="'+i.iid+'" style="left:'+pos.x+'px;top:'+pos.y+'px;height:'+l.h+'px">'+hdrHTML(i)
  +l.L.map((p,k)=>pn(p,-7,GH+k*GR,'L','')).join('')+l.R.map((p,k)=>pn(p,GW-7,GH+k*GR,'R','')).join('')
  +(l.B.length?'<div style="position:absolute;left:10px;right:10px;top:'+(by-4)+'px;border-top:1px dashed var(--bd2)"></div>'+l.B.map((p,k)=>pn(p,GW/2-7,by+k*GR,'','left:'+(GW/2+14)+'px')).join(''):'')
  +(n>MAXV?'<div class="pm" style="top:'+(l.h-22)+'px;line-height:22px" data-act="gexp" data-id="'+i.iid+'">'+(GEXP[i.iid]||!l.hid?'Show fewer jacks':'Show all '+n+' jacks')+'</div>':'')+'</div>'}
@@ -248,7 +249,7 @@ function fitView(){const cv=$('#cv');if(!cv)return;const sh=S.inst.filter(visibl
 function emptyCanvas(t){return t&&(t.id==='cv'||t.id==='cvs'||t.id==='cvi'||t.id==='lines')}
 function startPan(e,cv){e.preventDefault();DR={kind:'pan',x:e.clientX,y:e.clientY,sl:cv.scrollLeft,st:cv.scrollTop,cv,moved:false};cv.classList.add('panning')}
 function movePan(e){const dx=e.clientX-DR.x,dy=e.clientY-DR.y;if(Math.abs(dx)+Math.abs(dy)>3)DR.moved=true;DR.cv.scrollLeft=DR.sl-dx;DR.cv.scrollTop=DR.st-dy}
-function endPan(){const d=DR;DR=null;d.cv.classList.remove('panning');if(d.moved){SUPP=true;setTimeout(()=>{SUPP=false},0)}}
+function endPan(){const d=DR;DR=null;d.cv.classList.remove('panning');if(d.moved){SUPP=true;setTimeout(()=>{SUPP=false},0)}else if(SEL.size)setSel([])}
 function pinchInfo(){const [a,b]=[...PT.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 function typing(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))}
 document.addEventListener('wheel',e=>{const cv=e.target.closest&&e.target.closest('#cv');if(!cv||!(e.ctrlKey||e.metaKey))return;e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);setZoom(GZ*Math.exp(-Math.max(-100,Math.min(100,dy))*.0025),e.clientX,e.clientY)},{passive:false});
@@ -287,12 +288,30 @@ function endPortDrag(e){
  if(gc){render();return}
  if(d.moving&&el&&emptyCanvas(el)){snap();S.conns=S.conns.filter(c=>c.id!==d.moving.id);save();render();toast('Connection removed.','Undo',undo);return}
  render()}
+/* selection: SEL holds selected card iids (not saved). Box select with Shift+drag or Select mode; group move drags all selected cards and the waypoints of lines between them */
+let SEL=new Set(),SELM=false;
+function markSel(set){document.querySelectorAll('.gc').forEach(g=>g.classList.toggle('sel',(set||SEL).has(g.dataset.iid)))}
+function setSel(ids){SEL=new Set(ids);markSel()}
+function toggleSel(iid){if(SEL.has(iid))SEL.delete(iid);else SEL.add(iid);markSel()}
+function cardBox(g){return{x:g.offsetLeft,y:g.offsetTop,w:g.offsetWidth,h:g.offsetHeight}}
+function startMarq(e,add){e.preventDefault();closePop();const pt=cpt(e),el=document.createElement('div');el.id='marq';$('#cvi').appendChild(el);DR={kind:'marq',x0:pt.x,y0:pt.y,base:add?new Set(SEL):new Set(),el,moved:false,cur:null};moveMarq(e)}
+function moveMarq(e){const pt=cpt(e),x=Math.min(DR.x0,pt.x),y=Math.min(DR.y0,pt.y),w=Math.abs(pt.x-DR.x0),h=Math.abs(pt.y-DR.y0);if(w*GZ+h*GZ>4)DR.moved=true;Object.assign(DR.el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ const cur=new Set(DR.base);if(DR.moved)document.querySelectorAll('.gc').forEach(g=>{const b=cardBox(g);if(b.x<x+w&&b.x+b.w>x&&b.y<y+h&&b.y+b.h>y)cur.add(g.dataset.iid)});DR.cur=cur;markSel(cur)}
+function endMarq(){const d=DR;DR=null;d.el.remove();SEL=d.moved?d.cur:d.base;markSel();SUPP=true;setTimeout(()=>{SUPP=false},0)}
 function startCardDrag(e,iid){const p=S.pos[iid],pt=cpt(e);DR={kind:'card',iid,ox:pt.x-p.x,oy:pt.y-p.y,el:document.querySelector('.gc[data-iid="'+iid+'"]'),moved:false}}
-function moveCard(e){const pt=cpt(e),x=Math.max(0,Math.min(2400-GW,pt.x-DR.ox)),y=Math.max(0,Math.min(1800-100,pt.y-DR.oy));S.pos[DR.iid]={x,y};DR.el.style.left=x+'px';DR.el.style.top=y+'px';DR.moved=true;drawLines()}
+function moveCard(e){const pt=cpt(e),x=Math.max(0,Math.min(2400-GW,pt.x-DR.ox)),y=Math.max(0,Math.min(1800-100,pt.y-DR.oy));if(!DR.moved)snap();S.pos[DR.iid]={x,y};DR.el.style.left=x+'px';DR.el.style.top=y+'px';DR.moved=true;drawLines()}
+function startGroupDrag(e){const pt=cpt(e),items=[];let lx=-1e9,hx=1e9,ly=-1e9,hy=1e9;
+ document.querySelectorAll('.gc').forEach(g=>{const iid=g.dataset.iid,p=S.pos[iid];if(!SEL.has(iid)||!p)return;const b=cardBox(g);items.push({iid,el:g,x:p.x,y:p.y});lx=Math.max(lx,-p.x);hx=Math.min(hx,2400-b.w-p.x);ly=Math.max(ly,-p.y);hy=Math.min(hy,1800-100-p.y)});
+ const ids=new Set(items.map(t=>t.iid)),vias=S.conns.filter(c=>c.via&&c.via.length&&ids.has(c.a.split('|')[0])&&ids.has(c.b.split('|')[0])).map(c=>({c,v:c.via.map(q=>({...q}))}));
+ DR={kind:'group',x0:pt.x,y0:pt.y,items,vias,lx,hx:Math.max(lx,hx),ly,hy:Math.max(ly,hy),moved:false}}
+function moveGroup(e){const pt=cpt(e),dx=Math.round(Math.max(DR.lx,Math.min(DR.hx,pt.x-DR.x0))),dy=Math.round(Math.max(DR.ly,Math.min(DR.hy,pt.y-DR.y0)));if(!DR.moved){if(!dx&&!dy)return;snap()}DR.moved=true;
+ DR.items.forEach(t=>{const x=t.x+dx,y=t.y+dy;S.pos[t.iid]={x,y};t.el.style.left=x+'px';t.el.style.top=y+'px'});
+ DR.vias.forEach(o=>{o.c.via=o.v.map(q=>({x:Math.max(0,Math.min(2400,q.x+dx)),y:Math.max(0,Math.min(1800,q.y+dy))}))});drawLines()}
 document.addEventListener('pointerdown',e=>{
  const cv=e.target.closest&&e.target.closest('#cv');
  if(cv&&e.pointerType==='touch'){PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===2){if(DR&&DR.kind==='pan')endPan();else if(DR){DR=null;GD=null;render()}PEL=null;const q=pinchInfo(),w=cpt({clientX:q.x,clientY:q.y});PINCH={d0:q.d,z0:GZ,wx:w.x,wy:w.y};e.preventDefault();return}if(PT.size>2)return}
  if(cv&&!e.target.closest('.pop')){const r=cv.getBoundingClientRect(),onBar=e.clientX-r.left-cv.clientLeft>=cv.clientWidth||e.clientY-r.top-cv.clientTop>=cv.clientHeight;
+  if(!onBar&&e.button===0&&!SPACE&&emptyCanvas(e.target)&&(SELM||e.shiftKey||e.ctrlKey||e.metaKey)){startMarq(e,e.shiftKey||e.ctrlKey||e.metaKey);return}
   if(!onBar&&(e.button===1||(e.button===0&&(SPACE||emptyCanvas(e.target))))){closePop();startPan(e,cv);return}}
  const gr=e.target.closest&&e.target.closest('[data-grip]');if(gr){e.preventDefault();startRow(e,gr);return}
  const cvi=e.target.closest&&e.target.closest('#cvi');if(!cvi)return;if(!e.target.closest('.pop'))closePop();
@@ -301,10 +320,13 @@ document.addEventListener('pointerdown',e=>{
  const rz=e.target.closest('.rz');if(rz){e.preventDefault();startRsz(e,rz);return}
  const pn=e.target.closest('.pn');if(pn){e.preventDefault();startPortDrag(e,pn.dataset.ref);return}
  const pl=e.target.closest('.pl');if(pl&&pl.dataset.pid){e.preventDefault();if(pl.dataset.side==='I')startPmove(e,pl);else startOrd(e,pl);return}
- const gh=e.target.closest('.gh');if(gh&&!e.target.closest('a')){e.preventDefault();startCardDrag(e,gh.dataset.iid)}});
-document.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PINCH){if(PT.size>=2){const q=pinchInfo();zoomAt(PINCH.z0*q.d/PINCH.d0,PINCH.wx,PINCH.wy,q.x,q.y)}return}if(DR&&DR.kind==='pan')return movePan(e);if(!DR){if(PEL)probeVia(e);return}if(DR.kind==='port')upd(e);else if(DR.kind==='ord')moveOrd(e);else if(DR.kind==='pmove')movePmove(e);else if(DR.kind==='rsz')moveRsz(e);else if(DR.kind==='via')moveVia(e);else if(DR.kind==='row')moveRow(e);else moveCard(e)});
+ const gc=e.target.closest('.gc');if(!gc||e.button!==0||e.target.closest('a,select,.pm'))return;const iid=gc.dataset.iid;e.preventDefault();
+ if(e.shiftKey||e.ctrlKey||e.metaKey){toggleSel(iid);return}
+ if(SEL.has(iid)&&SEL.size>1){startGroupDrag(e);return}
+ setSel([iid]);startCardDrag(e,iid)});
+document.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PINCH){if(PT.size>=2){const q=pinchInfo();zoomAt(PINCH.z0*q.d/PINCH.d0,PINCH.wx,PINCH.wy,q.x,q.y)}return}if(DR&&DR.kind==='pan')return movePan(e);if(!DR){if(PEL)probeVia(e);return}if(DR.kind==='port')upd(e);else if(DR.kind==='ord')moveOrd(e);else if(DR.kind==='pmove')movePmove(e);else if(DR.kind==='rsz')moveRsz(e);else if(DR.kind==='via')moveVia(e);else if(DR.kind==='row')moveRow(e);else if(DR.kind==='marq')moveMarq(e);else if(DR.kind==='group')moveGroup(e);else moveCard(e)});
 function ptEnd(e){PT.delete(e.pointerId);if(PINCH&&PT.size<2){PINCH=null;SUPP=true;setTimeout(()=>{SUPP=false},0);return true}return false}
-document.addEventListener('pointerup',e=>{if(ptEnd(e))return;if(DR&&DR.kind==='pan')return endPan();if(!DR){PEL=null;return}if(DR.kind==='port')endPortDrag(e);else if(DR.kind==='ord')endOrd();else if(DR.kind==='pmove')endPmove();else if(DR.kind==='rsz')endRsz();else if(DR.kind==='via')endVia();else if(DR.kind==='row')endRow(e);else{const m=DR.moved;DR=null;if(m)save()}});
+document.addEventListener('pointerup',e=>{if(ptEnd(e))return;if(DR&&DR.kind==='pan')return endPan();if(!DR){PEL=null;return}if(DR.kind==='port')endPortDrag(e);else if(DR.kind==='ord')endOrd();else if(DR.kind==='pmove')endPmove();else if(DR.kind==='rsz')endRsz();else if(DR.kind==='via')endVia();else if(DR.kind==='row')endRow(e);else if(DR.kind==='marq')endMarq();else{const m=DR.moved;DR=null;if(m)save()}});
 document.addEventListener('pointercancel',e=>{ptEnd(e);PEL=null;if(DR&&DR.kind==='pan')return endPan();if(DR){DR=null;GD=null;render()}});
 document.addEventListener('click',e=>{
  if(SUPP){SUPP=false;return}
@@ -337,6 +359,7 @@ document.addEventListener('click',e=>{
  else if(a==='zout')setZoom(GZ/1.2);
  else if(a==='z100')setZoom(1);
  else if(a==='zfit')fitView();
+ else if(a==='selm'){SELM=!SELM;render()}
  else if(a==='arr'){snap();arrange()}
  else if(a==='filt'){S.filter[d.c]=S.filter[d.c]===false;save();render()}
  else if(a==='gexp'){GEXP[d.id]=!GEXP[d.id];render()}
@@ -357,7 +380,8 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.hall!==u
 $('#imgf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const i=S.inst.find(x=>x.iid===IMGT);if(!f||!i)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);i.img=c.toDataURL('image/jpeg',.78);i.imgAR=c.height/c.width;save();render();toast('Image added. Drag a jack name to place it on the image.')};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f)});
 $('#imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='kh-setup')throw 0;PEND=j;location.hash='#/';render()}catch(x){toast('That isn’t a setup file from this app.')}};r.readAsText(f)});
 document.addEventListener('dblclick',e=>{const vh=e.target.closest&&e.target.closest('.vh');if(!vh)return;const c=S.conns.find(x=>x.id===vh.dataset.cid);if(!c||!c.via)return;snap();c.via.splice(+vh.dataset.idx,1);if(!c.via.length)delete c.via;save();render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();if($('#cv')&&!typing(e.target)&&SEL.size)setSel([])}
+ else if((e.ctrlKey||e.metaKey)&&(e.key==='a'||e.key==='A')&&$('#cv')&&!typing(e.target)){e.preventDefault();setSel([...document.querySelectorAll('.gc')].map(g=>g.dataset.iid))}});
 
 function sample(){S.hall=S.hall||'Sample Kingdom Hall';S.inst=[];S.conns=[];S.pos={};UNDO=[];let k=0;const mk=(l,n=1)=>Array.from({length:n},()=>{const i={iid:'s'+(++k),lib:l};S.inst.push(i);return i.iid});
  const[furman]=mk('furman_m8x2'),[toa]=mk('toa_a824d'),[b01]=mk('toa_b01f'),[rx1,rx2]=mk('shure_blx24r',2),[tx1,tx2]=mk('shure_blx_tx',2),[p2]=mk('plate_xlr2'),[m1,m2]=mk('sm58',2),[vol]=mk('at35d'),[spk]=mk('atlas_fap42t'),[uca]=mk('uca222'),[ltx]=mk('listen_tx'),[lant]=mk('listen_ant'),
