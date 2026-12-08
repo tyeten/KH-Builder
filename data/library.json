@@ -315,6 +315,24 @@
      "label": "Outlet 6",
      "dir": "out",
      "type": "ac"
+    },
+    {
+     "id": "out7",
+     "label": "Outlet 7",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out8",
+     "label": "Outlet 8",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out9",
+     "label": "Outlet 9",
+     "dir": "out",
+     "type": "ac"
     }
    ],
    "qty": "1",
@@ -1043,13 +1061,13 @@
    "ports": [
     {
      "id": "front1",
-     "label": "XLR front 3",
+     "label": "XLR front 1",
      "dir": "in",
      "type": "xlr"
     },
     {
      "id": "front2",
-     "label": "XLR front 4",
+     "label": "XLR front 2",
      "dir": "in",
      "type": "xlr"
     },
@@ -1881,14 +1899,14 @@
      "type": "rj45"
     },
     {
-     "id": "port6",
-     "label": "Port 6",
+     "id": "port5",
+     "label": "Port 5",
      "dir": "bi",
      "type": "rj45"
     },
     {
-     "id": "port5",
-     "label": "Port 5",
+     "id": "port6",
+     "label": "Port 6",
      "dir": "bi",
      "type": "rj45"
     },
@@ -2058,9 +2076,15 @@
    "ports": [
     {
      "id": "eth",
-     "label": "SFP+",
+     "label": "Ethernet",
      "dir": "bi",
-     "type": "sfp"
+     "type": "rj45"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
     }
    ],
    "qty": "1",
