@@ -7,6 +7,8 @@ with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':900})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.evaluate("localStorage.clear()");pg.reload();pg.click('text=Load sample hall')
+    assert pg.evaluate("S.conns.every(c=>!c.lbl)"),'cables should start blank'
+    pg.evaluate("assignLabels(S.conns);save()")
     L=lambda:pg.evaluate("S.conns.map(c=>[c.cable,c.lbl||null])")
     ls=L();print('labels:',ls)
     assert all((c in('wireless','toa_slot'))==(l is None) for c,l in ls)
@@ -17,7 +19,7 @@ with sync_playwright() as p:
     # delete NET01: gap stays, new cable takes next number
     pg.evaluate("S.conns=S.conns.filter(c=>c.lbl!=='NET01');save()")
     nets=sorted(l for c,l in L() if l and l.startswith('NET'));print('after delete:',nets);assert 'NET01' not in nets
-    pg.evaluate("const u=S.inst.find(i=>i.lib==='usw24'),d=S.inst.find(i=>i.lib==='udm');addConn(d.iid+'|lan2',u.iid+'|port5');save()")
+    pg.evaluate("const u=S.inst.find(i=>i.lib==='usw24'),d=S.inst.find(i=>i.lib==='udm');addConn(d.iid+'|lan2',u.iid+'|port5');assignLabels([S.conns[S.conns.length-1]]);save()")
     nn=pg.evaluate("S.conns[S.conns.length-1].lbl");print('new cable:',nn);assert nn=='NET05',nn
     # hand edit
     pg.evaluate("const c=S.conns.find(c=>c.lbl==='AUD02');c.lbl='STAGE1';c.lblm=true;save()")
@@ -27,7 +29,7 @@ with sync_playwright() as p:
     assert any(l=='STAGE1' for c,l in ls2) and 'AUD02' in [l for c,l in ls2]
     # label sheet
     pg.goto(URL+'#/labels');pg.wait_for_selector('.lbl')
-    n=pg.locator('.lbl').count();k=len([1 for c,l in ls2 if l]);print('sheet labels:',n,'cables:',k);assert n==2*k
+    n=pg.locator('.lgrid .lbl:not(.eq)').count();k=len([1 for c,l in ls2 if l]);print('sheet labels:',n,'cables:',k);assert n==2*k
     pg.screenshot(path=os.path.join(OUT,'labels.png'),full_page=True)
     # graph: chip shows label; popup field edit
     pg.goto(URL+'#/graph');pg.wait_for_selector('.gc')
