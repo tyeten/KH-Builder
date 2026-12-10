@@ -19,3 +19,8 @@ Thumbs.db
 
 # Equipment documents are kept, images included
 !manuals/**
+
+# Halls: each computer keeps its own halls; only the sample hall is shared in git (Alex, 2026-12-10)
+halls/*
+!halls/Sample Kingdom Hall/
+!halls/Sample Kingdom Hall/**

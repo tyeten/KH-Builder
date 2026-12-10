@@ -21,7 +21,7 @@ button,select,input{font:inherit;color:inherit}
 .btn.link{border:0;padding:6px 4px;color:var(--ac)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}.htile{margin:0}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hmain{min-width:0}.hmain>div{margin-top:2px}.hopen{flex:0 0 auto;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:#1f8f4e;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.hopen i{font-size:28px}.hopen:hover{background:#18763f}.hopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #1f8f4e}.hmenu{margin-top:10px;padding-top:10px;border-top:.5px solid var(--bd)}.hdel{align-items:center;padding:6px 0;border-top:.5px solid var(--bd)}.hdet{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.hdet label{display:block;margin-bottom:4px}@media(max-width:700px){.hgrid{grid-template-columns:1fr}}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}.htile{margin:0}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hmain{min-width:0}.hmain>div{margin-top:2px}.hopen{flex:0 0 auto;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:#1f8f4e;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.hopen i{font-size:28px}.hopen:hover{background:#18763f}.hopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #1f8f4e}.hmenu{margin-top:10px;padding-top:10px;border-top:.5px solid var(--bd)}.hdel{align-items:center;padding:6px 0;border-top:.5px solid var(--bd)}#hsave{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--card);border:.5px solid var(--bd);color:var(--mu,#999)}#hsave .btn{margin-left:4px}#hsave.hs-local,#hsave.hs-err{color:#e0a030;border-color:#e0a030}@media print{#hsave{display:none}}.hconn{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.hdet{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.hdet label{display:block;margin-bottom:4px}@media(max-width:700px){.hgrid{grid-template-columns:1fr}}
 .card{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:14px}
 .tile{cursor:pointer;min-height:100px;text-align:left}.tile.lc{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 12%,var(--card));box-shadow:inset 5px 0 0 var(--lc)}.tile.lc:hover{border-color:var(--tx2)}.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-right:5px;vertical-align:baseline}.tile:hover{border-color:var(--tx2)}.tile i{font-size:24px;color:var(--ac)}.tile b{display:block;font-weight:500;margin-top:6px}
 .field{width:100%;border:.5px solid var(--bd2);background:var(--card);border-radius:8px;padding:8px 10px}
@@ -116,6 +116,135 @@ function khdbLoad(k){var u=KHDB_TRY[k];if(window.KH_EQUIPMENT_DB||!u)return;var 
 <input type="file" id="imgf" accept="image/*" hidden>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
+/* Hall storage (Alex, 2026-12-10): halls are files on disk. Each hall is a folder in KH-Builder\halls: <Hall name>\hall.json (the setup, same
+   format as an exported setup file plus id/created/edited), images\ (card and model photos, model-<id>.png / card-<iid>.png, referenced from
+   hall.json as "images/...") and docs\ (uploaded documents, <doc id>.<ext>). Deleted halls move to halls\_deleted\ (hall.json gets "deleted").
+   The folder is reached with the File System Access API (Chrome and Edge only; other browsers get a message). Its handle is kept in IndexedDB
+   kh-halls/kv "root"; Chrome asks for a one-click OK once per browser session (hConnect). Every hall is also cached in IndexedDB kh-halls/halls
+   {id,dir,meta,state,dirty,mtime}: the app works from the cache before the folder is connected, and hSync brings both in step when it is
+   (a cache record with dirty=true wins and is written to disk; otherwise a hall.json whose lastModified differs from mtime is read in).
+   Autosave: save() -> hSave: the cache is written after 0.3 s, the hall's folder after 1.2 s (status chip #hsave). The folder follows the hall
+   name when renamed (renameDir). This script runs first and then starts the app script (#khmain) with KHB ready. Halls kept in localStorage by
+   the previous version (khs_halls, khs_h_<id>, khs) are moved into the cache at first run and written to disk on first connect.
+   Test hook: localStorage khs_testopfs=1 uses the browser's private file system instead of a picked folder; any other value runs as if no folder were connected. */
+var KHB={fsOK:typeof window.showDirectoryPicker==='function'||localStorage.getItem('khs_testopfs')!==null,cur:'',rec:null,state:null,flag:'',halls:[],deleted:[],root:null,rootName:'',needPerm:false,hasHandle:false,err:''};
+var HIDB=null;
+function hIdb(){if(!HIDB)HIDB=new Promise(function(ok,no){var r=indexedDB.open('kh-halls',1);r.onupgradeneeded=function(){var d=r.result;d.createObjectStore('halls',{keyPath:'id'});d.createObjectStore('kv')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}});return HIDB}
+function hReq(store,mode,fn){return hIdb().then(function(db){return new Promise(function(ok,no){var t=db.transaction(store,mode),q=fn(t.objectStore(store)),res;if(q)q.onsuccess=function(){res=q.result};t.oncomplete=function(){ok(res)};t.onerror=function(){no(t.error)};t.onabort=function(){no(t.error)}})})}
+const cAll=()=>hReq('halls','readonly',s=>s.getAll()),cGet=id=>hReq('halls','readonly',s=>s.get(id)),cPut=r=>hReq('halls','readwrite',s=>{s.put(r)}),cDel=id=>hReq('halls','readwrite',s=>{s.delete(id)});
+const kvGet=k=>hReq('kv','readonly',s=>s.get(k)),kvPut=(k,v)=>hReq('kv','readwrite',s=>{s.put(v,k)});
+/* uploaded document bytes live in IndexedDB kh-docs/files (see docDB in the app); these copies are for the boot code */
+function kdDB(){return new Promise((ok,no)=>{const r=indexedDB.open('kh-docs',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function kdGet(id){try{const db=await kdDB();return await new Promise(ok=>{const q=db.transaction('files').objectStore('files').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function kdPut(id,b){try{const db=await kdDB();await new Promise(ok=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(b,id);t.oncomplete=ok;t.onerror=ok})}catch(e){}}
+const hNewId=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const safeDir=n=>(String(n||'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'').replace(/[. ]+$/,'').replace(/^[. ]+/,'').trim()||'Untitled hall').slice(0,80);
+function metaOf(st,prev,touch){prev=prev||{};const now=Date.now();return{name:st.hall||'',addr:st.addr||'',congs:st.congs||'',created:prev.created||now,edited:touch?now:(prev.edited||now),n:(st.inst||[]).length,c:(st.conns||[]).length}}
+/* files */
+async function lsAll(dir){const a=[];for await(const e of dir.entries())a.push(e);return a}
+async function hasDir(p,n){try{await p.getDirectoryHandle(n);return true}catch(e){return false}}
+async function rdText(dir,name){try{return await(await(await dir.getFileHandle(name)).getFile()).text()}catch(e){return null}}
+async function wrFile(dir,name,data){const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(data);await w.close()}
+async function copyDir(src,dst){for(const[n,h]of await lsAll(src)){if(h.kind==='file')await wrFile(dst,n,await h.getFile());else await copyDir(h,await dst.getDirectoryHandle(n,{create:true}))}}
+async function moveDir(pFrom,name,pTo,newName){const src=await pFrom.getDirectoryHandle(name);if(pFrom===pTo&&typeof src.move==='function'){try{await src.move(newName);return}catch(e){}}
+ await copyDir(src,await pTo.getDirectoryHandle(newName,{create:true}));await pFrom.removeEntry(name,{recursive:true})}
+async function freeName(p,base){const have=new Set((await lsAll(p)).map(x=>x[0].toLowerCase()));let n=base,k=2;while(have.has(n.toLowerCase()))n=base+' ('+(k++)+')';return n}
+const MIMEX={'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp','image/gif':'.gif','image/svg+xml':'.svg','image/bmp':'.bmp'};
+const EXMIME=Object.fromEntries(Object.entries(MIMEX).map(([a,b])=>[b,a]));
+function dataBlob(u){const m=u.match(/^data:([^;,]*)(;base64)?,([\s\S]*)$/);if(!m)return new Blob([]);const b=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]||''})}
+const blobData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
+const sidF=s=>String(s).replace(/[^\w\-]/g,'_');
+/* hall state -> hall.json body + image files + document files */
+function splitState(st){const j=JSON.parse(JSON.stringify(st)),imgs={},docs=[];delete j.filter;
+ const take=(o,base)=>{if(typeof o.img==='string'&&o.img.indexOf('data:image/')===0){const mime=o.img.slice(5,o.img.search(/[;,]/)),p='images/'+base+(MIMEX[mime]||'.png');imgs[p]=o.img;o.img=p}};
+ Object.keys(j.models||{}).forEach(k=>{const m=j.models[k];take(m,'model-'+sidF(k));(m.docs||[]).forEach(d=>{if(d.kind==='file')docs.push({id:d.id,name:sidF(d.id)+((String(d.file||'').match(/\.[A-Za-z0-9]+$/)||[''])[0].toLowerCase())})})});
+ (j.inst||[]).forEach(i=>take(i,'card-'+sidF(i.iid)));return{json:j,imgs,docs}}
+function stateOf(j){const st={...j};['app','version','id','created','edited','deleted'].forEach(k=>delete st[k]);if(st.lib&&Object.keys(st.lib).length)st._implib=st.lib;delete st.lib;return st}
+async function joinState(d,st){let idir=null;try{idir=await d.getDirectoryHandle('images')}catch(e){}
+ const put=async o=>{if(typeof o.img!=='string'||o.img.indexOf('images/')!==0)return;if(!idir){delete o.img;return}const n=o.img.slice(7);
+  try{const f=await(await idir.getFileHandle(n)).getFile(),ex=(n.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();o.img=await blobData(f.type?f:new Blob([f],{type:EXMIME[ex]||'image/png'}))}catch(e){delete o.img}};
+ for(const k of Object.keys(st.models||{}))await put(st.models[k]);for(const i of st.inst||[])await put(i);
+ const docs=splitState({models:st.models||{}}).docs;if(docs.length){let dd=null;try{dd=await d.getDirectoryHandle('docs')}catch(e){}
+  if(dd)for(const x of docs)if(!(await kdGet(x.id))){try{await kdPut(x.id,await(await dd.getFileHandle(x.name)).getFile())}catch(e){}}}
+ return st}
+const WROTE={};
+/* write one hall (cache record r) into parent (the halls folder or _deleted); returns the folder name */
+async function diskWrite(parent,r,extra){const sp=splitState(r.state),want=safeDir(r.meta.name);let dir=r.dir;
+ if(!dir||!(await hasDir(parent,dir)))dir=await freeName(parent,want);
+ else if(r.renameDir&&dir!==want&&dir.toLowerCase()!==want.toLowerCase()&&dir.indexOf(want+' (')!==0){const nn=await freeName(parent,want);await moveDir(parent,dir,parent,nn);dir=nn}
+ r.renameDir=false;const d=await parent.getDirectoryHandle(dir,{create:true}),ip=Object.keys(sp.imgs);
+ if(ip.length||await hasDir(d,'images')){const id=await d.getDirectoryHandle('images',{create:true});
+  for(const p of ip){const k=dir+'/'+p;if(WROTE[k]===sp.imgs[p])continue;await wrFile(id,p.slice(7),dataBlob(sp.imgs[p]));WROTE[k]=sp.imgs[p]}
+  for(const[n,h]of await lsAll(id))if(h.kind==='file'&&!sp.imgs['images/'+n])await id.removeEntry(n)}
+ if(sp.docs.length||await hasDir(d,'docs')){const dd=await d.getDirectoryHandle('docs',{create:true}),have=new Set((await lsAll(dd)).map(x=>x[0])),want2=new Set(sp.docs.map(x=>x.name));
+  for(const x of sp.docs)if(!have.has(x.name)){const b=await kdGet(x.id);if(b)await wrFile(dd,x.name,b)}
+  for(const n of have)if(!want2.has(n))await dd.removeEntry(n)}
+ await wrFile(d,'hall.json',JSON.stringify({app:'kh-setup',version:'0.5',id:r.id,created:r.meta.created,edited:r.meta.edited,...(extra||{}),...sp.json},null,1));
+ r.mtime=(await(await d.getFileHandle('hall.json')).getFile()).lastModified;r.dir=dir;return dir}
+/* the halls folder: stored handle (ask: may prompt, needs a click), or a new pick (pick: always show the folder picker) */
+async function hRoot(ask,pick){if(localStorage.getItem('khs_testopfs')==='1'){KHB.rootName='test storage';return(await navigator.storage.getDirectory()).getDirectoryHandle('halls',{create:true})}
+ let h=null;try{h=await kvGet('root')}catch(e){}KHB.hasHandle=!!h;
+ if(h&&!pick){let p='denied';try{p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'})}catch(e){}
+  KHB.rootName=(await kvGet('rootName').catch(()=>''))||h.name;if(p==='granted'){KHB.needPerm=false;return h}KHB.needPerm=true;if(!ask||h)return null}
+ if(!ask&&!pick)return null;
+ const d=await window.showDirectoryPicker({id:'kh-halls',mode:'readwrite',startIn:'documents'});
+ const hh=d.name.toLowerCase()==='halls'?d:await d.getDirectoryHandle('halls',{create:true});
+ await kvPut('root',hh);KHB.rootName=d.name.toLowerCase()==='halls'?d.name:d.name+'\\halls';await kvPut('rootName',KHB.rootName);KHB.needPerm=false;KHB.hasHandle=true;return hh}
+/* bring the cache and the folder in step */
+async function hSync(root){const cache=await cAll(),by={},seen=new Set();cache.forEach(r=>by[r.id]=r);
+ for(const[name,d]of await lsAll(root)){if(d.kind!=='directory'||/^[_.]/.test(name))continue;let fh;try{fh=await d.getFileHandle('hall.json')}catch(e){continue}
+  const f=await fh.getFile();let j;try{j=JSON.parse(await f.text())}catch(e){continue}if(!j||typeof j!=='object')continue;
+  let id=j.id,mt=f.lastModified;if(!id||seen.has(id)){id=hNewId();j.id=id;j.edited=j.edited||Date.now();await wrFile(d,'hall.json',JSON.stringify(j,null,1));mt=(await fh.getFile()).lastModified}
+  seen.add(id);const c=by[id];
+  if(c&&c.trash){await cDel(id);delete by[id]}
+  if(by[id]&&by[id].dirty){by[id].dir=name;await diskWrite(root,by[id]);by[id].dirty=false;await cPut(by[id])}
+  else if(!by[id]||by[id].mtime!==mt||by[id].dir!==name){const st=await joinState(d,stateOf(j));const r={id,dir:name,state:st,meta:metaOf(st,{created:j.created||j.edited,edited:j.edited||mt}),mtime:mt,dirty:false};await cPut(r);by[id]=r}}
+ for(const c of cache){if(seen.has(c.id))continue;
+  if(c.trash){const t=await root.getDirectoryHandle('_deleted',{create:true});c.dir='';await diskWrite(t,c,{deleted:c.trash});await cDel(c.id)}
+  else if(c.dirty||!c.mtime){c.dir=c.dir&&!(await hasDir(root,c.dir))?c.dir:'';await diskWrite(root,c);c.dirty=false;await cPut(c)}
+  else await cDel(c.id)}}
+async function hList(){KHB.halls=(await cAll()).filter(r=>!r.trash).map(r=>({id:r.id,dir:r.dir||'',dirty:!!r.dirty,...r.meta}));KHB.deleted=[];
+ if(KHB.root){let t=null;try{t=await KHB.root.getDirectoryHandle('_deleted')}catch(e){}
+  if(t)for(const[n,d]of await lsAll(t)){if(d.kind!=='directory')continue;const j=JSON.parse((await rdText(d,'hall.json'))||'null');KHB.deleted.push({dir:n,id:j&&j.id,name:(j&&j.hall)||n,deleted:(j&&j.deleted)||0})}}}
+/* halls from the previous version (localStorage) go into the cache, to be written to disk on first connect */
+async function hMigrateLS(){let a=null,old=null;try{a=JSON.parse(localStorage.getItem('khs_halls')||'null');old=JSON.parse(localStorage.getItem('khs')||'null')}catch(e){}
+ const recs=[];(Array.isArray(a)?a:[]).forEach(h=>{let s=null;try{s=JSON.parse(localStorage.getItem('khs_h_'+h.id)||'null')}catch(e){}if(!s)return;s.hall=s.hall||h.name||'Sample Kingdom Hall';
+  recs.push({id:h.id,dir:'',state:s,meta:metaOf(s,{created:h.created,edited:h.edited}),dirty:true,mtime:0,trash:h.del||0})});
+ if(old&&((old.inst||[]).length||(old.conns||[]).length||Object.keys(old.models||{}).length||old.hall)){old.hall=old.hall||'Sample Kingdom Hall';const id=hNewId();recs.push({id,dir:'',state:old,meta:metaOf(old,{}),dirty:true,mtime:0});
+  try{const m=localStorage.getItem('khs_mig');if(m)localStorage.setItem('khs_mig_'+id,m)}catch(e){}}
+ if(!recs.length&&!a&&!old)return;for(const r of recs)await cPut(r);
+ try{(Array.isArray(a)?a:[]).forEach(h=>localStorage.removeItem('khs_h_'+h.id));localStorage.removeItem('khs_halls');localStorage.removeItem('khs');localStorage.removeItem('khs_mig')}catch(e){}}
+/* autosave of the open hall */
+let HT1=0,HT2=0,HBUSY=false,HAGAIN=false,HSTAT='saved';
+function hStat(s,msg){HSTAT=s;let el=document.getElementById('hsave');if(!el){el=document.createElement('div');el.id='hsave';el.setAttribute('role','status');document.body.appendChild(el)}
+ el.className='hs-'+s;el.innerHTML=s==='saved'?'<i class="ti ti-circle-check"></i>Saved to '+hEsc(KHB.rootName||'the halls folder'):s==='saving'||s==='pending'?'<i class="ti ti-loader-2"></i>Saving…'
+  :s==='local'?'<i class="ti ti-alert-triangle"></i>Saved in this browser only<button class="btn sm" data-hact="connect">'+(KHB.hasHandle?'Reconnect folder':'Choose halls folder')+'</button>'
+  :'<i class="ti ti-alert-triangle"></i>Couldn’t save to disk'+(msg?': '+hEsc(msg):'')+'<button class="btn sm" data-hact="retry">Retry</button>'}
+const hEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hSave(st,rename){const r=KHB.rec;if(!r)return;r.state=st;r.meta=metaOf(st,r.meta,true);r.dirty=true;if(rename)r.renameDir=true;r.ver=(r.ver||0)+1;
+ clearTimeout(HT1);HT1=setTimeout(()=>cPut(r).catch(e=>hStat('err','the browser copy failed')),300);if(KHB.root)hStat('pending');clearTimeout(HT2);HT2=setTimeout(hFlushDisk,1200)}
+async function hFlushDisk(){const r=KHB.rec;if(!r)return;if(!KHB.root){hStat('local');return}if(HBUSY){HAGAIN=true;return}HBUSY=true;const v=r.ver;
+ try{hStat('saving');await diskWrite(KHB.root,r);if(r.ver===v)r.dirty=false;await cPut(r);hStat(r.dirty?'pending':'saved')}catch(e){console.error(e);hStat('err',e&&e.message)}
+ HBUSY=false;if(HAGAIN){HAGAIN=false;hFlushDisk()}}
+async function hFlush(){clearTimeout(HT1);clearTimeout(HT2);const r=KHB.rec;if(!r)return;try{await cPut(r)}catch(e){}if(r.dirty&&KHB.root)await hFlushDisk()}
+/* connect (or reconnect) the halls folder: needs a click */
+async function hConnect(pick){let root=null;try{root=await hRoot(true,pick)}catch(e){if(e&&e.name!=='AbortError')KHB.err=e.message||String(e);return false}if(!root)return false;
+ KHB.root=root;try{await hSync(root)}catch(e){console.error(e);KHB.err=e.message||String(e)}
+ if(KHB.rec){const r=await cGet(KHB.rec.id);if(r&&!KHB.rec.dirty){KHB.rec.dir=r.dir;KHB.rec.mtime=r.mtime}else if(r)KHB.rec.dir=r.dir;await hFlushDisk()}
+ await hList();return true}
+window.addEventListener('pagehide',()=>{if(KHB.rec&&KHB.rec.dirty){cPut(KHB.rec).catch(()=>{});if(KHB.root)hFlushDisk()}});
+(async function khBoot(){const q=new URLSearchParams(location.search);KHB.flag=q.get('new')||'';const app=document.getElementById('app');
+ if(!KHB.fsOK){app.innerHTML='<div class="card" style="max-width:640px;margin:40px auto"><h1>Please use Chrome or Edge</h1><p>KH Builder saves each Kingdom Hall as files in the <b>halls</b> folder next to it. Only Chrome and Microsoft Edge can save to a folder on your computer.</p><p class="muted">Open this index.html in Chrome or Edge to continue.</p></div>';return}
+ app.innerHTML='<p class="muted">Loading halls…</p>';
+ try{await hMigrateLS()}catch(e){console.error(e)}
+ try{KHB.root=await hRoot(false)}catch(e){}
+ if(KHB.root)try{await hSync(KHB.root)}catch(e){console.error(e);KHB.err=e.message||String(e)}
+ try{await hList()}catch(e){console.error(e)}
+ const id=q.get('hall')||'';if(id){const r=await cGet(id).catch(()=>null);if(r&&!r.trash){KHB.cur=id;KHB.rec=r;KHB.state=r.state}else history.replaceState(null,'',location.pathname+'#/')}
+ const s=document.createElement('script');s.textContent=document.getElementById('khmain').textContent;document.body.appendChild(s);
+ if(KHB.cur)hStat(KHB.root?(KHB.rec.dirty?'pending':'saved'):'local');if(KHB.cur&&KHB.root&&KHB.rec.dirty)hFlushDisk()})();
+</script>
+<script type="text/x-kh-main" id="khmain">
 /* CORE = jack types, cables and categories built in from data/core.json, used when the equipment database can't be loaded (the database's own win).
    DBX = the database loaded in <head> (DBSRC 'live', cached in khs_dbcache with _from and _at) or, failing that, the cached copy (DBSRC 'cache'). */
 const CORE={"portTypes":{"xlr":"XLR 3-pin","xlr_scr":"3-pin screw terminal","rca":"RCA","ts":"1/4\" jack","mini":"3.5 mm jack","usb":"USB","hdmi":"HDMI","dp":"DisplayPort","sdi":"SDI (BNC)","rj45":"Ethernet (RJ45)","spk70":"70V speaker terminal","mic_wire":"Mic wire (bare)","rf":"Wireless (radio)","rf_ant":"Antenna (BNC)","sfp":"SFP uplink","ac":"AC power (120V)","dc":"DC power (adapter)","toa_mod":"TOA module slot (900-Series)"},"cables":[{"id":"xlr_mf","label":"XLR cable, male to female","ends":["xlr","xlr"],"note":""},{"id":"xlr_scr","label":"XLR female to 3-pin screw terminal (non-standard)","ends":["xlr","xlr_scr"],"note":"Used for wireless receiver to amp"},{"id":"xlr_scr_m","label":"XLR male to 3-pin screw terminal","ends":["xlr","xlr_scr"],"note":"For an XLR input fed from a screw terminal output"},{"id":"scr_scr","label":"3-pin screw terminal to screw terminal (shielded wire)","ends":["xlr_scr","xlr_scr"],"note":""},{"id":"xlr_short","label":"Short XLR cable (1.5 ft)","ends":["xlr","xlr"],"note":"Used for wireless receiver to amp"},{"id":"mic_wire","label":"Microphone cable, 22/2 shielded (in wall)","ends":["mic_wire","mic_wire"],"note":"Wall plate to rack"},{"id":"mic_wire_xlr","label":"Mic wire (bare) to XLR 3-pin","ends":["mic_wire","xlr"],"note":"Bare mic wire soldered to an XLR connector"},{"id":"mic_wire_scr","label":"Mic wire (bare) to 3-pin screw terminal","ends":["mic_wire","xlr_scr"],"note":"Bare mic wire landed on a 3-pin screw terminal"},{"id":"rca_mm","label":"RCA to RCA (2 to 2)","ends":["rca","rca"],"note":""},{"id":"rca_xlr","label":"RCA to XLR female","ends":["rca","xlr"],"note":""},{"id":"hdmi","label":"HDMI cable","ends":["hdmi","hdmi"],"note":""},{"id":"dp","label":"DisplayPort cable","ends":["dp","dp"],"note":""},{"id":"sdi","label":"SDI coax (RG6) with BNC","ends":["sdi","sdi"],"note":""},{"id":"cat6","label":"Cat 6 Ethernet","ends":["rj45","rj45"],"note":""},{"id":"usb","label":"USB cable or extension","ends":["usb","usb"],"note":""},{"id":"spk16","label":"Speaker wire 16/2 (70V)","ends":["spk70","spk70"],"note":""},{"id":"sfp","label":"SFP uplink cable","ends":["sfp","sfp"],"note":""},{"id":"ant","label":"Coax antenna cable (BNC)","ends":["rf_ant","rf_ant"],"note":""},{"id":"ts","label":"1/4\" cable","ends":["ts","ts"],"note":""},{"id":"mini_rca","label":"3.5 mm to RCA cable","ends":["mini","rca"],"note":""},{"id":"ac_cord","label":"Power cord","ends":["ac","ac"],"note":"Device power cord into an outlet, power strip or UPS"},{"id":"ac_ext","label":"Extension cord","ends":["ac","ac"],"note":""},{"id":"dc_adapter","label":"DC power adapter (wall wart)","ends":["ac","dc"],"note":"Plugs into an outlet; barrel plug into the device"},{"id":"toa_slot","label":"Installed in TOA module slot","ends":["toa_mod","toa_mod"],"note":"Module plugs straight into the amplifier slot; no cable"}],"categories":[{"name":"Audio","icon":"microphone"},{"name":"Video","icon":"device-tv"},{"name":"Network","icon":"network"},{"name":"Security Cameras","icon":"camera"},{"name":"Computers","icon":"device-desktop"},{"name":"Power","icon":"plug"}]};
@@ -138,31 +267,18 @@ const NOCAB=new Set(['wireless','toa_slot']);/* links that are not physical cabl
 const SH={xlr_mf:'XLR',xlr_scr:'XLR to screw',xlr_scr_m:'XLR to screw',scr_scr:'Screw to screw',xlr_short:'Short XLR',mic_wire:'Mic wire',rca_mm:'RCA',rca_xlr:'RCA to XLR',hdmi:'HDMI',dp:'DisplayPort',sdi:'SDI',cat6:'Cat 6',usb:'USB',spk16:'70V wire',sfp:'SFP',ant:'Antenna',ts:'1/4"',mini_rca:'3.5mm to RCA',wireless:'Wireless',mic_wire_xlr:'Mic wire to XLR',mic_wire_scr:'Mic wire to screw',ac_cord:'Power cord',ac_ext:'Extension cord',dc_adapter:'DC adapter',toa_slot:'In slot'};
 const TC={xlr:'#185FA5',xlr_scr:'#378ADD',rca:'#D85A30',ts:'#993C1D',mini:'#BA7517',usb:'#5F5E5A',hdmi:'#0F6E56',dp:'#534AB7',sdi:'#1D9E75',rj45:'#639922',spk70:'#A32D2D',mic_wire:'#3C3489',rf:'#D4537E',rf_ant:'#72243E',sfp:'#444441',ac:'#B8860B',dc:'#7A6A3A',toa_mod:'#0E7C86'};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* Halls (Alex, 2026-12-10): KH Builder keeps many halls. index.html with no ?hall= shows the home page (homePage: Create new hall, Create sample
-   hall, Import hall, hall tiles with Open and a menu of Rename, Duplicate, Export, Delete; Recently deleted with Restore / Delete forever).
-   Each hall is its own saved state in this browser, localStorage khs_h_<id> (the "hall folder"); the registry khs_halls holds
-   [{id,name,addr,congs,created,edited,n,c,del?}] for the tiles. Opening a hall loads index.html?hall=<id>#/ (each tab keeps its own hall);
-   #/ inside a hall is Hall setup, and its Home button goes back. The single-hall key khs from before is moved into a hall of its own at first run
-   (named after it, or Sample Kingdom Hall). App settings (database source, zoom, labels toggle, Advanced mode, open sections) stay shared. */
-const HQS=new URLSearchParams(location.search),HKEY=id=>'khs_h_'+id;
-function hallsGet(){let a=null;try{a=JSON.parse(localStorage.getItem('khs_halls')||'null')}catch(e){}return Array.isArray(a)?a:null}
-function hallsPut(a){try{localStorage.setItem('khs_halls',JSON.stringify(a))}catch(e){}}
-function hallNewId(){return'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function hallMeta(id,o){const a=hallsGet()||[],h=a.find(x=>x.id===id);if(!h)return;Object.assign(h,o);hallsPut(a)}
-(function hallsInit(){if(hallsGet())return;const a=[];let s=null;try{s=JSON.parse(localStorage.getItem('khs')||'null')}catch(e){}
- if(s&&((s.inst||[]).length||(s.conns||[]).length||Object.keys(s.models||{}).length||s.hall)){const id=hallNewId(),now=Date.now();s.hall=s.hall||'Sample Kingdom Hall';
-  try{localStorage.setItem(HKEY(id),JSON.stringify(s));const m=localStorage.getItem('khs_mig');if(m){localStorage.setItem('khs_mig_'+id,m);localStorage.removeItem('khs_mig')}localStorage.removeItem('khs')}catch(e){return}
-  a.push({id,name:s.hall,addr:s.addr||'',congs:s.congs||'',created:now,edited:now,n:(s.inst||[]).length,c:(s.conns||[]).length})}
- hallsPut(a)})();
-const CUR=(()=>{const q=HQS.get('hall')||'';return q&&(hallsGet()||[]).some(h=>h.id===q&&!h.del)?q:''})(),HFLAG=HQS.get('new')||'';
+/* Halls (Alex, 2026-12-10): many halls, each a folder in KH-Builder\halls (see the hall storage script above: KHB, hSave, homeAct).
+   index.html with no ?hall= shows the home page; index.html?hall=<id>#/ opens that hall (KHB.cur, its state KHB.state); #/ inside a hall is
+   Hall setup. App settings (database source, zoom, labels toggle, Advanced mode, open sections) stay in localStorage, shared by all halls. */
+const CUR=KHB.cur,HFLAG=KHB.flag;
 const MIGK=CUR?'khs_mig_'+CUR:'khs_mig';
 function hallUrl(id){return location.pathname+(id?'?hall='+encodeURIComponent(id):'')+'#/'}
 let S=load(),UNDO=[],PEND=null,uid=0,GEXP={};
-function load(){let s=null;if(CUR)try{s=JSON.parse(localStorage.getItem(HKEY(CUR))||'null')}catch(e){}s=s||{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];s.models=s.models||{};return s}
+function load(){let s=CUR&&KHB.state?KHB.state:{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];s.models=s.models||{};return s}
 /* USB, SFP and Ethernet jacks are always two-way (Alex, 2026-12-10): enforced on the library, every model and every card */
 const BIT=new Set(['usb','sfp','rj45']);
 function biFix(ps){let n=0;(ps||[]).forEach(p=>{if(BIT.has(p.type)&&p.dir!=='bi'){p.dir='bi';n++}});return n}
-let warned=false;function save(){let out=S;if(typeof LIB!=='undefined')S.dbv=LIB.version;(S.inst||[]).forEach(i=>biFix(i.ports));if(window.LIBREADY){syncModels();ensureLabels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}if(!CUR)return;try{const js=JSON.stringify(out),k=HKEY(CUR),was=localStorage.getItem(k);if(js===was)return;localStorage.setItem(k,js);hallMeta(CUR,{name:S.hall||'',addr:S.addr||'',congs:S.congs||'',edited:Date.now(),n:S.inst.length,c:S.conns.length})}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
+let LASTJS=null;function save(){let out=S;if(typeof LIB!=='undefined')S.dbv=LIB.version;(S.inst||[]).forEach(i=>biFix(i.ports));if(window.LIBREADY){syncModels();ensureLabels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}if(!CUR)return;const js=JSON.stringify(out);if(js===LASTJS)return;LASTJS=js;hSave(out)}
 function toast(m,act,fn){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{fn();d.remove()};d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),act?6000:3200)}
 let armed={};function twice(k,m){if(armed[k]){delete armed[k];return true}armed[k]=1;toast(m+' Tap again to confirm.');setTimeout(()=>delete armed[k],4000);return false}
 function nid(){return'i'+Date.now().toString(36)+(++uid)}
@@ -310,59 +426,73 @@ function home(){
  +'</div>'+(MIG?'<div class="call" style="margin-top:12px"><b style="font-weight:500">Your cards are now linked to their models.</b> '+(MIG.models.length?'Cards of '+esc(MIG.models.join(', '))+' had different jacks from each other; each model kept the jacks of its most-connected card. ':'')+(MIG.lost?MIG.lost+' connection'+(MIG.lost>1?'s':'')+' to jacks that no longer exist were removed. ':'')+'<button class="btn sm" data-act="migok" style="margin-left:6px">Got it</button></div>':'')
  +(PEND?'<div class="card" style="margin:12px 0"><b style="font-weight:500">Import '+esc(PEND.hall||'this setup')+'?</b><p class="muted" style="margin:4px 0 10px">This replaces this hall’s setup. To keep both, use Import hall on the home page instead.</p><div class="row"><button class="btn pri" data-act="pok">Replace</button><button class="btn" data-act="pno">Cancel</button></div></div>':'')
  +'<div class="row"><button class="btn" data-act="exp"><i class="ti ti-download"></i>Export setup file</button><button class="btn" data-act="imp"><i class="ti ti-upload"></i>Import setup file</button><button class="btn" data-act="clear"><i class="ti ti-trash"></i>Clear all</button></div>'
- +'<p class="muted" style="margin-top:14px">Saved in this browser. Export a setup file to back up or share.</p>'}
-/* Home page: every hall saved in this browser (see Halls above). HNEW = Create new hall form open, HMENU = 'del' keeps Recently deleted open, HEDIT = tile in Rename. */
-let HNEW=false,HMENU='',HEDIT='';
+ +'<p class="muted" style="margin-top:14px">Changes save automatically to this hall’s folder'+(KHB.rec&&KHB.rec.dir?' (halls\\'+esc(KHB.rec.dir)+')':'')+'. Export a setup file to share it as one file.</p>'}
+/* Home page: every hall in the halls folder (see the hall storage script above, KHB). HNEW = Create new hall form open, HMENU = 'del' keeps
+   Recently deleted open, HEDIT = tile in Rename. Hall actions are async (homeAct): they work on the IndexedDB cache and the folder. */
+let HNEW=false,HMENU='',HEDIT='',HWORK=false;
 const fmtT=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
 function hallForm(p,h,ok,okLbl){return'<div class="hdet"><div><label class="muted" for="'+p+'_name">Hall name</label><input class="field" id="'+p+'_name" value="'+esc(h.name||'')+'" placeholder="Maple Street Kingdom Hall"></div><div><label class="muted" for="'+p+'_addr">Address</label><input class="field" id="'+p+'_addr" value="'+esc(h.addr||'')+'" placeholder="123 Maple Street, Springfield"></div><div><label class="muted" for="'+p+'_congs">Congregations</label><input class="field" id="'+p+'_congs" value="'+esc(h.congs||'')+'" placeholder="Maple Street, Springfield Spanish"></div></div>'
  +'<div class="row" style="margin-top:10px"><button class="btn pri" data-hact="'+ok+'"'+(h.id?' data-id="'+h.id+'"':'')+'>'+okLbl+'</button><button class="btn" data-hact="cancel">Cancel</button></div>'}
 function formVals(p){const v=k=>((($('#'+p+'_'+k)||{}).value)||'').trim();return{name:v('name'),addr:v('addr'),congs:v('congs')}}
-function storeUse(){let n=0;try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);n+=key.length+(localStorage.getItem(key)||'').length}}catch(e){}return n}
-function homePage(){const all=hallsGet()||[],live=all.filter(h=>!h.del).sort((a,b)=>(b.edited||0)-(a.edited||0)),dead=all.filter(h=>h.del).sort((a,b)=>b.del-a.del),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function connCard(){if(KHB.root)return'';const re=KHB.hasHandle&&KHB.needPerm;
+ return'<div class="call hconn"><div><b style="font-weight:500">'+(re?'Reconnect the halls folder':'Choose where halls are saved')+'</b><p class="muted" style="margin:2px 0 0">'+(re?'Chrome needs your OK once per browser session to save to '+esc(KHB.rootName||'the halls folder')+'. Until then, changes are kept in this browser and saved to the folder when you connect.':'Pick your KH-Builder folder, or the halls folder inside it. Each hall is saved there in a folder of its own. Until then, halls are kept in this browser.')+'</p></div><button class="btn pri" data-hact="connect"><i class="ti ti-folder"></i>'+(re?'Connect':'Choose folder')+'</button></div>'}
+function homePage(){const live=KHB.halls.slice().sort((a,b)=>(b.edited||0)-(a.edited||0)),dead=KHB.deleted.slice().sort((a,b)=>(b.deleted||0)-(a.deleted||0)),pl=(n,w)=>n+' '+w+(n===1?'':'s');
  const tile=h=>'<div class="card htile"><div class="hrow"><div class="hmain"><b style="font-weight:500;font-size:16px">'+esc(h.name||'Untitled hall')+'</b>'+(h.addr?'<div class="muted">'+esc(h.addr)+'</div>':'')+(h.congs?'<div class="muted">Congregations: '+esc(h.congs)+'</div>':'')
-  +'<div class="muted" style="font-size:13px;margin-top:4px">'+pl(h.n||0,'device')+' · '+pl(h.c||0,'connection')+(h.edited?' · Edited '+esc(fmtT(h.edited)):'')+'</div></div>'
+  +'<div class="muted" style="font-size:13px;margin-top:4px">'+pl(h.n||0,'device')+' · '+pl(h.c||0,'connection')+(h.edited?' · Edited '+esc(fmtT(h.edited)):'')+'</div>'
+  +(KHB.root&&h.dir&&!h.dirty?'<div class="muted" style="font-size:12px"><i class="ti ti-folder"></i> '+esc(h.dir)+'</div>':'<div style="font-size:12px;color:var(--warn,#b7791f)"><i class="ti ti-alert-triangle"></i> Not saved to the halls folder yet</div>')+'</div>'
   +'<button class="hopen" data-hact="open" data-id="'+h.id+'" aria-label="'+esc('Open '+(h.name||'this hall'))+'"><i class="ti ti-door-enter"></i>Open</button></div>'
   +(HEDIT!==h.id?'<div class="row hmenu"><button class="btn sm" data-hact="ren" data-id="'+h.id+'"><i class="ti ti-pencil"></i>Rename</button><button class="btn sm" data-hact="dup" data-id="'+h.id+'"><i class="ti ti-copy"></i>Duplicate</button><button class="btn sm" data-hact="exp" data-id="'+h.id+'"><i class="ti ti-download"></i>Export</button><button class="btn sm" data-hact="del" data-id="'+h.id+'"><i class="ti ti-trash"></i>Delete</button></div>':'')
   +(HEDIT===h.id?'<div class="hmenu">'+hallForm('he',h,'rensave','Save')+'</div>':'')+'</div>';
- const used=storeUse()/1048576;
  return'<div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px">KH Builder</div><h1>Kingdom Halls</h1><p class="muted" style="margin:0 0 14px">Each hall has its own equipment, connections, labels and guides. Open a hall to work on its setup.</p>'
+ +connCard()+(KHB.err?'<div class="call" style="margin-bottom:12px"><b style="font-weight:500">Something went wrong with the halls folder.</b> '+esc(KHB.err)+'</div>':'')
  +'<div class="row" style="margin-bottom:12px"><button class="btn pri" data-hact="new"><i class="ti ti-plus"></i>Create new hall</button><button class="btn" data-hact="sample"><i class="ti ti-flask"></i>Create sample hall</button><button class="btn" data-hact="imp"><i class="ti ti-upload"></i>Import hall</button><a class="btn" href="../KH-Equipment-Database/index.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><i class="ti ti-database"></i>Equipment database</a></div>'
  +(HNEW?'<div class="card" style="margin-bottom:12px"><b style="font-weight:500">New hall</b><p class="muted" style="margin:2px 0 10px">Only the name is needed. You can change these later on the hall’s setup page.</p>'+hallForm('hn',{},'create','Create hall')+'</div>':'')
  +(live.length?'<div class="hgrid">'+live.map(tile).join('')+'</div>':'<div class="card muted" style="margin-bottom:12px">No halls yet. Create a new hall, or create the sample hall to look around.</div>')
- +(dead.length?'<details class="card" style="margin-top:12px"'+(HMENU==='del'?' open':'')+'><summary style="cursor:pointer"><b style="font-weight:500">Recently deleted</b> <span class="muted">('+dead.length+')</span></summary><p class="muted" style="margin:6px 0 8px">Restore a hall to bring it back, or delete it for good.</p>'
-  +dead.map(h=>'<div class="row hdel"><span style="flex:1 1 auto"><b style="font-weight:500">'+esc(h.name||'Untitled hall')+'</b> <span class="muted">· deleted '+esc(fmtT(h.del))+'</span></span><button class="btn sm" data-hact="restore" data-id="'+h.id+'"><i class="ti ti-arrow-back-up"></i>Restore</button><button class="btn sm" data-hact="purge" data-id="'+h.id+'"><i class="ti ti-trash-x"></i>Delete forever</button></div>').join('')+'</details>':'')
- +'<p class="muted" style="margin-top:14px">Halls are saved in this browser (about '+used.toFixed(1)+' MB of roughly 5 MB used). Export a hall to back it up or move it to another computer.</p>'}
-function hallRead(id){try{return JSON.parse(localStorage.getItem(HKEY(id))||'null')}catch(e){return null}}
-function hallAdd(s,meta){const id=hallNewId(),now=Date.now();try{localStorage.setItem(HKEY(id),JSON.stringify(s))}catch(e){toast('This browser is out of room. Export and delete a hall you no longer need.');return''}
- const a=hallsGet()||[];a.push({id,name:s.hall||'',addr:s.addr||'',congs:s.congs||'',created:now,edited:now,n:(s.inst||[]).length,c:(s.conns||[]).length,...(meta||{})});hallsPut(a);return id}
-function uniqName(n){const a=(hallsGet()||[]).filter(h=>!h.del).map(h=>h.name);if(!a.includes(n))return n;let k=2;while(a.includes(n+' ('+k+')'))k++;return n+' ('+k+')'}
-function setupFile(s){return{app:'kh-setup',version:'0.4',dbv:s.dbv||(typeof LIB!=='undefined'?LIB.version:''),hc:s.hc,hall:s.hall,addr:s.addr,congs:s.congs,gd:s.gd,models:s.models,inst:s.inst,conns:s.conns,pos:s.pos,locs:s.locs,locc:s.locc,cv:s.cv,lbn:s.lbn,lib:setupLib()}}
+ +(dead.length?'<details class="card" style="margin-top:12px"'+(HMENU==='del'?' open':'')+'><summary style="cursor:pointer"><b style="font-weight:500">Recently deleted</b> <span class="muted">('+dead.length+')</span></summary><p class="muted" style="margin:6px 0 8px">These are in the halls\\_deleted folder. Restore a hall to bring it back, or delete it for good.</p>'
+  +dead.map(h=>'<div class="row hdel"><span style="flex:1 1 auto"><b style="font-weight:500">'+esc(h.name||h.dir)+'</b> <span class="muted">'+(h.deleted?'· deleted '+esc(fmtT(h.deleted)):'')+'</span></span><button class="btn sm" data-hact="restore" data-id="'+esc(h.dir)+'"><i class="ti ti-arrow-back-up"></i>Restore</button><button class="btn sm" data-hact="purge" data-id="'+esc(h.dir)+'"><i class="ti ti-trash-x"></i>Delete forever</button></div>').join('')+'</details>':'')
+ +(KHB.root?'<p class="muted" style="margin-top:14px">Halls are saved in the folder <b style="font-weight:500">'+esc(KHB.rootName)+'</b>, one folder per hall. <button class="btn sm" data-hact="pick" style="margin-left:6px"><i class="ti ti-folder-cog"></i>Change folder</button></p>':'')}
+function uniqName(n){const a=KHB.halls.map(h=>h.name);if(!a.includes(n))return n;let k=2;while(a.includes(n+' ('+k+')'))k++;return n+' ('+k+')'}
+function setupFile(s){return{app:'kh-setup',version:'0.5',dbv:s.dbv||(typeof LIB!=='undefined'?LIB.version:''),hc:s.hc,hall:s.hall,addr:s.addr,congs:s.congs,gd:s.gd,models:s.models,inst:s.inst,conns:s.conns,pos:s.pos,locs:s.locs,locc:s.locc,cv:s.cv,lbn:s.lbn,lib:setupLib()}}
 function dlSetup(s){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(setupFile(s))],{type:'application/json'}));el.download=((s.hall||'kingdom-hall').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'-')||'hall')+'-setup.json';document.body.appendChild(el);el.click();el.remove()}
 const docIds=s=>Object.values((s&&s.models)||{}).flatMap(m=>(m.docs||[]).filter(d=>d.kind==='file').map(d=>d.id));
-function homeAct(a,id){
- if(a==='home'){location.href=hallUrl('');return}
+async function hRefresh(){await hList();if(!CUR)render()}
+async function hAddRec(st){const r={id:hNewId(),dir:'',state:st,meta:metaOf(st,{},true),dirty:true,mtime:0};await cPut(r);if(KHB.root){await diskWrite(KHB.root,r);r.dirty=false;await cPut(r)}return r.id}
+async function trashDir(){return KHB.root.getDirectoryHandle('_deleted',{create:true})}
+async function setDeleted(parent,dir,v){const d=await parent.getDirectoryHandle(dir),j=JSON.parse((await rdText(d,'hall.json'))||'{}');if(v)j.deleted=v;else delete j.deleted;await wrFile(d,'hall.json',JSON.stringify(j,null,1));return j}
+async function needRoot(){if(KHB.root)return true;if(await hConnect(false))return true;toast('Connect the halls folder first.');return false}
+async function homeAct(a,id){
+ if(a==='home'){await hFlush();location.href=hallUrl('');return}
  if(a==='open'){location.href=hallUrl(id);return}
- if(a==='new'){HNEW=!HNEW;HMENU=HEDIT='';render();if(HNEW)setTimeout(()=>{const f=$('#hn_name');if(f)f.focus()});return}
+ if(a==='retry'){hFlushDisk();return}
+ if(a==='connect'||a==='pick'){const ok=await hConnect(a==='pick');if(CUR){if(ok)hStat(KHB.rec&&KHB.rec.dirty?'pending':'saved')}else render();if(ok)toast('Halls are saved in '+KHB.rootName+'.');else if(KHB.err)toast(KHB.err);return}
+ if(a==='new'){HNEW=!HNEW;HEDIT='';render();if(HNEW)setTimeout(()=>{const f=$('#hn_name');if(f)f.focus()});return}
  if(a==='cancel'){HNEW=false;HEDIT='';render();return}
- if(a==='create'){const v=formVals('hn');if(!v.name){toast('Give the hall a name.');const f=$('#hn_name');if(f)f.focus();return}const nid=hallAdd({hall:v.name,addr:v.addr,congs:v.congs});if(nid)location.href=hallUrl(nid);return}
- if(a==='sample'){if(!BASE.items.length)return toast('The sample hall takes its models from the equipment database, which isn’t loaded.');const nid=hallAdd({hall:uniqName('Sample Kingdom Hall')});if(nid)location.href=hallUrl(nid).replace('#/','&new=sample#/');return}
- if(a==='imp'){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result);if(j.app!=='kh-setup')throw 0}catch(x){return toast('That isn’t a setup file from this app.')}
-  (j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0)delete i.img});
-  const s={hall:uniqName(j.hall||'Imported hall'),addr:j.addr||'',congs:j.congs||'',gd:j.gd,inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,lbn:j.lbn||{},locs:j.locs,models:j.models||{},hc:j.hc,dbv:j.dbv,_implib:j.lib&&Object.keys(j.lib).length?j.lib:undefined};
-  if(hallAdd(s)){HNEW=false;render();toast('Imported '+s.hall+'.')}};r.readAsText(f)};inp.click();return}
  if(a==='ren'){HEDIT=id;render();setTimeout(()=>{const f=$('#he_name');if(f)f.focus()});return}
- if(a==='rensave'){const v=formVals('he');if(!v.name){toast('Give the hall a name.');return}const s=hallRead(id)||{};s.hall=v.name;s.addr=v.addr;s.congs=v.congs;try{localStorage.setItem(HKEY(id),JSON.stringify(s))}catch(e){return toast('This browser is out of room.')}hallMeta(id,{name:v.name,addr:v.addr,congs:v.congs});HEDIT=HMENU='';render();toast('Saved.');return}
- if(a==='dup'){const s=hallRead(id);if(!s)return toast('That hall’s data is missing.');s.hall=uniqName((s.hall||'Hall')+' (copy)');Object.values(s.models||{}).forEach(m=>{m.docs=(m.docs||[]).map(d=>{if(d.kind!=='file')return d;const c={...d,id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};docGet(d.id).then(b=>{if(b)docPut(c.id,b)});return c})});
-  if(hallAdd(s)){HMENU='';render();toast('Made '+s.hall+'.')}return}
- if(a==='exp'){const s=hallRead(id);if(!s)return toast('That hall’s data is missing.');dlSetup(s);toast('Setup file exported');return}
- if(a==='del'){const h=(hallsGet()||[]).find(x=>x.id===id);if(!twice('hdel'+id,'This moves '+((h&&h.name)||'the hall')+' to Recently deleted.'))return;hallMeta(id,{del:Date.now()});HMENU='';render();toast('Moved to Recently deleted.','Undo',()=>{hallMeta(id,{del:undefined});render()});return}
- if(a==='restore'){hallMeta(id,{del:undefined});HMENU='del';render();toast('Restored.');return}
- if(a==='purge'){const h=(hallsGet()||[]).find(x=>x.id===id);if(!twice('hpurge'+id,'This deletes '+((h&&h.name)||'the hall')+' for good. It can’t be undone.'))return;
-  const mine=docIds(hallRead(id)),others=new Set((hallsGet()||[]).filter(x=>x.id!==id).flatMap(x=>docIds(hallRead(x.id))));mine.filter(d=>!others.has(d)).forEach(docDel);
-  try{localStorage.removeItem(HKEY(id));localStorage.removeItem('khs_mig_'+id)}catch(e){}hallsPut((hallsGet()||[]).filter(x=>x.id!==id));HMENU='del';render();toast('Deleted for good.')}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hact]');if(b)homeAct(b.dataset.hact,b.dataset.id||'')});
+ if(a==='exp'){const r=await cGet(id);if(!r)return toast('That hall’s data is missing.');dlSetup(r.state);toast('Setup file exported');return}
+ if(a==='imp'){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{let j;try{j=JSON.parse(rd.result);if(j.app!=='kh-setup')throw 0}catch(x){return toast('That isn’t a setup file from this app.')}
+  (j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0)delete i.img});Object.values(j.models||{}).forEach(m=>{if(m.img&&String(m.img).indexOf('data:image/')!==0)delete m.img});
+  const s=stateOf(j);s.hall=uniqName(j.hall||'Imported hall');s.addr=s.addr||'';s.congs=s.congs||'';
+  try{await hAddRec(s);HNEW=false;await hRefresh();toast('Imported '+s.hall+'.')}catch(e){toast('Couldn’t save the hall: '+(e.message||e))}};rd.readAsText(f)};inp.click();return}
+ if(HWORK)return;HWORK=true;try{
+ if(a==='create'){const v=formVals('hn');if(!v.name){toast('Give the hall a name.');const f=$('#hn_name');if(f)f.focus();return}const nid=await hAddRec({hall:v.name,addr:v.addr,congs:v.congs});location.href=hallUrl(nid);return}
+ if(a==='sample'){if(!BASE.items.length)return toast('The sample hall takes its models from the equipment database, which isn’t loaded.');const nid=await hAddRec({hall:uniqName('Sample Kingdom Hall')});location.href=hallUrl(nid).replace('#/','&new=sample#/');return}
+ if(a==='rensave'){const v=formVals('he');if(!v.name)return toast('Give the hall a name.');const r=await cGet(id);if(!r)return;Object.assign(r.state,{hall:v.name,addr:v.addr,congs:v.congs});r.meta=metaOf(r.state,r.meta,true);r.dirty=true;r.renameDir=true;await cPut(r);
+  if(KHB.root){await diskWrite(KHB.root,r);r.dirty=false;await cPut(r)}HEDIT='';await hRefresh();toast('Saved.');return}
+ if(a==='dup'){const r=await cGet(id);if(!r)return toast('That hall’s data is missing.');const s=JSON.parse(JSON.stringify(r.state));s.hall=uniqName((s.hall||'Hall')+' (copy)');
+  for(const m of Object.values(s.models||{}))m.docs=await Promise.all((m.docs||[]).map(async d=>{if(d.kind!=='file')return d;const c={...d,id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};const b=await docGet(d.id);if(b)await docPut(c.id,b);return c}));
+  await hAddRec(s);await hRefresh();toast('Made '+s.hall+'.');return}
+ if(a==='del'){const h=KHB.halls.find(x=>x.id===id);if(!twice('hdel'+id,'This moves '+((h&&h.name)||'the hall')+' to Recently deleted.'))return;if(!(await needRoot()))return;
+  const r=await cGet(id);if(!r)return;if(r.dirty||!r.dir||!(await hasDir(KHB.root,r.dir)))await diskWrite(KHB.root,r);const t=await trashDir(),nn=await freeName(t,r.dir);await moveDir(KHB.root,r.dir,t,nn);await setDeleted(t,nn,Date.now());await cDel(id);
+  await hRefresh();toast('Moved to Recently deleted.','Undo',()=>homeAct('restore',nn));return}
+ if(a==='restore'){if(!(await needRoot()))return;const t=await trashDir(),j=JSON.parse((await rdText(await t.getDirectoryHandle(id),'hall.json'))||'{}'),nn=await freeName(KHB.root,safeDir(j.hall||id));
+  await moveDir(t,id,KHB.root,nn);await setDeleted(KHB.root,nn,0);await hSync(KHB.root);HMENU='del';await hRefresh();toast('Restored.');return}
+ if(a==='purge'){if(!twice('hpurge'+id,'This deletes '+id+' for good. It can’t be undone.'))return;if(!(await needRoot()))return;const t=await trashDir(),j=JSON.parse((await rdText(await t.getDirectoryHandle(id),'hall.json'))||'{}');
+  const others=new Set((await cAll()).flatMap(r=>docIds(r.state)));await t.removeEntry(id,{recursive:true});docIds(j).filter(d=>!others.has(d)).forEach(docDel);HMENU='del';await hRefresh();toast('Deleted for good.')}
+ }finally{HWORK=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hact]');if(b)homeAct(b.dataset.hact,b.dataset.id||'').catch(x=>{console.error(x);HWORK=false;toast('That didn’t work: '+(x&&x.message||x))})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&/^(hn|he)_/.test(e.target.id)){e.preventDefault();homeAct(e.target.id[1]==='n'?'create':'rensave',HEDIT)}});
-window.addEventListener('storage',e=>{if(!CUR&&e.key==='khs_halls'&&!HNEW&&!HEDIT)render()});
+/* the folder follows the hall name: renamed when the Hall name field is left (change), not on every key */
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.hall!==undefined&&KHB.rec){KHB.rec.renameDir=true;hFlushDisk()}});
 function jackRowMulti(i,p,cm){
  const ref=pref(i,p),cs=connsOf(ref),cands=candidates(ref,cm),verb=p.dir==='in'?'Fed from':'Connects to';
  const groups={};cands.forEach(x=>{const g=cat(x.i)+' · '+iname(x.i);(groups[g]=groups[g]||[]).push(x)});
