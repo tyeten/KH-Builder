@@ -1,0 +1,5734 @@
+{
+ "app": "kh-setup",
+ "version": "0.5",
+ "id": "hmxi6ih064y2e",
+ "created": 1796944757910,
+ "edited": 1796945272550,
+ "hall": "Sample Kingdom Hall",
+ "inst": [
+  {
+   "iid": "s2",
+   "lib": "toa_a824d",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "in1",
+     "label": "Input 1",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "in2",
+     "label": "Input 2",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "pimxf07kb447",
+     "label": "Input 3",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "pimxf07pe948",
+     "label": "Input 4",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "pimxf25nnw1",
+     "label": "Input 5",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "line"
+    },
+    {
+     "id": "scr1",
+     "label": "Input 6",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "line"
+    },
+    {
+     "id": "scr2",
+     "label": "Input 7",
+     "dir": "bi",
+     "type": "toa_mod"
+    },
+    {
+     "id": "line1",
+     "label": "Input 8",
+     "dir": "bi",
+     "type": "toa_mod"
+    },
+    {
+     "id": "pimxf3bek31",
+     "label": "Output 1",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "pimxf3bqkd2",
+     "label": "Output 2",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "spk",
+     "label": "70V speaker out",
+     "dir": "out",
+     "type": "spk70"
+    },
+    {
+     "id": "pimxf5wd3i1",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "imgAR": 0.23222222222222222,
+   "cw": 793,
+   "pp": {
+    "in1": {
+     "x": 0.6723201668674601,
+     "y": 0.16629841841386828
+    },
+    "in2": {
+     "x": 0.6714664561800401,
+     "y": 0.3357276284233641
+    },
+    "pimxf07pe948": {
+     "x": 0.5126644836425781,
+     "y": 0.3317242326407597
+    },
+    "pimxf07kb447": {
+     "x": 0.5128949085949188,
+     "y": 0.18215594084366507
+    },
+    "pimxf25nnw1": {
+     "x": 0.7398644836425782,
+     "y": 0.7547125980771822
+    },
+    "scr1": {
+     "x": 0.7378220723014177,
+     "y": 0.5959505534303781
+    },
+    "scr2": {
+     "x": 0.9119612645758326,
+     "y": 0.6841331318401638
+    },
+    "line1": {
+     "x": 0.8287933141771985,
+     "y": 0.29582760560392435
+    },
+    "spk": {
+     "x": 0.172889887752362,
+     "y": 0.7600221581221944
+    },
+    "pimxf3bek31": {
+     "x": 0.41592802041859134,
+     "y": 0.49906478352456835
+    },
+    "pimxf3bqkd2": {
+     "x": 0.4162796137751647,
+     "y": 0.6627787848340476
+    },
+    "pimxf5wd3i1": {
+     "x": 0.11436722126629525,
+     "y": 0.33542299939759596
+    }
+   },
+   "tag": "AMP1"
+  },
+  {
+   "iid": "s4",
+   "lib": "shure_blx24r",
+   "loc": "Sound console",
+   "flip": true,
+   "imgAR": 0.24222222222222223,
+   "cw": 349,
+   "pp": {
+    "xlr": {
+     "x": 0.5088856551567662,
+     "y": 0.4795799985487608
+    },
+    "pwr": {
+     "x": 0.7737171377348999,
+     "y": 0.5936864027706981
+    },
+    "ts": {
+     "x": 0.35807883868866086,
+     "y": 0.6079497032984401
+    },
+    "ant2": {
+     "x": 0,
+     "y": 0.6031951246953965
+    }
+   },
+   "ports": [
+    {
+     "id": "rf",
+     "label": "Wireless in",
+     "dir": "in",
+     "type": "rf"
+    },
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    },
+    {
+     "id": "ts",
+     "label": "1/4\" out",
+     "dir": "out",
+     "type": "ts"
+    },
+    {
+     "id": "ant1",
+     "label": "Antenna 1",
+     "dir": "in",
+     "type": "rf_ant"
+    },
+    {
+     "id": "ant2",
+     "label": "Antenna 2",
+     "dir": "in",
+     "type": "rf_ant"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "tag": "BLUE MIC"
+  },
+  {
+   "iid": "s5",
+   "lib": "shure_blx24r",
+   "loc": "Sound console",
+   "imgAR": 0.24222222222222223,
+   "cw": 349,
+   "pp": {
+    "xlr": {
+     "x": 0.5088856551567662,
+     "y": 0.4795799985487608
+    },
+    "pwr": {
+     "x": 0.7737171377348999,
+     "y": 0.5936864027706981
+    },
+    "ts": {
+     "x": 0.35807883868866086,
+     "y": 0.6079497032984401
+    },
+    "ant2": {
+     "x": 0,
+     "y": 0.6031951246953965
+    }
+   },
+   "flip": true,
+   "ports": [
+    {
+     "id": "rf",
+     "label": "Wireless in",
+     "dir": "in",
+     "type": "rf"
+    },
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    },
+    {
+     "id": "ts",
+     "label": "1/4\" out",
+     "dir": "out",
+     "type": "ts"
+    },
+    {
+     "id": "ant1",
+     "label": "Antenna 1",
+     "dir": "in",
+     "type": "rf_ant"
+    },
+    {
+     "id": "ant2",
+     "label": "Antenna 2",
+     "dir": "in",
+     "type": "rf_ant"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "tag": "RED MIC"
+  },
+  {
+   "iid": "s6",
+   "lib": "shure_blx_tx",
+   "loc": "Sound console",
+   "flip": true,
+   "imgAR": 0.21888888888888888,
+   "cw": 200,
+   "ports": [
+    {
+     "id": "rf",
+     "label": "Wireless out",
+     "dir": "out",
+     "type": "rf"
+    }
+   ],
+   "tag": "LEFT ROVER"
+  },
+  {
+   "iid": "s7",
+   "lib": "shure_blx_tx",
+   "loc": "Sound console",
+   "flip": true,
+   "imgAR": 0.21888888888888888,
+   "cw": 200,
+   "ports": [
+    {
+     "id": "rf",
+     "label": "Wireless out",
+     "dir": "out",
+     "type": "rf"
+    }
+   ],
+   "tag": "RIGHT ROVER"
+  },
+  {
+   "iid": "s8",
+   "lib": "plate_xlr2",
+   "loc": "Stage",
+   "ports": [
+    {
+     "id": "front1",
+     "label": "XLR front 1",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "front2",
+     "label": "XLR front 2",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "back1",
+     "label": "Wire out (back) 1",
+     "dir": "out",
+     "type": "mic_wire"
+    },
+    {
+     "id": "back2",
+     "label": "Wire out (back) 2",
+     "dir": "out",
+     "type": "mic_wire"
+    }
+   ],
+   "tag": "CENTER STAGE"
+  },
+  {
+   "iid": "s9",
+   "lib": "sm58",
+   "loc": "Stage",
+   "imgAR": 0.3188888888888889,
+   "cw": 200,
+   "ports": [
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "tag": "MAIN MIC"
+  },
+  {
+   "iid": "s10",
+   "lib": "sm58",
+   "loc": "Stage",
+   "imgAR": 0.3188888888888889,
+   "cw": 200,
+   "ports": [
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "tag": "READER MIC"
+  },
+  {
+   "iid": "s11",
+   "lib": "at35d",
+   "flip": true,
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "out",
+     "label": "70V out",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ],
+   "tag": "KILL SWITCH"
+  },
+  {
+   "iid": "s12",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "s13",
+   "lib": "uca222",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "usb",
+     "label": "USB in",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "rca1",
+     "label": "RCA out 1",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "rca2",
+     "label": "RCA out 2",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "pimxf3cuoz3",
+     "label": "RCA in 1",
+     "dir": "in",
+     "type": "rca"
+    },
+    {
+     "id": "pimxf3d1w54",
+     "label": "RCA in 2",
+     "dir": "in",
+     "type": "rca"
+    }
+   ],
+   "tag": "U-CONTROL"
+  },
+  {
+   "iid": "s14",
+   "lib": "listen_tx",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "in",
+     "label": "Audio in",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "ts",
+     "label": "Audio in",
+     "dir": "in",
+     "type": "ts"
+    },
+    {
+     "id": "ant",
+     "label": "Antenna",
+     "dir": "out",
+     "type": "rf_ant"
+    },
+    {
+     "id": "rf",
+     "label": "Wireless out",
+     "dir": "out",
+     "type": "rf"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "tag": "FM1"
+  },
+  {
+   "iid": "s15",
+   "lib": "u_assistive_listening_ante",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "ant",
+     "label": "Antenna in",
+     "dir": "in",
+     "type": "rf_ant"
+    }
+   ]
+  },
+  {
+   "iid": "s17",
+   "lib": "usbcam",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "usb",
+     "label": "USB out",
+     "dir": "bi",
+     "type": "usb"
+    }
+   ],
+   "tag": "ZOOM CAMERA"
+  },
+  {
+   "iid": "s18",
+   "lib": "bmd_h2s",
+   "loc": "Sound console",
+   "flip": true,
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "sdi",
+     "label": "SDI out",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "s19",
+   "lib": "bmd_dist",
+   "loc": "Sound console",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "out1",
+     "label": "SDI out 1",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "out2",
+     "label": "SDI out 2",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "out3",
+     "label": "SDI out 3",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "out4",
+     "label": "SDI out 4",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "pimxf81a9c38",
+     "label": "SDI out 5",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "s20",
+   "lib": "bmd_s2h",
+   "loc": "Stage",
+   "flip": true,
+   "ports": [
+    {
+     "id": "sdi",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "s21",
+   "lib": "disp65",
+   "loc": "Stage",
+   "flip": true,
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "LEFT TV"
+  },
+  {
+   "iid": "s23",
+   "lib": "udm",
+   "loc": "Network rack",
+   "ports": [
+    {
+     "id": "lan1",
+     "label": "LAN 1",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan2",
+     "label": "LAN 2",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan3",
+     "label": "LAN 3",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan4",
+     "label": "LAN 4",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan5",
+     "label": "LAN 5",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan6",
+     "label": "LAN 6",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan7",
+     "label": "LAN 7",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan8",
+     "label": "LAN 8",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "wan",
+     "label": "WAN",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "sfp1",
+     "label": "SFP+ 1",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "sfp2",
+     "label": "SFP+ 2",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "DMP"
+  },
+  {
+   "iid": "s24",
+   "lib": "usw24",
+   "loc": "Network rack",
+   "ports": [
+    {
+     "id": "port1",
+     "label": "Port 1",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port2",
+     "label": "Port 2",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port3",
+     "label": "Port 3",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port4",
+     "label": "Port 4",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port5",
+     "label": "Port 5",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port6",
+     "label": "Port 6",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port8",
+     "label": "Port 8",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port9",
+     "label": "Port 9",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port10",
+     "label": "Port 10",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port11",
+     "label": "Port 11",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port12",
+     "label": "Port 12",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port13",
+     "label": "Port 13",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port14",
+     "label": "Port 14",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port15",
+     "label": "Port 15",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port16",
+     "label": "Port 16",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port17",
+     "label": "Port 17",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port18",
+     "label": "Port 18",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port19",
+     "label": "Port 19",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port20",
+     "label": "Port 20",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port21",
+     "label": "Port 21",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port22",
+     "label": "Port 22",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port23",
+     "label": "Port 23",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port24",
+     "label": "Port 24",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "sfp1",
+     "label": "SFP+ 1",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "sfp2",
+     "label": "SFP+ 2",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "port7",
+     "label": "Port 7",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "24PSWITCH"
+  },
+  {
+   "iid": "s25",
+   "lib": "u7pro",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "AP2"
+  },
+  {
+   "iid": "s26",
+   "lib": "unvr",
+   "loc": "Network rack",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "NVR"
+  },
+  {
+   "iid": "s27",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM1"
+  },
+  {
+   "iid": "imxf0n1qu1",
+   "lib": "disp65",
+   "loc": "Stage",
+   "flip": true,
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "RIGHT TV"
+  },
+  {
+   "iid": "imxf0n6qg3",
+   "lib": "disp43",
+   "loc": "Back Room",
+   "flip": true,
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "BACK ROOM TV"
+  },
+  {
+   "iid": "imxf0sh6q3",
+   "lib": "bmd_s2h",
+   "loc": "Back Room",
+   "flip": true,
+   "ports": [
+    {
+     "id": "sdi",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "imxf0sh6q4",
+   "lib": "bmd_s2h",
+   "loc": "Stage",
+   "flip": true,
+   "ports": [
+    {
+     "id": "sdi",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "imxf0uc9i12",
+   "lib": "mon24",
+   "loc": "Sound console",
+   "flip": true,
+   "ports": [
+    {
+     "id": "dp",
+     "label": "DisplayPort in",
+     "dir": "in",
+     "type": "dp"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "MONITOR 1"
+  },
+  {
+   "iid": "imxf3fwe55",
+   "lib": "sm58",
+   "loc": "Stage",
+   "imgAR": 0.3188888888888889,
+   "cw": 200,
+   "ports": [
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "tag": "ORANGE MIC"
+  },
+  {
+   "iid": "imxf3fwe56",
+   "lib": "sm58",
+   "loc": "Stage",
+   "imgAR": 0.3188888888888889,
+   "cw": 200,
+   "ports": [
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "tag": "YELLOW MIC"
+  },
+  {
+   "iid": "imxf3gt037",
+   "lib": "plate_xlr2",
+   "loc": "Stage",
+   "ports": [
+    {
+     "id": "front1",
+     "label": "XLR front 1",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "front2",
+     "label": "XLR front 2",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "back1",
+     "label": "Wire out (back) 1",
+     "dir": "out",
+     "type": "mic_wire"
+    },
+    {
+     "id": "back2",
+     "label": "Wire out (back) 2",
+     "dir": "out",
+     "type": "mic_wire"
+    }
+   ],
+   "tag": "STAGE WALL"
+  },
+  {
+   "iid": "imxf4gvv57",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM3"
+  },
+  {
+   "iid": "imxf4gvv58",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM2"
+  },
+  {
+   "iid": "imxf4gvv59",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM4"
+  },
+  {
+   "iid": "imxf4gvv510",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM6"
+  },
+  {
+   "iid": "imxf4gvv511",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM5"
+  },
+  {
+   "iid": "imxf4o3x32",
+   "lib": "u7pro",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "AP1"
+  },
+  {
+   "iid": "imxf4stu511",
+   "lib": "usb_di",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "usb",
+     "label": "USB in",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "ts",
+     "label": "1/4\" out",
+     "dir": "out",
+     "type": "ts"
+    },
+    {
+     "id": "pimxf5ot7s1",
+     "label": "XLR Right",
+     "dir": "out",
+     "type": "xlr"
+    },
+    {
+     "id": "pimxf5py2w2",
+     "label": "XLR Left",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "tag": "USB-P"
+  },
+  {
+   "iid": "imxf5z20710",
+   "lib": "u_constant_power_surge_pro",
+   "ports": [
+    {
+     "id": "pimxf60k2415",
+     "label": "Power 0",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf5zujp11",
+     "label": "Power 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf601mr12",
+     "label": "Power 2",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6088213",
+     "label": "Power 3",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf60evw14",
+     "label": "Power 4",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf60s0516",
+     "label": "Power 5",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf60x4y17",
+     "label": "Power 6",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf889zg49",
+     "label": "Power 7",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf88fgj50",
+     "label": "Power 8",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "flip": true,
+   "loc": "Sound console"
+  },
+  {
+   "iid": "imxf66bsu35",
+   "lib": "wall_outlet",
+   "flip": true,
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ]
+  },
+  {
+   "iid": "imxf677rk38",
+   "lib": "wall_outlet",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "loc": "Network rack"
+  },
+  {
+   "iid": "imxf68bxq42",
+   "lib": "ups",
+   "loc": "Network rack",
+   "ports": [
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out3",
+     "label": "Outlet 3",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out4",
+     "label": "Outlet 4",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out5",
+     "label": "Outlet 5",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out6",
+     "label": "Outlet 6",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "tag": "UPS"
+  },
+  {
+   "iid": "imxf69txz46",
+   "lib": "wall_outlet",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "loc": "Stage",
+   "flip": true
+  },
+  {
+   "iid": "imxf6aydl48",
+   "lib": "wall_outlet",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "loc": "Stage",
+   "flip": true
+  },
+  {
+   "iid": "imxf6aydl49",
+   "lib": "u_small_surge_protector",
+   "ports": [
+    {
+     "id": "pimxf6beef50",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bnjw51",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bscf52",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "flip": true,
+   "loc": "Stage"
+  },
+  {
+   "iid": "imxf6cbjb53",
+   "lib": "u_small_surge_protector",
+   "ports": [
+    {
+     "id": "pimxf6beef50",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bnjw51",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bscf52",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "flip": true,
+   "loc": "Stage"
+  },
+  {
+   "iid": "imxf6d5zo62",
+   "lib": "wall_outlet",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "loc": "Back Room",
+   "flip": true
+  },
+  {
+   "iid": "imxf6d5zo63",
+   "lib": "wall_outlet",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "loc": "Back Room",
+   "flip": true
+  },
+  {
+   "iid": "imxf6d5zo64",
+   "lib": "u_small_surge_protector",
+   "ports": [
+    {
+     "id": "pimxf6beef50",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bnjw51",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bscf52",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "flip": true,
+   "loc": "Back Room"
+  },
+  {
+   "iid": "imxf6d5zo65",
+   "lib": "u_small_surge_protector",
+   "ports": [
+    {
+     "id": "pimxf6beef50",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bnjw51",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bscf52",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "flip": true,
+   "loc": "Back Room"
+  },
+  {
+   "iid": "imxf6s9ic5",
+   "lib": "u_internet_modem",
+   "ports": [
+    {
+     "id": "pimxf6supu6",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6t7qd7",
+     "label": "Internet In",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pimxf6tea88",
+     "label": "Internet Out",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "loc": "Network rack",
+   "tag": "ISP"
+  },
+  {
+   "iid": "imxf7ccn41",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7cesa2",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7cksc3",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7dw8o5",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e1hq6",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e1hq7",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e1hq8",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e1hq9",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e4xz10",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e4xz11",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e4xz12",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e4xz13",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e8ca14",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e8ca15",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7e8ca16",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7elbj17",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7elbj18",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7elbj19",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7elbj20",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7ijlj22",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7ijlj23",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7ijlj24",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7ijlj25",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf7ijlj26",
+   "lib": "atlas_fap42t",
+   "loc": "Ceiling",
+   "flip": true,
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ]
+  },
+  {
+   "iid": "imxf82isg39",
+   "lib": "bmd_s2h",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "sdi",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "imxf870cs48",
+   "lib": "charger",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "imxf9bojs3",
+   "lib": "toa_b01f",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "mod",
+     "label": "Module connector (to amp slot)",
+     "dir": "bi",
+     "type": "toa_mod"
+    },
+    {
+     "id": "pimxf9b9mh1",
+     "label": "XLR Input",
+     "dir": "in",
+     "type": "xlr"
+    }
+   ],
+   "tag": "MODULE 1",
+   "flip": true
+  },
+  {
+   "iid": "imxgthhaj1",
+   "lib": "mon24",
+   "loc": "Sound console",
+   "ports": [
+    {
+     "id": "dp",
+     "label": "DisplayPort in",
+     "dir": "in",
+     "type": "dp"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "tag": "MONITOR 2"
+  },
+  {
+   "iid": "imxgtioke4",
+   "lib": "conf24",
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "dp",
+     "label": "DisplayPort in",
+     "dir": "in",
+     "type": "dp"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "flip": true,
+   "loc": "Stage",
+   "tag": "CONFIDANCE"
+  },
+  {
+   "iid": "imxgtj0ov6",
+   "lib": "bmd_s2h",
+   "loc": "Stage",
+   "flip": true,
+   "ports": [
+    {
+     "id": "sdi",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ]
+  },
+  {
+   "iid": "imxgvuiho1",
+   "lib": "u_new_model",
+   "ports": [
+    {
+     "id": "pimxgvh14y1",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvih182",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvo4po5",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvoa5x6",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvoezp7",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvoj148",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvomhw9",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgw2pmw10",
+     "label": "Ethernet",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pimxgwuch33",
+     "label": "USB",
+     "dir": "bi",
+     "type": "usb"
+    }
+   ],
+   "imgAR": 0.11888888888888889,
+   "loc": "Sound console",
+   "cw": 318,
+   "flip": true,
+   "pp": {
+    "pimxgvih182": {
+     "x": 0.47064938335298745,
+     "y": 0.5212968614366319
+    },
+    "pimxgvo4po5": {
+     "x": 0.3909846851660771,
+     "y": 0.5324079725477431
+    },
+    "pimxgvoa5x6": {
+     "x": 0.32075414117777123,
+     "y": 0.5175930447048611
+    },
+    "pimxgvoezp7": {
+     "x": 1,
+     "y": 0.21018575032552084
+    },
+    "pimxgvoj148": {
+     "x": 1,
+     "y": 0
+    },
+    "pimxgvomhw9": {
+     "x": 0.8144648330016706,
+     "y": 0.5250006781684028
+    }
+   },
+   "tag": "PWR1"
+  },
+  {
+   "iid": "imxgxcjfv7",
+   "lib": "g6",
+   "loc": "Outside",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "tag": "CAM7",
+   "flip": true
+  },
+  {
+   "iid": "imxgxet379",
+   "lib": "hp_elite",
+   "ports": [
+    {
+     "id": "usb1",
+     "label": "USB 1",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "usb2",
+     "label": "USB 2",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "usb3",
+     "label": "USB 3",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "usb4",
+     "label": "USB 4",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "pimxf51qjh14",
+     "label": "USB 5",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "pimxf51y1a15",
+     "label": "USB 6",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "dp1",
+     "label": "DisplayPort out 1",
+     "dir": "out",
+     "type": "dp"
+    },
+    {
+     "id": "dp2",
+     "label": "DisplayPort out 2",
+     "dir": "out",
+     "type": "dp"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "mini",
+     "label": "Audio out (3.5 mm)",
+     "dir": "out",
+     "type": "mini"
+    },
+    {
+     "id": "pimxf52wn416",
+     "label": "Ethernet",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pimxf5wxmg3",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "imgAR": 2.2994791666666665,
+   "pp": {
+    "usb1": {
+     "x": 0.130821761987022,
+     "y": 0.44900007538013825
+    },
+    "dp1": {
+     "x": 0.14380529828764718,
+     "y": 0.13358909045145728
+    },
+    "dp2": {
+     "x": 0.1401411762116997,
+     "y": 0.18854924433988812
+    },
+    "hdmi": {
+     "x": 0.16395713107996698,
+     "y": 0.27377728475744334
+    },
+    "usb2": {
+     "x": 0.20142509959934615,
+     "y": 0.44900007538013825
+    },
+    "usb3": {
+     "x": 0.2698890727169248,
+     "y": 0.4508604774958401
+    },
+    "mini": {
+     "x": 0.22807733857064932,
+     "y": 0.08818715127184941
+    },
+    "usb4": {
+     "x": 0.34263177482399326,
+     "y": 0.4508604774958401
+    },
+    "pimxf51qjh14": {
+     "x": 0.13500030517578124,
+     "y": 0.3911232989767323
+    },
+    "pimxf51y1a15": {
+     "x": 0.20000030517578124,
+     "y": 0.3918479587720788
+    },
+    "pimxf52wn416": {
+     "x": 0.30500030517578125,
+     "y": 0.3911232989767323
+    },
+    "pimxf5wxmg3": {
+     "x": 0.5617031663397085,
+     "y": 0.8691518139974381
+    }
+   },
+   "cw": 200,
+   "tag": "PC1"
+  }
+ ],
+ "conns": [
+  {
+   "id": "imxf02m2024",
+   "a": "s6|rf",
+   "b": "s4|rf",
+   "cable": "wireless"
+  },
+  {
+   "id": "imxf02m2025",
+   "a": "s7|rf",
+   "b": "s5|rf",
+   "cable": "wireless"
+  },
+  {
+   "id": "imxf02m2028",
+   "a": "s9|xlr",
+   "b": "s8|front1",
+   "cable": "xlr_mf",
+   "len": 15,
+   "lbl": "AUD11"
+  },
+  {
+   "id": "imxf02m2029",
+   "a": "s10|xlr",
+   "b": "s8|front2",
+   "cable": "xlr_mf",
+   "len": 15,
+   "lbl": "AUD12"
+  },
+  {
+   "id": "imxf02m2034",
+   "a": "s2|spk",
+   "b": "s11|in",
+   "cable": "spk16",
+   "len": 5,
+   "lbl": "AUD05"
+  },
+  {
+   "id": "imxf02m2036",
+   "a": "s14|ant",
+   "b": "s15|ant",
+   "cable": "ant",
+   "lbl": "AUD01"
+  },
+  {
+   "id": "imxf02m2038",
+   "a": "s18|sdi",
+   "b": "s19|in",
+   "cable": "sdi",
+   "len": 3,
+   "lbl": "VID03",
+   "lblm": true
+  },
+  {
+   "id": "imxf02m2040",
+   "a": "s20|hdmi",
+   "b": "s21|hdmi",
+   "cable": "hdmi",
+   "len": 3,
+   "lbl": "VID10"
+  },
+  {
+   "id": "imxf0szk78",
+   "a": "imxf0sh6q4|hdmi",
+   "b": "imxf0n1qu1|hdmi",
+   "cable": "hdmi",
+   "len": 3,
+   "lbl": "VID11"
+  },
+  {
+   "id": "imxf0t0xd9",
+   "a": "imxf0sh6q3|hdmi",
+   "b": "imxf0n6qg3|hdmi",
+   "cable": "hdmi",
+   "len": 3,
+   "lbl": "VID13"
+  },
+  {
+   "id": "imxf0xqq315",
+   "a": "s4|xlr",
+   "b": "s2|scr1",
+   "cable": "xlr_scr",
+   "len": 6,
+   "lbl": "AUD03"
+  },
+  {
+   "id": "imxf3gvxr8",
+   "a": "imxf3fwe56|xlr",
+   "b": "imxf3gt037|front1",
+   "cable": "xlr_mf",
+   "len": 15,
+   "lbl": "AUD14"
+  },
+  {
+   "id": "imxf3gwun9",
+   "a": "imxf3fwe55|xlr",
+   "b": "imxf3gt037|front2",
+   "cable": "xlr_mf",
+   "len": 15,
+   "lbl": "AUD13"
+  },
+  {
+   "id": "imxf4f0fz5",
+   "a": "s23|sfp1",
+   "b": "s24|sfp1",
+   "cable": "sfp",
+   "len": 2,
+   "lbl": "NET03"
+  },
+  {
+   "id": "imxf4pb4n3",
+   "a": "s24|port24",
+   "b": "s25|eth",
+   "cable": "cat6",
+   "len": 75,
+   "lbl": "NET05"
+  },
+  {
+   "id": "imxf4pcti4",
+   "a": "s24|port23",
+   "b": "imxf4o3x32|eth",
+   "cable": "cat6",
+   "len": 75,
+   "lbl": "NET04"
+  },
+  {
+   "id": "imxf4pfx55",
+   "a": "s24|port1",
+   "b": "s27|eth",
+   "cable": "cat6",
+   "len": 150,
+   "lbl": "CAM01"
+  },
+  {
+   "id": "imxf4phf56",
+   "a": "s24|port2",
+   "b": "imxf4gvv58|eth",
+   "cable": "cat6",
+   "len": 150,
+   "lbl": "CAM02"
+  },
+  {
+   "id": "imxf4pogn7",
+   "a": "s24|port3",
+   "b": "imxf4gvv57|eth",
+   "cable": "cat6",
+   "len": 150,
+   "lbl": "CAM03"
+  },
+  {
+   "id": "imxf4ppzo8",
+   "a": "s24|port4",
+   "b": "imxf4gvv59|eth",
+   "cable": "cat6",
+   "len": 150,
+   "lbl": "CAM04"
+  },
+  {
+   "id": "imxf5edwx5",
+   "a": "s8|back1",
+   "b": "s2|in1",
+   "cable": "mic_wire_scr",
+   "len": 100,
+   "lbl": "AUD15"
+  },
+  {
+   "id": "imxf5eh296",
+   "a": "s8|back2",
+   "b": "s2|in2",
+   "cable": "mic_wire_scr",
+   "len": 100,
+   "lbl": "AUD16"
+  },
+  {
+   "id": "imxf5esfm7",
+   "a": "imxf3gt037|back1",
+   "b": "s2|pimxf07kb447",
+   "cable": "mic_wire_scr",
+   "len": 100,
+   "lbl": "AUD17"
+  },
+  {
+   "id": "imxf5ettf8",
+   "a": "imxf3gt037|back2",
+   "b": "s2|pimxf07pe948",
+   "cable": "mic_wire_scr",
+   "len": 100,
+   "lbl": "AUD18"
+  },
+  {
+   "id": "imxf5qsxj3",
+   "a": "s2|pimxf3bek31",
+   "b": "s13|pimxf3cuoz3",
+   "cable": "rca_mm",
+   "len": 3,
+   "lbl": "AUD08"
+  },
+  {
+   "id": "imxf5uzbz8",
+   "a": "s13|rca1",
+   "b": "s14|in",
+   "cable": "rca_xlr",
+   "len": 4,
+   "lbl": "AUD02"
+  },
+  {
+   "id": "imxf68h8l43",
+   "a": "imxf677rk38|out1",
+   "b": "imxf68bxq42|pwr",
+   "cable": "ac_cord",
+   "lbl": "PWR23"
+  },
+  {
+   "id": "imxf6cj6g54",
+   "a": "imxf6aydl48|out1",
+   "b": "imxf6aydl49|pimxf6beef50",
+   "cable": "ac_cord",
+   "lbl": "PWR19"
+  },
+  {
+   "id": "imxf6ck1355",
+   "a": "imxf69txz46|out1",
+   "b": "imxf6cbjb53|pimxf6beef50",
+   "cable": "ac_cord",
+   "lbl": "PWR18"
+  },
+  {
+   "id": "imxf6cqt158",
+   "a": "imxf6cbjb53|pimxf6bnjw51",
+   "b": "s21|pwr",
+   "cable": "ac_cord",
+   "lbl": "PWR16"
+  },
+  {
+   "id": "imxf6cryp59",
+   "a": "imxf6cbjb53|pimxf6bscf52",
+   "b": "s20|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR17"
+  },
+  {
+   "id": "imxf6ct3r60",
+   "a": "imxf6aydl49|pimxf6bnjw51",
+   "b": "imxf0n1qu1|pwr",
+   "cable": "ac_cord",
+   "lbl": "PWR14"
+  },
+  {
+   "id": "imxf6cubx61",
+   "a": "imxf6aydl49|pimxf6bscf52",
+   "b": "imxf0sh6q4|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR15"
+  },
+  {
+   "id": "imxf6dgzg66",
+   "a": "imxf6d5zo62|out1",
+   "b": "imxf6d5zo65|pimxf6beef50",
+   "cable": "ac_cord",
+   "lbl": "PWR28"
+  },
+  {
+   "id": "imxf6di2g67",
+   "a": "imxf6d5zo63|out1",
+   "b": "imxf6d5zo64|pimxf6beef50",
+   "cable": "ac_cord",
+   "lbl": "PWR29"
+  },
+  {
+   "id": "imxf6dkmp68",
+   "a": "imxf6d5zo65|pimxf6bnjw51",
+   "b": "imxf0n6qg3|pwr",
+   "cable": "ac_cord",
+   "lbl": "PWR26"
+  },
+  {
+   "id": "imxf6dn1k69",
+   "a": "imxf6d5zo65|pimxf6bscf52",
+   "b": "imxf0sh6q3|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR27"
+  },
+  {
+   "id": "imxf6eo8872",
+   "a": "imxf66bsu35|out2",
+   "b": "imxf5z20710|pimxf60k2415",
+   "cable": "ac_cord",
+   "lbl": "PWR13"
+  },
+  {
+   "id": "imxf6kugf73",
+   "a": "s24|port6",
+   "b": "imxf4gvv510|eth",
+   "cable": "cat6",
+   "len": 150
+  },
+  {
+   "id": "imxf6m5j375",
+   "a": "s24|port5",
+   "b": "imxf4gvv511|eth",
+   "cable": "cat6",
+   "len": 150,
+   "lbl": "CAM05"
+  },
+  {
+   "id": "imxf6tsyy9",
+   "a": "imxf6s9ic5|pimxf6tea88",
+   "b": "s23|wan",
+   "cable": "cat6",
+   "len": 3,
+   "lbl": "NET01"
+  },
+  {
+   "id": "imxf7g6kh1",
+   "a": "imxf7cksc3|thru",
+   "b": "imxf7e8ca14|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7gumh3",
+   "a": "s2|spk",
+   "b": "s12|in",
+   "cable": "spk16",
+   "len": 50,
+   "lbl": "AUD06"
+  },
+  {
+   "id": "imxf7gw1b4",
+   "a": "s2|spk",
+   "b": "imxf7cksc3|in",
+   "cable": "spk16",
+   "len": 50,
+   "lbl": "AUD07"
+  },
+  {
+   "id": "imxf7gxya5",
+   "a": "s12|thru",
+   "b": "imxf7ccn41|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7h0zv6",
+   "a": "imxf7ccn41|thru",
+   "b": "imxf7cesa2|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7h2387",
+   "a": "imxf7cesa2|thru",
+   "b": "imxf7dw8o5|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7h3fr8",
+   "a": "imxf7dw8o5|thru",
+   "b": "imxf7elbj17|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7hlhq9",
+   "a": "imxf7elbj17|thru",
+   "b": "imxf7elbj18|in",
+   "cable": "spk16",
+   "len": 40
+  },
+  {
+   "id": "imxf7hn5310",
+   "a": "imxf7elbj18|thru",
+   "b": "imxf7e1hq9|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7hofk11",
+   "a": "imxf7e1hq9|thru",
+   "b": "imxf7e1hq8|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7hpw212",
+   "a": "imxf7e1hq8|thru",
+   "b": "imxf7e1hq7|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7hrlb13",
+   "a": "imxf7e1hq7|thru",
+   "b": "imxf7e1hq6|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7htpc14",
+   "a": "imxf7e8ca14|thru",
+   "b": "imxf7e8ca15|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7hv2q15",
+   "a": "imxf7e8ca15|thru",
+   "b": "imxf7e8ca16|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7hwjt16",
+   "a": "imxf7e8ca16|thru",
+   "b": "imxf7elbj20|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7i52b17",
+   "a": "imxf7elbj20|thru",
+   "b": "imxf7elbj19|in",
+   "cable": "spk16",
+   "len": 40
+  },
+  {
+   "id": "imxf7i6tn18",
+   "a": "imxf7elbj19|thru",
+   "b": "imxf7e4xz13|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7i7zi19",
+   "a": "imxf7e4xz13|thru",
+   "b": "imxf7e4xz12|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7i90620",
+   "a": "imxf7e4xz12|thru",
+   "b": "imxf7e4xz11|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7iaqh21",
+   "a": "imxf7e4xz11|thru",
+   "b": "imxf7e4xz10|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7iltv27",
+   "a": "s11|out",
+   "b": "imxf7ijlj22|in",
+   "cable": "spk16",
+   "len": 100,
+   "lbl": "AUD10"
+  },
+  {
+   "id": "imxf7ioix28",
+   "a": "imxf7ijlj22|thru",
+   "b": "imxf7ijlj23|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7ipri29",
+   "a": "imxf7ijlj23|thru",
+   "b": "imxf7ijlj24|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7iqzh30",
+   "a": "imxf7ijlj24|thru",
+   "b": "imxf7ijlj25|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7is3w31",
+   "a": "imxf7ijlj25|thru",
+   "b": "imxf7ijlj26|in",
+   "cable": "spk16",
+   "len": 20
+  },
+  {
+   "id": "imxf7xn9m33",
+   "a": "imxf68bxq42|out1",
+   "b": "imxf6s9ic5|pimxf6supu6",
+   "cable": "ac_cord",
+   "lbl": "PWR20"
+  },
+  {
+   "id": "imxf7xqxp36",
+   "a": "imxf68bxq42|out2",
+   "b": "s23|pwr",
+   "cable": "ac_cord",
+   "lbl": "PWR21"
+  },
+  {
+   "id": "imxf834jr43",
+   "a": "s19|out1",
+   "b": "imxf82isg39|sdi",
+   "cable": "sdi",
+   "lbl": "VID04"
+  },
+  {
+   "id": "imxf836dl45",
+   "a": "s19|out4",
+   "b": "imxf0sh6q3|sdi",
+   "cable": "sdi",
+   "lbl": "VID07"
+  },
+  {
+   "id": "imxf8370i46",
+   "a": "s19|out3",
+   "b": "imxf0sh6q4|sdi",
+   "cable": "sdi",
+   "lbl": "VID06"
+  },
+  {
+   "id": "imxf838ex47",
+   "a": "s19|out2",
+   "b": "s20|sdi",
+   "cable": "sdi",
+   "lbl": "VID05"
+  },
+  {
+   "id": "imxf88l5r52",
+   "a": "imxf5z20710|pimxf60x4y17",
+   "b": "s18|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR06"
+  },
+  {
+   "id": "imxf88lti53",
+   "a": "imxf5z20710|pimxf60s0516",
+   "b": "s19|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR05"
+  },
+  {
+   "id": "imxf88mf054",
+   "a": "imxf5z20710|pimxf60evw14",
+   "b": "imxf82isg39|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR04",
+   "via": [
+    {
+     "x": 1813,
+     "y": 1497
+    }
+   ]
+  },
+  {
+   "id": "imxf88nmb56",
+   "a": "imxf5z20710|pimxf601mr12",
+   "b": "imxf0uc9i12|pwr",
+   "cable": "ac_cord",
+   "lbl": "PWR02"
+  },
+  {
+   "id": "imxf88op957",
+   "a": "imxf5z20710|pimxf5zujp11",
+   "b": "imxf870cs48|pwr",
+   "cable": "dc_adapter",
+   "lbl": "PWR01"
+  },
+  {
+   "id": "imxf9br384",
+   "a": "imxf9bojs3|mod",
+   "b": "s2|scr2",
+   "cable": "toa_slot"
+  },
+  {
+   "id": "imxf9c6h65",
+   "a": "imxf4stu511|pimxf5ot7s1",
+   "b": "imxf9bojs3|pimxf9b9mh1",
+   "cable": "xlr_mf",
+   "len": 6,
+   "lbl": "AUD09"
+  },
+  {
+   "id": "imxfe6wcq1",
+   "a": "s5|xlr",
+   "b": "s2|pimxf25nnw1",
+   "cable": "xlr_scr",
+   "lbl": "AUD04"
+  },
+  {
+   "id": "imxgt4ihs1",
+   "a": "imxf68bxq42|out3",
+   "b": "s26|pwr",
+   "cable": "ac_cord"
+  },
+  {
+   "id": "imxgt4kob2",
+   "a": "imxf68bxq42|out4",
+   "b": "s24|pwr",
+   "cable": "ac_cord"
+  },
+  {
+   "id": "imxgthmk32",
+   "a": "imxf82isg39|hdmi",
+   "b": "imxgthhaj1|hdmi",
+   "cable": "hdmi"
+  },
+  {
+   "id": "imxgthx213",
+   "a": "imxf5z20710|pimxf6088213",
+   "b": "imxgthhaj1|pwr",
+   "cable": "ac_cord"
+  },
+  {
+   "id": "imxgtiz3e5",
+   "a": "imxf6d5zo64|pimxf6bnjw51",
+   "b": "imxgtioke4|pwr",
+   "cable": "ac_cord"
+  },
+  {
+   "id": "imxgtj9jf7",
+   "a": "imxgtj0ov6|hdmi",
+   "b": "imxgtioke4|hdmi",
+   "cable": "hdmi"
+  },
+  {
+   "id": "imxgtjctr8",
+   "a": "s19|pimxf81a9c38",
+   "b": "imxgtj0ov6|sdi",
+   "cable": "sdi"
+  },
+  {
+   "id": "imxgtjeg29",
+   "a": "imxf6d5zo64|pimxf6bscf52",
+   "b": "imxgtj0ov6|pwr",
+   "cable": "dc_adapter"
+  },
+  {
+   "id": "imxgvv9pw2",
+   "a": "imxgvuiho1|pimxgvih182",
+   "b": "s4|pwr",
+   "cable": "dc_adapter"
+  },
+  {
+   "id": "imxgvvf046",
+   "a": "imxgvuiho1|pimxgvo4po5",
+   "b": "s5|pwr",
+   "cable": "dc_adapter"
+  },
+  {
+   "id": "imxgvvg1t7",
+   "a": "imxgvuiho1|pimxgvoa5x6",
+   "b": "s2|pimxf5wd3i1",
+   "cable": "ac_cord"
+  },
+  {
+   "id": "imxgvvi4t8",
+   "a": "imxgvuiho1|pimxgvomhw9",
+   "b": "s14|pwr",
+   "cable": "dc_adapter"
+  },
+  {
+   "id": "imxgvvkl59",
+   "a": "imxf66bsu35|out1",
+   "b": "imxgvuiho1|pimxgvh14y1",
+   "cable": "ac_cord"
+  },
+  {
+   "id": "imxgxcsjr8",
+   "a": "imxgxcjfv7|eth",
+   "b": "s24|port8",
+   "cable": "cat6",
+   "via": [
+    {
+     "x": 2852,
+     "y": 2252
+    },
+    {
+     "x": 2544,
+     "y": 2279
+    }
+   ]
+  },
+  {
+   "id": "imxgygmrp1",
+   "a": "imxgxet379|dp1",
+   "b": "imxf0uc9i12|dp",
+   "cable": "dp"
+  },
+  {
+   "id": "imxgygp2u2",
+   "a": "imxgxet379|hdmi",
+   "b": "s18|hdmi",
+   "cable": "hdmi"
+  },
+  {
+   "id": "imxgygro53",
+   "a": "s17|usb",
+   "b": "imxgxet379|usb4",
+   "cable": "usb"
+  },
+  {
+   "id": "imxgygupq4",
+   "a": "imxf4stu511|usb",
+   "b": "imxgxet379|usb3",
+   "cable": "usb"
+  },
+  {
+   "id": "imxgygxtl5",
+   "a": "s13|usb",
+   "b": "imxgxet379|usb2",
+   "cable": "usb"
+  },
+  {
+   "id": "imxgyhcrp6",
+   "a": "s23|lan1",
+   "b": "imxgxet379|pimxf52wn416",
+   "cable": "cat6"
+  },
+  {
+   "id": "imxgyhoyw7",
+   "a": "imxf5z20710|pimxf889zg49",
+   "b": "imxgxet379|pimxf5wxmg3",
+   "cable": "ac_cord"
+  }
+ ],
+ "pos": {
+  "s6": {
+   "x": 2959,
+   "y": 339
+  },
+  "s7": {
+   "x": 2964,
+   "y": 505
+  },
+  "s9": {
+   "x": 1647,
+   "y": 162
+  },
+  "s10": {
+   "x": 1646,
+   "y": 298
+  },
+  "s14": {
+   "x": 2820,
+   "y": 1402
+  },
+  "s17": {
+   "x": 2507,
+   "y": 1533
+  },
+  "s23": {
+   "x": 2579,
+   "y": 1880
+  },
+  "s4": {
+   "x": 2528,
+   "y": 361
+  },
+  "s5": {
+   "x": 2544,
+   "y": 531
+  },
+  "s8": {
+   "x": 1931,
+   "y": 252
+  },
+  "s15": {
+   "x": 3121,
+   "y": 1406
+  },
+  "s24": {
+   "x": 2579,
+   "y": 2308
+  },
+  "s13": {
+   "x": 2507,
+   "y": 1403
+  },
+  "s18": {
+   "x": 1840,
+   "y": 1641
+  },
+  "s25": {
+   "x": 3177,
+   "y": 2713
+  },
+  "s26": {
+   "x": 2581,
+   "y": 2160
+  },
+  "s27": {
+   "x": 3193,
+   "y": 1965
+  },
+  "s2": {
+   "x": 1858,
+   "y": 756
+  },
+  "s19": {
+   "x": 1566,
+   "y": 1642
+  },
+  "s11": {
+   "x": 1575,
+   "y": 917
+  },
+  "s20": {
+   "x": 757,
+   "y": 1652
+  },
+  "s12": {
+   "x": 1240,
+   "y": 575
+  },
+  "s21": {
+   "x": 492,
+   "y": 1652
+  },
+  "imxf0n1qu1": {
+   "x": 493,
+   "y": 1783
+  },
+  "imxf0n6qg3": {
+   "x": 489,
+   "y": 1911
+  },
+  "imxf0sh6q3": {
+   "x": 756,
+   "y": 1912
+  },
+  "imxf0sh6q4": {
+   "x": 758,
+   "y": 1783
+  },
+  "imxf0uc9i12": {
+   "x": 1848,
+   "y": 1144
+  },
+  "imxf3fwe55": {
+   "x": 1643,
+   "y": 576
+  },
+  "imxf3fwe56": {
+   "x": 1645,
+   "y": 436
+  },
+  "imxf3gt037": {
+   "x": 1940,
+   "y": 523
+  },
+  "imxf4gvv57": {
+   "x": 3186,
+   "y": 2161
+  },
+  "imxf4gvv58": {
+   "x": 3191,
+   "y": 2063
+  },
+  "imxf4gvv59": {
+   "x": 3183,
+   "y": 2264
+  },
+  "imxf4gvv510": {
+   "x": 3183,
+   "y": 2457
+  },
+  "imxf4gvv511": {
+   "x": 3181,
+   "y": 2362
+  },
+  "imxf4o3x32": {
+   "x": 3180,
+   "y": 2607
+  },
+  "imxf4stu511": {
+   "x": 2506,
+   "y": 1240
+  },
+  "imxf5z20710": {
+   "x": 2881,
+   "y": 1077
+  },
+  "imxf66bsu35": {
+   "x": 3298,
+   "y": 912
+  },
+  "imxf677rk38": {
+   "x": 1580,
+   "y": 2064
+  },
+  "imxf68bxq42": {
+   "x": 1918,
+   "y": 2062
+  },
+  "imxf69txz46": {
+   "x": 1229,
+   "y": 1499
+  },
+  "imxf6aydl48": {
+   "x": 1225,
+   "y": 1628
+  },
+  "imxf6aydl49": {
+   "x": 985,
+   "y": 1626
+  },
+  "imxf6cbjb53": {
+   "x": 976,
+   "y": 1500
+  },
+  "imxf6d5zo62": {
+   "x": 1230,
+   "y": 1773
+  },
+  "imxf6d5zo63": {
+   "x": 1230,
+   "y": 1901
+  },
+  "imxf6d5zo64": {
+   "x": 990,
+   "y": 1899
+  },
+  "imxf6d5zo65": {
+   "x": 988,
+   "y": 1770
+  },
+  "imxf6s9ic5": {
+   "x": 2307,
+   "y": 1878
+  },
+  "imxf7ccn41": {
+   "x": 979,
+   "y": 574
+  },
+  "imxf7cesa2": {
+   "x": 721,
+   "y": 576
+  },
+  "imxf7cksc3": {
+   "x": 1240,
+   "y": 696
+  },
+  "imxf7dw8o5": {
+   "x": 467,
+   "y": 577
+  },
+  "imxf7e1hq6": {
+   "x": 1241,
+   "y": 458
+  },
+  "imxf7e1hq7": {
+   "x": 980,
+   "y": 457
+  },
+  "imxf7e1hq8": {
+   "x": 722,
+   "y": 459
+  },
+  "imxf7e1hq9": {
+   "x": 468,
+   "y": 460
+  },
+  "imxf7e4xz10": {
+   "x": 1238,
+   "y": 812
+  },
+  "imxf7e4xz11": {
+   "x": 977,
+   "y": 811
+  },
+  "imxf7e4xz12": {
+   "x": 719,
+   "y": 813
+  },
+  "imxf7e4xz13": {
+   "x": 465,
+   "y": 814
+  },
+  "imxf7e8ca14": {
+   "x": 978,
+   "y": 696
+  },
+  "imxf7e8ca15": {
+   "x": 720,
+   "y": 698
+  },
+  "imxf7e8ca16": {
+   "x": 466,
+   "y": 699
+  },
+  "imxf7elbj17": {
+   "x": 211,
+   "y": 576
+  },
+  "imxf7elbj18": {
+   "x": 212,
+   "y": 459
+  },
+  "imxf7elbj19": {
+   "x": 209,
+   "y": 813
+  },
+  "imxf7elbj20": {
+   "x": 210,
+   "y": 698
+  },
+  "imxf7ijlj22": {
+   "x": 1268,
+   "y": 987
+  },
+  "imxf7ijlj23": {
+   "x": 1018,
+   "y": 989
+  },
+  "imxf7ijlj24": {
+   "x": 760,
+   "y": 991
+  },
+  "imxf7ijlj25": {
+   "x": 506,
+   "y": 992
+  },
+  "imxf7ijlj26": {
+   "x": 250,
+   "y": 991
+  },
+  "imxf82isg39": {
+   "x": 1563,
+   "y": 1506
+  },
+  "imxf870cs48": {
+   "x": 2800,
+   "y": 648
+  },
+  "imxf9bojs3": {
+   "x": 2661,
+   "y": 916
+  },
+  "imxgthhaj1": {
+   "x": 1850,
+   "y": 1277
+  },
+  "imxgtioke4": {
+   "x": 490,
+   "y": 2038
+  },
+  "imxgtj0ov6": {
+   "x": 751,
+   "y": 2039
+  },
+  "imxgvuiho1": {
+   "x": 2875,
+   "y": 871
+  },
+  "imxgxcjfv7": {
+   "x": 3191,
+   "y": 1843
+  },
+  "imxgxet379": {
+   "x": 2192,
+   "y": 1256
+  }
+ },
+ "locs": [
+  "Sound console",
+  "Stage",
+  "Network rack",
+  "Ceiling",
+  "Outside",
+  "Back Room"
+ ],
+ "cv": {
+  "w": 4200,
+  "h": 3200
+ },
+ "lbn": {
+  "AUD": 18,
+  "PWR": 29,
+  "VID": 13,
+  "CMP": 3,
+  "NET": 5,
+  "CAM": 5
+ },
+ "models": {
+  "u_assistive_listening_ante": {
+   "id": "u_assistive_listening_ante",
+   "category": "Audio",
+   "brand": "Listen",
+   "model": "LA-123",
+   "name": "Assistive listening antenna",
+   "role": "accessory",
+   "ports": [
+    {
+     "id": "ant",
+     "label": "Antenna in",
+     "dir": "in",
+     "type": "rf_ant"
+    }
+   ],
+   "qty": "1",
+   "link": "https://khaudio.aaius.com/la123.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-10",
+   "updated": "2026-12-10",
+   "base": "listen_ant"
+  },
+  "toa_a824d": {
+   "id": "toa_a824d",
+   "category": "Audio",
+   "brand": "TOA",
+   "model": "A-824D",
+   "name": "TOA A-824D mixer/amplifier",
+   "role": "amp",
+   "ports": [
+    {
+     "id": "in1",
+     "label": "Input 1",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "in2",
+     "label": "Input 2",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "pimxf07kb447",
+     "label": "Input 3",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "pimxf07pe948",
+     "label": "Input 4",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "mic"
+    },
+    {
+     "id": "pimxf25nnw1",
+     "label": "Input 5",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "line"
+    },
+    {
+     "id": "scr1",
+     "label": "Input 6",
+     "dir": "in",
+     "type": "xlr_scr",
+     "sig": "line"
+    },
+    {
+     "id": "scr2",
+     "label": "Input 7",
+     "dir": "bi",
+     "type": "toa_mod"
+    },
+    {
+     "id": "line1",
+     "label": "Input 8",
+     "dir": "bi",
+     "type": "toa_mod"
+    },
+    {
+     "id": "pimxf3bek31",
+     "label": "Output 1",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "pimxf3bqkd2",
+     "label": "Output 2",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "spk",
+     "label": "70V speaker out",
+     "dir": "out",
+     "type": "spk70"
+    },
+    {
+     "id": "pimxf5wd3i1",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "1",
+   "link": "https://khaudio.aaius.com/a824d.asp",
+   "portsVerified": false,
+   "notes": "Confirm the real input and output count before release.",
+   "photo": null,
+   "instructions": [],
+   "imgAR": 0.23222222222222222,
+   "pp": {
+    "in1": {
+     "x": 0.6723201668674601,
+     "y": 0.16629841841386828
+    },
+    "in2": {
+     "x": 0.6714664561800401,
+     "y": 0.3357276284233641
+    },
+    "pimxf07pe948": {
+     "x": 0.5126644836425781,
+     "y": 0.3317242326407597
+    },
+    "pimxf07kb447": {
+     "x": 0.5128949085949188,
+     "y": 0.18215594084366507
+    },
+    "pimxf25nnw1": {
+     "x": 0.7398644836425782,
+     "y": 0.7547125980771822
+    },
+    "scr1": {
+     "x": 0.7378220723014177,
+     "y": 0.5959505534303781
+    },
+    "scr2": {
+     "x": 0.9119612645758326,
+     "y": 0.6841331318401638
+    },
+    "line1": {
+     "x": 0.8287933141771985,
+     "y": 0.29582760560392435
+    },
+    "spk": {
+     "x": 0.172889887752362,
+     "y": 0.7600221581221944
+    },
+    "pimxf3bek31": {
+     "x": 0.41592802041859134,
+     "y": 0.49906478352456835
+    },
+    "pimxf3bqkd2": {
+     "x": 0.4162796137751647,
+     "y": 0.6627787848340476
+    },
+    "pimxf5wd3i1": {
+     "x": 0.11436722126629525,
+     "y": 0.33542299939759596
+    }
+   },
+   "cw": 793,
+   "docs": [
+    {
+     "id": "dimxfan6q61",
+     "type": "manual",
+     "title": "User manual (toaelectronics.com)",
+     "kind": "link",
+     "url": "https://www.toaelectronics.com/toa-assets/A-800D-series_OperatingInstructions_en.pdf",
+     "added": "2026-12-08",
+     "file": "manuals/toa_a824d/manual-user-manual-toaelectronics-com.pdf",
+     "mime": "application/pdf",
+     "size": 1741016,
+     "sha256": "34e19f378a8dc19898b32999338e18ca1a955b2d52ea3fb99d0a9de60f36327f",
+     "fetched": "2026-12-08"
+    },
+    {
+     "id": "dimxfapzsa2",
+     "type": "install",
+     "title": "Install guide (toa-products.com)",
+     "kind": "link",
+     "url": "https://www.toa-products.com/international/download/manual/a-812d_mi1e.pdf",
+     "added": "2026-12-08",
+     "file": "manuals/toa_a824d/install-install-guide-toa-products-com.pdf",
+     "mime": "application/pdf",
+     "size": 1660953,
+     "sha256": "414f20365f14bd9143356b1e9605e760a2469525ef6e2fade436ec4209bb419b",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "img": "images/model-toa_a824d.jpg",
+   "dbsig": "7c3d1e37.57989",
+   "dbv": 5
+  },
+  "shure_blx24r": {
+   "id": "shure_blx24r",
+   "category": "Audio",
+   "brand": "Shure",
+   "model": "BLX24R/SM58",
+   "name": "Shure BLX24R wireless receiver",
+   "role": "wireless_rx",
+   "ports": [
+    {
+     "id": "rf",
+     "label": "Wireless in",
+     "dir": "in",
+     "type": "rf"
+    },
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    },
+    {
+     "id": "ts",
+     "label": "1/4\" out",
+     "dir": "out",
+     "type": "ts"
+    },
+    {
+     "id": "ant1",
+     "label": "Antenna 1",
+     "dir": "in",
+     "type": "rf_ant"
+    },
+    {
+     "id": "ant2",
+     "label": "Antenna 2",
+     "dir": "in",
+     "type": "rf_ant"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "qty": "2",
+   "link": "https://khaudio.aaius.com/blx24rsm58.asp",
+   "portsVerified": false,
+   "notes": "Use the Shure Frequency Finder to pick the right model for your area.",
+   "photo": null,
+   "instructions": [],
+   "imgAR": 0.24222222222222223,
+   "pp": {
+    "xlr": {
+     "x": 0.5088856551567662,
+     "y": 0.4795799985487608
+    },
+    "pwr": {
+     "x": 0.7737171377348999,
+     "y": 0.5936864027706981
+    },
+    "ts": {
+     "x": 0.35807883868866086,
+     "y": 0.6079497032984401
+    },
+    "ant2": {
+     "x": 0,
+     "y": 0.6031951246953965
+    }
+   },
+   "cw": 349,
+   "docs": [
+    {
+     "id": "dw4fae921a",
+     "type": "manual",
+     "title": "BLX wireless system user guide",
+     "kind": "link",
+     "url": "https://c3.zzounds.com/media/BLX_guide_en-US-40503c016c6dfad1e570bd78332eae08.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/shure_blx24r/manual-blx-wireless-system-user-guide.pdf",
+     "mime": "application/pdf",
+     "size": 840740,
+     "sha256": "36627edd55d9c8298931f3b8143dee1548859d236cc1132f2facdda0b8a3bcd1",
+     "fetched": "2026-12-08"
+    },
+    {
+     "id": "dw15def5a4",
+     "type": "manual",
+     "title": "BLX user guide (Shure online)",
+     "kind": "link",
+     "url": "https://pubs.shure.com/guide/BLX/en-US",
+     "added": "2026-12-08",
+     "note": "Shure web page, current version",
+     "file": "manuals/shure_blx24r/manual-blx-user-guide-shure-online.html",
+     "mime": "text/html",
+     "size": 212873,
+     "sha256": "0ceefe32e78aa39abb3a58ae783a19a7d4a8c347f60c79b7b828b29697202ae5",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "img": "images/model-shure_blx24r.jpg",
+   "dbsig": "d164027a.34845",
+   "dbv": 1
+  },
+  "shure_blx_tx": {
+   "id": "shure_blx_tx",
+   "category": "Audio",
+   "brand": "Shure",
+   "model": "SM58 handheld",
+   "name": "Shure SM58 wireless handheld transmitter",
+   "role": "wireless_tx",
+   "ports": [
+    {
+     "id": "rf",
+     "label": "Wireless out",
+     "dir": "out",
+     "type": "rf"
+    }
+   ],
+   "qty": "2",
+   "link": "https://khaudio.aaius.com/blx24rsm58.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "imgAR": 0.21888888888888888,
+   "cw": 200,
+   "docs": [
+    {
+     "id": "dwb6ab59d2",
+     "type": "manual",
+     "title": "BLX wireless system user guide",
+     "kind": "link",
+     "url": "https://c3.zzounds.com/media/BLX_guide_en-US-40503c016c6dfad1e570bd78332eae08.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/shure_blx24r/manual-blx-wireless-system-user-guide.pdf",
+     "mime": "application/pdf",
+     "size": 840740,
+     "sha256": "36627edd55d9c8298931f3b8143dee1548859d236cc1132f2facdda0b8a3bcd1",
+     "fetched": "2026-12-08"
+    },
+    {
+     "id": "dwcc16eb88",
+     "type": "manual",
+     "title": "BLX user guide (Shure online)",
+     "kind": "link",
+     "url": "https://pubs.shure.com/guide/BLX/en-US",
+     "added": "2026-12-08",
+     "note": "Shure web page, current version",
+     "file": "manuals/shure_blx24r/manual-blx-user-guide-shure-online.html",
+     "mime": "text/html",
+     "size": 212873,
+     "sha256": "0ceefe32e78aa39abb3a58ae783a19a7d4a8c347f60c79b7b828b29697202ae5",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "img": "images/model-shure_blx_tx.jpg",
+   "dbsig": "931158cb.31130",
+   "dbv": 1
+  },
+  "plate_xlr2": {
+   "id": "plate_xlr2",
+   "category": "Audio",
+   "brand": "RDL",
+   "model": "DS-XLR2F",
+   "name": "Wall plate, dual XLR",
+   "role": "wallplate",
+   "ports": [
+    {
+     "id": "front1",
+     "label": "XLR front 1",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "front2",
+     "label": "XLR front 2",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "back1",
+     "label": "Wire out (back) 1",
+     "dir": "out",
+     "type": "mic_wire"
+    },
+    {
+     "id": "back2",
+     "label": "Wire out (back) 2",
+     "dir": "out",
+     "type": "mic_wire"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/500211-REG/RDL_DS_XLR2F_DS_XLR2F_Solder_Type_D_Plate.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "adbb8158.624",
+   "dbv": 1
+  },
+  "sm58": {
+   "id": "sm58",
+   "category": "Audio",
+   "brand": "Shure",
+   "model": "SM58-LC",
+   "name": "Shure SM58 wired microphone",
+   "role": "mic",
+   "ports": [
+    {
+     "id": "xlr",
+     "label": "XLR out",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "qty": "4",
+   "link": "https://khaudio.aaius.com/sm58lc.asp",
+   "portsVerified": true,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "imgAR": 0.3188888888888889,
+   "cw": 200,
+   "docs": [
+    {
+     "id": "dwe30b3fbd",
+     "type": "manual",
+     "title": "SM58 user guide (Shure online)",
+     "kind": "link",
+     "url": "https://pubs.shure.com/guide/SM58/en-US",
+     "added": "2026-12-08",
+     "note": "Shure web page, current version",
+     "file": "manuals/sm58/manual-sm58-user-guide-shure-online.html",
+     "mime": "text/html",
+     "size": 212811,
+     "sha256": "5e853aaae8dd604ab29f601a74e1cf0df4309c40b1e371df097ef6bef0cc109b",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "img": "images/model-sm58.jpg",
+   "dbsig": "90b2cd44.44590",
+   "dbv": 1
+  },
+  "at35d": {
+   "id": "at35d",
+   "category": "Audio",
+   "brand": "Atlas",
+   "model": "AT35D",
+   "name": "Wall volume control (35 W)",
+   "role": "volume",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "out",
+     "label": "70V out",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ],
+   "qty": "As needed",
+   "link": "https://khaudio.aaius.com/at35d.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dwf3b79335",
+     "type": "spec",
+     "title": "AT35D spec sheet",
+     "kind": "link",
+     "url": "https://goknight.com/content/documentation/AT35D Spec Sheet.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/at35d/spec-at35d-spec-sheet.pdf",
+     "mime": "application/pdf",
+     "size": 1026351,
+     "sha256": "6339fd148039235a6404de4c11b71a7409b77de05ce16bd17d25752a5562c96b",
+     "fetched": "2026-12-08"
+    },
+    {
+     "id": "dw4235a19e",
+     "type": "install",
+     "title": "AT series volume control install sheet",
+     "kind": "link",
+     "url": "https://atlasied.com/ATS004344-AT-Volume-Control-Install-Sheet.pdf",
+     "added": "2026-12-08",
+     "file": "manuals/at35d/install-at-series-volume-control-install-sheet.pdf",
+     "mime": "application/pdf",
+     "size": 690802,
+     "sha256": "e79dcd79a7fcae19179a81f99b66b01a7e85dd11e4d75266aebc42c4933b3caf",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "62c896ff.1239",
+   "dbv": 1
+  },
+  "atlas_fap42t": {
+   "id": "atlas_fap42t",
+   "category": "Audio",
+   "brand": "Atlas",
+   "model": "FAP42T",
+   "name": "Atlas FAP42T speakers (pair)",
+   "role": "speaker",
+   "ports": [
+    {
+     "id": "in",
+     "label": "70V in",
+     "dir": "in",
+     "type": "spk70"
+    },
+    {
+     "id": "thru",
+     "label": "70V through",
+     "dir": "out",
+     "type": "spk70"
+    }
+   ],
+   "qty": "As needed",
+   "link": "https://khaudio.aaius.com/fap42t-pr.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw23d6d940",
+     "type": "spec",
+     "title": "FAP42T datasheet",
+     "kind": "link",
+     "url": "https://atlasied.com/ATS001159-FAP42T-Datasheet.pdf",
+     "added": "2026-12-08",
+     "file": "manuals/atlas_fap42t/spec-fap42t-datasheet.pdf",
+     "mime": "application/pdf",
+     "size": 1608001,
+     "sha256": "544438d0a9281eb274c3804af6546dd0434edea34e7db7ae1ef1bf2cabdb8780",
+     "fetched": "2026-12-08"
+    },
+    {
+     "id": "dw0057f467",
+     "type": "install",
+     "title": "FAP42T installation instructions",
+     "kind": "link",
+     "url": "https://www.conferenceroomav.com/pdf/fap42t-installation.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/atlas_fap42t/install-fap42t-installation-instructions.pdf",
+     "mime": "application/pdf",
+     "size": 304522,
+     "sha256": "8655848087f282645422fecb77f1c094bc8731368d6f17afb563968ee8faf9ba",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "a8eb170f.1243",
+   "dbv": 1
+  },
+  "uca222": {
+   "id": "uca222",
+   "category": "Audio",
+   "brand": "Behringer",
+   "model": "UCA222",
+   "name": "Behringer UCA222 USB audio interface",
+   "role": "interface",
+   "ports": [
+    {
+     "id": "usb",
+     "label": "USB in",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "rca1",
+     "label": "RCA out 1",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "rca2",
+     "label": "RCA out 2",
+     "dir": "out",
+     "type": "rca"
+    },
+    {
+     "id": "pimxf3cuoz3",
+     "label": "RCA in 1",
+     "dir": "in",
+     "type": "rca"
+    },
+    {
+     "id": "pimxf3d1w54",
+     "label": "RCA in 2",
+     "dir": "in",
+     "type": "rca"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/1821212-REG/behringer_uca222_16_bit_48khz_2_channel_usb_audio.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dwc87e5a48",
+     "type": "manual",
+     "title": "UCA222 user manual",
+     "kind": "link",
+     "url": "https://www.adorama.com/col/productManuals/BEUCA222K1.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/uca222/manual-uca222-user-manual.pdf",
+     "mime": "application/pdf",
+     "size": 978408,
+     "sha256": "d3bed91c20774b4cb212c7f5132ea41bd85ecd2fb8b3d9a0c1927386b148f3ce",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "1289d536.1101",
+   "dbv": 4
+  },
+  "listen_tx": {
+   "id": "listen_tx",
+   "category": "Audio",
+   "brand": "Listen",
+   "model": "LT-800-072",
+   "name": "Assistive listening transmitter (72 MHz)",
+   "role": "als_tx",
+   "ports": [
+    {
+     "id": "in",
+     "label": "Audio in",
+     "dir": "in",
+     "type": "xlr"
+    },
+    {
+     "id": "ts",
+     "label": "Audio in",
+     "dir": "in",
+     "type": "ts"
+    },
+    {
+     "id": "ant",
+     "label": "Antenna",
+     "dir": "out",
+     "type": "rf_ant"
+    },
+    {
+     "id": "rf",
+     "label": "Wireless out",
+     "dir": "out",
+     "type": "rf"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "qty": "1",
+   "link": "https://khaudio.aaius.com/LT80007201.asp",
+   "portsVerified": false,
+   "notes": "Confirm input jack types.",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw244c82c9",
+     "type": "manual",
+     "title": "LT-800 / LT-803 user manual (2024)",
+     "kind": "link",
+     "url": "https://goknight.com/content/documentation/LT-800_803-User-Manual-2024-06-17-vA3-WEB (1).pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document; covers LT-800-072",
+     "file": "manuals/listen_tx/manual-lt-800-lt-803-user-manual-2024.pdf",
+     "mime": "application/pdf",
+     "size": 2136625,
+     "sha256": "fc7bdf20514c1f925e6e1a728bebb83be5fddf15246d133a64f196e441e3b786",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "aa7231e8.1134",
+   "dbv": 1
+  },
+  "hp_elite": {
+   "id": "hp_elite",
+   "category": "Computers",
+   "brand": "HP",
+   "model": "EliteDesk 800",
+   "name": "HP EliteDesk 800 computer",
+   "role": "computer",
+   "ports": [
+    {
+     "id": "usb1",
+     "label": "USB 1",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "usb2",
+     "label": "USB 2",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "usb3",
+     "label": "USB 3",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "usb4",
+     "label": "USB 4",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "pimxf51qjh14",
+     "label": "USB 5",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "pimxf51y1a15",
+     "label": "USB 6",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "dp1",
+     "label": "DisplayPort out 1",
+     "dir": "out",
+     "type": "dp"
+    },
+    {
+     "id": "dp2",
+     "label": "DisplayPort out 2",
+     "dir": "out",
+     "type": "dp"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "mini",
+     "label": "Audio out (3.5 mm)",
+     "dir": "out",
+     "type": "mini"
+    },
+    {
+     "id": "pimxf52wn416",
+     "label": "Ethernet",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pimxf5wxmg3",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/1893413-REG/hp_bh9e8ut_aba_elitedesk_8_g1i_small.html",
+   "portsVerified": false,
+   "notes": "Confirm the actual video outputs on your model.",
+   "photo": null,
+   "instructions": [],
+   "imgAR": 2.2994791666666665,
+   "pp": {
+    "usb1": {
+     "x": 0.130821761987022,
+     "y": 0.44900007538013825
+    },
+    "dp1": {
+     "x": 0.14380529828764718,
+     "y": 0.13358909045145728
+    },
+    "dp2": {
+     "x": 0.1401411762116997,
+     "y": 0.18854924433988812
+    },
+    "hdmi": {
+     "x": 0.16395713107996698,
+     "y": 0.27377728475744334
+    },
+    "usb2": {
+     "x": 0.20142509959934615,
+     "y": 0.44900007538013825
+    },
+    "usb3": {
+     "x": 0.2698890727169248,
+     "y": 0.4508604774958401
+    },
+    "mini": {
+     "x": 0.22807733857064932,
+     "y": 0.08818715127184941
+    },
+    "usb4": {
+     "x": 0.34263177482399326,
+     "y": 0.4508604774958401
+    },
+    "pimxf51qjh14": {
+     "x": 0.13500030517578124,
+     "y": 0.3911232989767323
+    },
+    "pimxf51y1a15": {
+     "x": 0.20000030517578124,
+     "y": 0.3918479587720788
+    },
+    "pimxf52wn416": {
+     "x": 0.30500030517578125,
+     "y": 0.3911232989767323
+    },
+    "pimxf5wxmg3": {
+     "x": 0.5617031663397085,
+     "y": 0.8691518139974381
+    }
+   },
+   "cw": 200,
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "img": "images/model-hp_elite.jpg",
+   "dbsig": "4576b2f8.70815",
+   "dbv": 4
+  },
+  "usbcam": {
+   "id": "usbcam",
+   "category": "Computers",
+   "brand": "",
+   "model": "USB FHD",
+   "name": "USB camera",
+   "role": "camera",
+   "ports": [
+    {
+     "id": "usb",
+     "label": "USB out",
+     "dir": "bi",
+     "type": "usb"
+    }
+   ],
+   "qty": "1",
+   "link": "https://khaudio.aaius.com/usbfhd06hsfv281.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "65b3674.341",
+   "dbv": 1
+  },
+  "bmd_h2s": {
+   "id": "bmd_h2s",
+   "category": "Video",
+   "brand": "Blackmagic",
+   "model": "Micro Converter HDMI to SDI",
+   "name": "HDMI to SDI converter",
+   "role": "converter",
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "sdi",
+     "label": "SDI out",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "qty": "1",
+   "link": "https://khaudio.aaius.com/convcmichs.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw8b8410fe",
+     "type": "manual",
+     "title": "Blackmagic Converters manual",
+     "kind": "link",
+     "url": "https://documents.blackmagicdesign.com/UserManuals/BlackmagicConvertersManual.pdf",
+     "added": "2026-12-08",
+     "note": "Covers all Micro and Mini Converters. About 85 MB, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "bff244cc.802",
+   "dbv": 1
+  },
+  "bmd_dist": {
+   "id": "bmd_dist",
+   "category": "Video",
+   "brand": "Blackmagic",
+   "model": "Mini Converter SDI Distribution 4K",
+   "name": "SDI distribution amplifier",
+   "role": "sdi_dist",
+   "ports": [
+    {
+     "id": "in",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "out1",
+     "label": "SDI out 1",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "out2",
+     "label": "SDI out 2",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "out3",
+     "label": "SDI out 3",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "out4",
+     "label": "SDI out 4",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "pimxf81a9c38",
+     "label": "SDI out 5",
+     "dir": "out",
+     "type": "sdi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "qty": "1",
+   "link": "https://khaudio.aaius.com/convmcsaud4k.asp",
+   "portsVerified": false,
+   "notes": "Confirm the output count.",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw07eb2ebf",
+     "type": "manual",
+     "title": "Blackmagic Converters manual",
+     "kind": "link",
+     "url": "https://documents.blackmagicdesign.com/UserManuals/BlackmagicConvertersManual.pdf",
+     "added": "2026-12-08",
+     "note": "Covers all Micro and Mini Converters. About 85 MB, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "27b11ca9.1084",
+   "dbv": 1
+  },
+  "bmd_s2h": {
+   "id": "bmd_s2h",
+   "category": "Video",
+   "brand": "Blackmagic",
+   "model": "Micro Converter SDI to HDMI",
+   "name": "SDI to HDMI converter",
+   "role": "converter",
+   "ports": [
+    {
+     "id": "sdi",
+     "label": "SDI in",
+     "dir": "in",
+     "type": "sdi"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI out",
+     "dir": "out",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "qty": "As needed",
+   "link": "https://khaudio.aaius.com/convcmicsh.asp",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw7ae6e44d",
+     "type": "manual",
+     "title": "Blackmagic Converters manual",
+     "kind": "link",
+     "url": "https://documents.blackmagicdesign.com/UserManuals/BlackmagicConvertersManual.pdf",
+     "added": "2026-12-08",
+     "note": "Covers all Micro and Mini Converters. About 85 MB, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "af7d2768.810",
+   "dbv": 1
+  },
+  "disp65": {
+   "id": "disp65",
+   "category": "Video",
+   "brand": "Samsung",
+   "model": "65\"",
+   "name": "65 inch display",
+   "role": "display",
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "As needed",
+   "link": "https://www.bhphotovideo.com/c/product/1597255-REG/samsung_qe43t_qet_series_43_class.html",
+   "portsVerified": false,
+   "notes": "Main auditorium, max viewing distance 45 ft.",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw0f88676f",
+     "type": "manual",
+     "title": "QET series signage user manual",
+     "kind": "link",
+     "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1064794249.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document; covers QE43T to QE82T",
+     "file": "manuals/disp65/manual-qet-series-signage-user-manual.pdf",
+     "mime": "application/pdf",
+     "size": 3762799,
+     "sha256": "960cc7bec0b6f175b6698566a0d1f6ea97c0d63ce33e0c95894d7138c1c4fce4",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "49d4d57.979",
+   "dbv": 1
+  },
+  "udm": {
+   "id": "udm",
+   "category": "Network",
+   "brand": "Ubiquiti",
+   "model": "UDM Pro Max",
+   "name": "UniFi Dream Machine Pro Max",
+   "role": "router",
+   "ports": [
+    {
+     "id": "lan1",
+     "label": "LAN 1",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan2",
+     "label": "LAN 2",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan3",
+     "label": "LAN 3",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan4",
+     "label": "LAN 4",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan5",
+     "label": "LAN 5",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan6",
+     "label": "LAN 6",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan7",
+     "label": "LAN 7",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "lan8",
+     "label": "LAN 8",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "wan",
+     "label": "WAN",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "sfp1",
+     "label": "SFP+ 1",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "sfp2",
+     "label": "SFP+ 2",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/1827521-REG/ubiquiti_networks_udm_pro_max_unifi_dream_machine_pro.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw23b76e66",
+     "type": "install",
+     "title": "UDM Pro Max installation guide",
+     "kind": "link",
+     "url": "https://dl.ui.com/qig/udm-pro-max/",
+     "added": "2026-12-08",
+     "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "e6d68c0.1299",
+   "dbv": 1
+  },
+  "usw24": {
+   "id": "usw24",
+   "category": "Network",
+   "brand": "Ubiquiti",
+   "model": "USW Pro 24 PoE",
+   "name": "UniFi Pro 24-port PoE switch",
+   "role": "switch",
+   "ports": [
+    {
+     "id": "port1",
+     "label": "Port 1",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port2",
+     "label": "Port 2",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port3",
+     "label": "Port 3",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port4",
+     "label": "Port 4",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port5",
+     "label": "Port 5",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port6",
+     "label": "Port 6",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port8",
+     "label": "Port 8",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port9",
+     "label": "Port 9",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port10",
+     "label": "Port 10",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port11",
+     "label": "Port 11",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port12",
+     "label": "Port 12",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port13",
+     "label": "Port 13",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port14",
+     "label": "Port 14",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port15",
+     "label": "Port 15",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port16",
+     "label": "Port 16",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port17",
+     "label": "Port 17",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port18",
+     "label": "Port 18",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port19",
+     "label": "Port 19",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port20",
+     "label": "Port 20",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port21",
+     "label": "Port 21",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port22",
+     "label": "Port 22",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port23",
+     "label": "Port 23",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "port24",
+     "label": "Port 24",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "sfp1",
+     "label": "SFP+ 1",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "sfp2",
+     "label": "SFP+ 2",
+     "dir": "bi",
+     "type": "sfp"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "port7",
+     "label": "Port 7",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/1519056-REG/ubiquiti_networks_usw_pro_24_poe_configurable_gigabit_layer2_and.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw569bc09a",
+     "type": "quick",
+     "title": "USW-Pro-24-POE quick start guide",
+     "kind": "link",
+     "url": "https://dl.ui.com/qsg/USW-Pro-24-POE/USW-Pro-24-POE_EN.html",
+     "added": "2026-12-08",
+     "note": "Ubiquiti web page",
+     "file": "manuals/usw24/quick-usw-pro-24-poe-quick-start-guide.html",
+     "mime": "text/html",
+     "size": 19695,
+     "sha256": "0cbcc572c4398447902694b4b8138280dc0e5020076330ed92fc54450f8bb3be",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-10",
+   "dbsig": "9a57a867.2369",
+   "dbv": 1
+  },
+  "u7pro": {
+   "id": "u7pro",
+   "category": "Network",
+   "brand": "Ubiquiti",
+   "model": "U7 Pro",
+   "name": "UniFi U7 Pro Wi-Fi 7 access point",
+   "role": "ap",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "qty": "2",
+   "link": "https://www.bhphotovideo.com/c/product/1805878-REG/ubiquiti_networks_u7_pro_us_unifi_wifi_7_pro.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dwae2f561b",
+     "type": "install",
+     "title": "U7 Pro installation guide",
+     "kind": "link",
+     "url": "https://dl.ui.com/qig/u7-pro/",
+     "added": "2026-12-08",
+     "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "b56e32d7.685",
+   "dbv": 1
+  },
+  "unvr": {
+   "id": "unvr",
+   "category": "Security Cameras",
+   "brand": "Ubiquiti",
+   "model": "UNVR",
+   "name": "UniFi Protect NVR",
+   "role": "nvr",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "1",
+   "link": "https://store.ui.com/us/en/category/physical-security-nvr",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw920bbe5a",
+     "type": "install",
+     "title": "UNVR installation guide",
+     "kind": "link",
+     "url": "https://dl.ui.com/qig/unvr/",
+     "added": "2026-12-08",
+     "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "d2fbe24a.678",
+   "dbv": 1
+  },
+  "g6": {
+   "id": "g6",
+   "category": "Security Cameras",
+   "brand": "Ubiquiti",
+   "model": "G6 Turret",
+   "name": "UniFi Protect G6 camera",
+   "role": "ipcam",
+   "ports": [
+    {
+     "id": "eth",
+     "label": "Ethernet (PoE)",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "qty": "As needed",
+   "link": "https://www.bhphotovideo.com/c/product/1891070-REG/ubiquiti_networks_uvc_g6_turret_w_unifi_g6_4k_uhd.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw1c96cd72",
+     "type": "install",
+     "title": "G6 Turret installation guide",
+     "kind": "link",
+     "url": "https://dl.ui.com/qig/uvc-g6-turret-w/",
+     "added": "2026-12-08",
+     "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+     "copy": false
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "b13e8f41.712",
+   "dbv": 1
+  },
+  "disp43": {
+   "id": "disp43",
+   "category": "Video",
+   "brand": "Samsung",
+   "model": "43\"",
+   "name": "43 inch display",
+   "role": "display",
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "As needed",
+   "link": "https://www.bhphotovideo.com/c/product/1597255-REG/samsung_qe43t_qet_series_43_class.html",
+   "portsVerified": false,
+   "notes": "Auxiliary room, max viewing distance 20 ft.",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw96b75c03",
+     "type": "manual",
+     "title": "QET series signage user manual",
+     "kind": "link",
+     "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1064794249.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document; covers QE43T to QE82T",
+     "file": "manuals/disp65/manual-qet-series-signage-user-manual.pdf",
+     "mime": "application/pdf",
+     "size": 3762799,
+     "sha256": "960cc7bec0b6f175b6698566a0d1f6ea97c0d63ce33e0c95894d7138c1c4fce4",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "99e2c905.978",
+   "dbv": 1
+  },
+  "mon24": {
+   "id": "mon24",
+   "category": "Computers",
+   "brand": "HP",
+   "model": "S3 Pro 24\"",
+   "name": "24 inch computer monitor",
+   "role": "monitor",
+   "ports": [
+    {
+     "id": "dp",
+     "label": "DisplayPort in",
+     "dir": "in",
+     "type": "dp"
+    },
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "2",
+   "link": "https://www.bhphotovideo.com/c/product/1892417-REG/hp_b1gm5aa_aba_24_smartbuy_s3_pro.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "6ecb64b7.522",
+   "dbv": 1
+  },
+  "usb_di": {
+   "id": "usb_di",
+   "category": "Audio",
+   "brand": "Peavey",
+   "model": "USB-P",
+   "name": "USB direct box",
+   "role": "di",
+   "ports": [
+    {
+     "id": "usb",
+     "label": "USB in",
+     "dir": "bi",
+     "type": "usb"
+    },
+    {
+     "id": "ts",
+     "label": "1/4\" out",
+     "dir": "out",
+     "type": "ts"
+    },
+    {
+     "id": "pimxf5ot7s1",
+     "label": "XLR Right",
+     "dir": "out",
+     "type": "xlr"
+    },
+    {
+     "id": "pimxf5py2w2",
+     "label": "XLR Left",
+     "dir": "out",
+     "type": "xlr"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/759075-REG/Peavey_USB_P_USB_P_USB_Direct.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw81e07bd8",
+     "type": "spec",
+     "title": "USB-P spec sheet",
+     "kind": "link",
+     "url": "https://www.markertek.com/Attachments/Specifications/Peavey/3001370-Specifications.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/usb_di/spec-usb-p-spec-sheet.pdf",
+     "mime": "application/pdf",
+     "size": 11292,
+     "sha256": "f920a63a8edb1a85f9260d972b8963d2f72344cf05b0206dc58f0ad25fba8272",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "2f24aa04.1008",
+   "dbv": 1
+  },
+  "u_constant_power_surge_pro": {
+   "id": "u_constant_power_surge_pro",
+   "category": "Power",
+   "brand": "",
+   "model": "",
+   "name": "Constant Power Surge Protector",
+   "role": "gear",
+   "ports": [
+    {
+     "id": "pimxf60k2415",
+     "label": "Power 0",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf5zujp11",
+     "label": "Power 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf601mr12",
+     "label": "Power 2",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6088213",
+     "label": "Power 3",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf60evw14",
+     "label": "Power 4",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf60s0516",
+     "label": "Power 5",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf60x4y17",
+     "label": "Power 6",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf889zg49",
+     "label": "Power 7",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf88fgj50",
+     "label": "Power 8",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "qty": "",
+   "link": "",
+   "portsVerified": false,
+   "notes": "",
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "606a64cd.829",
+   "dbv": 1
+  },
+  "wall_outlet": {
+   "id": "wall_outlet",
+   "category": "Power",
+   "brand": "",
+   "model": "",
+   "name": "Wall outlet (duplex, 120V)",
+   "role": "power",
+   "ports": [
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "qty": "1",
+   "link": "",
+   "portsVerified": true,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "e732fbe1.363",
+   "dbv": 1
+  },
+  "ups": {
+   "id": "ups",
+   "category": "Power",
+   "brand": "CyberPower",
+   "model": "CP700PFCRM1U",
+   "name": "Rackmount UPS with surge protection",
+   "role": "power",
+   "ports": [
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "out1",
+     "label": "Outlet 1",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out2",
+     "label": "Outlet 2",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out3",
+     "label": "Outlet 3",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out4",
+     "label": "Outlet 4",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out5",
+     "label": "Outlet 5",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "out6",
+     "label": "Outlet 6",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/1849393-REG/cyberpower_cp700pfcrm1u_pfc_sinewave_1u_rackmount.html",
+   "portsVerified": true,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dw9f157990",
+     "type": "manual",
+     "title": "CP500PFCRM1U / CP700PFCRM1U user manual",
+     "kind": "link",
+     "url": "https://cctv.net/sites/default/files/product/files/CyberPower_UM_CP500PFCRM1U.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/ups/manual-cp500pfcrm1u-cp700pfcrm1u-user-manual.pdf",
+     "mime": "application/pdf",
+     "size": 1720121,
+     "sha256": "2590552b798d1eaafe90131cc489990ac115e8f80044731844c9bad3b39b5fd6",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "ed2807db.1258",
+   "dbv": 1
+  },
+  "u_small_surge_protector": {
+   "id": "u_small_surge_protector",
+   "category": "Power",
+   "brand": "",
+   "model": "",
+   "name": "Small Surge Protector",
+   "role": "gear",
+   "ports": [
+    {
+     "id": "pimxf6beef50",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bnjw51",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6bscf52",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    }
+   ],
+   "qty": "",
+   "link": "",
+   "portsVerified": false,
+   "notes": "",
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "972a1173.438",
+   "dbv": 1
+  },
+  "u_internet_modem": {
+   "id": "u_internet_modem",
+   "category": "Network",
+   "brand": "",
+   "model": "",
+   "name": "Internet Modem",
+   "role": "gear",
+   "ports": [
+    {
+     "id": "pimxf6supu6",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxf6t7qd7",
+     "label": "Internet In",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pimxf6tea88",
+     "label": "Internet Out",
+     "dir": "bi",
+     "type": "rj45"
+    }
+   ],
+   "qty": "",
+   "link": "",
+   "portsVerified": false,
+   "notes": "",
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "3da302af.430",
+   "dbv": 1
+  },
+  "charger": {
+   "id": "charger",
+   "category": "Power",
+   "brand": "",
+   "model": "2-in-1",
+   "name": "Battery charger",
+   "role": "accessory",
+   "ports": [
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "dc"
+    }
+   ],
+   "qty": "1",
+   "link": "",
+   "portsVerified": true,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "49b2a6c3.299",
+   "dbv": 1
+  },
+  "toa_b01f": {
+   "id": "toa_b01f",
+   "category": "Audio",
+   "brand": "TOA",
+   "model": "B-01F",
+   "name": "TOA B-01F XLR input module",
+   "role": "module",
+   "ports": [
+    {
+     "id": "mod",
+     "label": "Module connector (to amp slot)",
+     "dir": "bi",
+     "type": "toa_mod"
+    },
+    {
+     "id": "pimxf9b9mh1",
+     "label": "XLR Input",
+     "dir": "in",
+     "type": "xlr"
+    }
+   ],
+   "qty": "1",
+   "link": "https://www.bhphotovideo.com/c/product/411961-REG/Toa_Electronics_B_01F_B_01F_XLR_Female.html",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "docs": [
+    {
+     "id": "dwd4a60a26",
+     "type": "spec",
+     "title": "B-01F spec sheet",
+     "kind": "link",
+     "url": "https://selectumllc.com/attachments/toa/B-01F.pdf",
+     "added": "2026-12-08",
+     "note": "Third-party copy of the manufacturer document",
+     "file": "manuals/toa_b01f/spec-b-01f-spec-sheet.pdf",
+     "mime": "application/pdf",
+     "size": 312092,
+     "sha256": "d5e8623b804ff969fb595e8cf25e7232adf4f3b027b2e43b5f90755292df219c",
+     "fetched": "2026-12-08"
+    }
+   ],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "ae0b206b.904",
+   "dbv": 1
+  },
+  "conf24": {
+   "id": "conf24",
+   "category": "Video",
+   "brand": "",
+   "model": "24\"",
+   "name": "24 inch confidence monitor",
+   "role": "display",
+   "ports": [
+    {
+     "id": "hdmi",
+     "label": "HDMI in",
+     "dir": "in",
+     "type": "hdmi"
+    },
+    {
+     "id": "dp",
+     "label": "DisplayPort in",
+     "dir": "in",
+     "type": "dp"
+    },
+    {
+     "id": "pwr",
+     "label": "Power in",
+     "dir": "in",
+     "type": "ac"
+    }
+   ],
+   "qty": "As needed",
+   "link": "",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "added": "2026-12-09",
+   "updated": "2026-12-09",
+   "dbsig": "b6d2b96f.431",
+   "dbv": 1
+  },
+  "u_new_model": {
+   "id": "u_new_model",
+   "category": "Power",
+   "brand": "Furman",
+   "model": "12345",
+   "name": "Furman PL-PLUS DMC",
+   "role": "gear",
+   "ports": [
+    {
+     "id": "pimxgvh14y1",
+     "label": "Power In",
+     "dir": "in",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvih182",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvo4po5",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvoa5x6",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvoezp7",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvoj148",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgvomhw9",
+     "label": "Power Out",
+     "dir": "out",
+     "type": "ac"
+    },
+    {
+     "id": "pimxgw2pmw10",
+     "label": "Ethernet",
+     "dir": "bi",
+     "type": "rj45"
+    },
+    {
+     "id": "pimxgwuch33",
+     "label": "USB",
+     "dir": "bi",
+     "type": "usb"
+    }
+   ],
+   "qty": "",
+   "link": "https://furmanpower.com/products/pl-plus-dmc?srsltid=AY6E963-vuOsOlMs7PKXm3RhbzhqOFwTt7sZMNqknSWTsrG7NjJ_Lqbx",
+   "portsVerified": true,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "updated": "2026-12-10",
+   "added": "2026-12-10",
+   "img": "images/model-u_new_model.jpg",
+   "imgAR": 0.11888888888888889,
+   "docs": [
+    {
+     "id": "dimxgvneoh4",
+     "type": "manual",
+     "title": "User manual (fullcompass.com)",
+     "kind": "link",
+     "url": "https://www.fullcompass.com/common/files/38291-PLPLUSDMCUserManual.pdf?srsltid=AY6E963YDFTdCWqvgzOdrXNY-k4Yp9N1cBM5ZjMiA6hOUDrSU8H0B53m",
+     "added": "2026-12-10"
+    }
+   ],
+   "cw": 318,
+   "pp": {
+    "pimxgvih182": {
+     "x": 0.47064938335298745,
+     "y": 0.5212968614366319
+    },
+    "pimxgvo4po5": {
+     "x": 0.3909846851660771,
+     "y": 0.5324079725477431
+    },
+    "pimxgvoa5x6": {
+     "x": 0.32075414117777123,
+     "y": 0.5175930447048611
+    },
+    "pimxgvoezp7": {
+     "x": 1,
+     "y": 0.21018575032552084
+    },
+    "pimxgvoj148": {
+     "x": 1,
+     "y": 0
+    },
+    "pimxgvomhw9": {
+     "x": 0.8144648330016706,
+     "y": 0.5250006781684028
+    }
+   }
+  },
+  "u_new_model_2": {
+   "id": "u_new_model_2",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "name": "**Trial 5",
+   "role": "gear",
+   "ports": [],
+   "qty": "",
+   "link": "",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "updated": "2026-12-10",
+   "added": "2026-12-10",
+   "dbsig": "c4a825ad.234",
+   "dbv": 9
+  },
+  "u_new_model_3": {
+   "id": "u_new_model_3",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "name": "New model",
+   "role": "gear",
+   "ports": [],
+   "qty": "",
+   "link": "",
+   "portsVerified": false,
+   "notes": "",
+   "photo": null,
+   "instructions": [],
+   "updated": "2026-12-10",
+   "added": "2026-12-10"
+  }
+ },
+ "dbv": 10,
+ "hc": 1,
+ "addr": "123 Fake St",
+ "congs": "AB, AC, AD, AE"
+}
