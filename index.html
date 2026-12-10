@@ -277,7 +277,7 @@ function home(){
  return'<div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px">KH Builder</div><h1>Hall setup</h1><p class="muted" style="margin:0 0 14px">Add your equipment by category in the Equipment Configurator, then connect it jack by jack or on the graphical editor.</p>'
  +'<div class="card" style="margin-bottom:10px"><label class="muted" style="display:block;margin-bottom:4px">Hall name</label><input class="field" data-hall value="'+esc(S.hall)+'" placeholder="Maple Street Kingdom Hall"></div>'
  +'<div class="agrid"><div class="card atile"><div><b style="font-weight:500">Graphical editor</b><p class="muted" style="margin:2px 0 0">Place equipment cards and draw the connections between their jacks.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Open editor</button></div></div>'
- +'<div class="card atile"><div><b style="font-weight:500">Equipment</b><p class="muted" style="margin:2px 0 0">'+S.inst.length+' item'+(S.inst.length===1?'':'s')+' in this hall. Add equipment by category in the configurator, or browse every model in the equipment database.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/lib"><i class="ti ti-settings"></i>Equipment Configurator</button><button class="btn wb" data-act="go" data-to="#/libdb"><i class="ti ti-database"></i>Equipment database</button></div></div>'
+ +'<div class="card atile"><div><b style="font-weight:500">Equipment</b><p class="muted" style="margin:2px 0 0">'+S.inst.length+' item'+(S.inst.length===1?'':'s')+' in this hall. Add equipment by category in the configurator, from the equipment database or your own models.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/lib"><i class="ti ti-settings"></i>Equipment Configurator</button></div></div>'
  +'<div class="card atile"><div><b style="font-weight:500">Material takeoff</b><p class="muted" style="margin:2px 0 0">A spreadsheet of this hall’s equipment and cables, with a cable schedule, and printable cable labels.</p></div><div class="acts"><button class="btn wb" data-act="mto"><i class="ti ti-file-spreadsheet"></i>Download takeoff</button><button class="btn wb" data-act="go" data-to="#/labels"><i class="ti ti-tags"></i>Cable labels</button></div></div>'
  +'<div class="card atile"><div><b style="font-weight:500">Installation and user guides</b><p class="muted" style="margin:2px 0 0">Printable guides built from this hall. Save them as PDF from the print dialog.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/guide/install"><i class="ti ti-book"></i>Installation guide</button><button class="btn wb" data-act="go" data-to="#/guide/user"><i class="ti ti-book-2"></i>User guide</button></div></div>'
  +'</div>'+(MIG?'<div class="call" style="margin-top:12px"><b style="font-weight:500">Your cards are now linked to their models.</b> '+(MIG.models.length?'Cards of '+esc(MIG.models.join(', '))+' had different jacks from each other; each model kept the jacks of its most-connected card. ':'')+(MIG.lost?MIG.lost+' connection'+(MIG.lost>1?'s':'')+' to jacks that no longer exist were removed. ':'')+'<button class="btn sm" data-act="migok" style="margin-left:6px">Got it</button></div>':'')
@@ -352,9 +352,8 @@ function applyLib(){BASE.items.forEach(i=>biFix(i.ports));const H=S.models||{};O
  CATS=(S.cats||BASECATS).map(c=>c.slice());LIB.items.concat(BASE.items).forEach(i=>{if(!CATS.some(c=>c[0]===i.category))CATS.push([i.category,'box'])})}
 applyLib();LIBREADY=true;
 const isBase=id=>BASE.items.some(i=>i.id===id);
-const inDb=()=>/^#\/db\//.test(location.hash||'');
-/* the model a page or action works on: the database model on #/db/, the hall's model elsewhere (or the database model when the hall has none) */
-const CI=id=>inDb()?dbBase(id):(LI[id]||dbBase(id));
+/* the model a page or action works on: the hall's model, or the database model when the hall has none (shown read-only with Add to hall) */
+const CI=id=>LI[id]||dbBase(id);
 /* the hall's models, then the database models not in this hall: what the add lists offer */
 function catalog(){return LIB.items.concat(BASE.items.filter(i=>!LI[i.id]))}
 /* hall view: DB = not in this hall, Copy = hall copy equal to the database, Update = the database changed since, Hall = made in this hall */
@@ -373,7 +372,6 @@ function roToast(id){if(ensureCopy(id)){applyLib();save()}}
 function putModel(it){it.added=it.updated=today();S.models[it.id]=it;applyLib();save();return it.id}
 /* change a model: always the hall copy (the database is read-only here) */
 function editItem(id,fn){
- if(inDb())return toast('The equipment database is read-only in KH Builder; it is edited in the KH Equipment Database app.');
  if(!isHallM(id))return toast('Add this model to your hall first; then you can change your hall’s copy of it.');
  fn(S.models[id]);S.models[id].updated=today();applyLib();save();const n=LASTPRUNE;if(n)toast(n+' connection'+(n>1?'s':'')+' removed because a jack no longer matches.')}
 function usesOf(id){return S.inst.filter(i=>i.lib===id).length}
@@ -427,9 +425,7 @@ function addRow(c){const all=catalog(),opt=i=>'<option value="'+i.id+'">'+esc(i.
  return(opts?'<div class="row" style="margin-top:4px"><select class="field gs" style="flex:1;min-width:180px;width:auto" aria-label="Equipment to add">'+opts+'</select><input class="field gq" style="width:70px" type="number" min="1" max="20" value="1" aria-label="Quantity"><button class="btn pri" data-act="addg"><i class="ti ti-plus"></i>Add to hall</button></div>':'<p class="muted" style="margin:4px 0">No models in '+esc(c||'any category')+' yet.</p>')
  +'<div class="row" style="margin-top:8px">'+(c?'':'<select class="field gcat" style="width:auto" aria-label="Category">'+CATS.map(k=>'<option>'+esc(k[0])+'</option>').join('')+'</select>')+'<input class="field gc" style="flex:1;min-width:180px;width:auto" placeholder="Custom gear name (no jacks)"><button class="btn" data-act="addcust" data-c="'+esc(c||'')+'">Add custom</button></div>'}
 function instTiles(list){return list.length?'<div class="grid" style="margin:8px 0">'+list.map(i=>{const j=jacksOf(i);return'<div class="card tile'+(i.loc?' lc':'')+'" style="min-height:0'+locStyle(i)+'" data-act="go" data-to="#/dev/'+i.iid+'"><b style="margin-top:0">'+tagChip(i)+esc(iname(i))+'</b><span class="muted">'+(i.loc?'<span class="ldot"></span>'+esc(i.loc)+' · ':'')+(j[1]?j[0]+' of '+j[1]+' jacks connected':'No jacks')+'</span>'+(copyDiffers(i.lib)?'<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" data-act="lrst" data-id="'+esc(i.lib)+'" title="Replace your hall’s copy of this model with the database model"><i class="ti ti-database-import"></i>'+(hallState(i.lib)==='Update'?'Update from database':'Restore from database')+'</button></div>':'')+'</div>'}).join('')+'</div>':''}
-/* Equipment database (#/libdb), read-only: every model in the outside database as one table; search (DBQ), category filter (DBC), sort (DBS {k,d});
-   a row opens the model (#/db/<id>) or adds it to the hall. The Database source card sets where it is loaded from (khs_dburl). */
-let DBQ='',DBC='',DBS={k:'cat',d:1};
+/* Database source (bottom of the configurator): where the equipment database was loaded from, and the address setting (khs_dburl, dburl = Save and reload) */
 const DBURL=(()=>{try{return localStorage.getItem('khs_dburl')||''}catch(e){return''}})();
 function dbEditor(){const u=DBX&&DBX._from;if(!u||!/^https?:/.test(u))return'';try{return new URL('index.html',u).href}catch(e){return''}}
 function dbSrcCard(){const ok=BASE.items.length,ed=dbEditor();
@@ -437,30 +433,12 @@ function dbSrcCard(){const ok=BASE.items.length,ed=dbEditor();
  +'<p class="muted" style="margin:8px 0">'+(DBSRC==='live'?'Loaded from '+esc(DBX._from)+'.':DBSRC==='cache'?'The equipment database could not be reached, so this is the copy this browser saved'+(DBX._from?' from '+esc(DBX._from):'')+(DBX._at?' on '+esc(DBX._at.slice(0,10)):'')+'.':'The equipment database could not be loaded, so models can’t be added from it. Your hall keeps working with the models it already has.')
  +' The database is kept in its own app, KH Equipment Database; KH Builder only reads it. Leave the address blank to use the default ('+KHDB_DEFAULTS.map(esc).join(', then ')+').</p>'
  +'<div class="row"><input class="field" style="flex:1;min-width:220px;width:auto" id="dburl" value="'+esc(DBURL)+'" placeholder="Address of equipment.js (blank = default)" aria-label="Equipment database address"><button class="btn" data-act="dburl"><i class="ti ti-refresh"></i>Save and reload</button>'+(ed?'<a class="btn" href="'+esc(ed)+'" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Open the database editor</a>':'')+'</div></details>'}
-function dbPage(){const q=DBQ.toLowerCase(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
- const val={cat:i=>ci(i.category),name:i=>i.name.toLowerCase(),brand:i=>(i.brand||'').toLowerCase(),model:i=>(i.model||'').toLowerCase(),jacks:i=>i.ports.length,docs:i=>(i.docs||[]).length,hall:i=>usesOf(i.id)};
- const all=BASE.items,rows=all.filter(i=>(!DBC||i.category===DBC)&&(!q||[i.name,i.brand,i.model,i.category,i.notes].join(' ').toLowerCase().includes(q)))
-  .sort((a,b)=>{const f=val[DBS.k]||val.cat,x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*DBS.d||ci(a.category)-ci(b.category)||a.name.localeCompare(b.name)});
- const th=(k,t,cl)=>'<th'+(cl?' class="'+cl+'"':'')+'><button data-act="dbsort" data-k="'+k+'" aria-label="Sort by '+t+'">'+t+(DBS.k===k?' <i class="ti ti-arrow-'+(DBS.d>0?'up':'down')+'"></i>':'')+'</button></th>';
- const tot=all.length,cl0=(BASE.changelog||[]),nc=new Set(all.map(i=>i.category)).size;
- return'<div class="bar"><button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button></div>'
- +'<h1>Equipment database</h1><p class="muted" style="margin:0 0 6px">Every model you can bring into a hall: '+tot+' model'+(tot===1?'':'s')+' in '+nc+' categor'+(nc===1?'y':'ies')+'. Click a model to see it, or set a quantity and add it to your hall. Adding gives your hall its own copy; changes in the hall never go back to the database.</p>'
- +'<p class="muted" style="margin:0 0 14px;font-size:13px">'+(tot?'Database version '+BASE.version+(BASE.updated?', published '+esc(BASE.updated):'')+'. Read-only in KH Builder.':'No database loaded.')+'</p>'
- +dbSrcCard()
- +(cl0.length?'<details class="card" style="margin-bottom:12px"><summary style="cursor:pointer"><b style="font-weight:500">Change log</b> <span class="muted">'+cl0.length+' version'+(cl0.length===1?'':'s')+'</span></summary>'+cl0.map(v=>'<div style="margin-top:10px"><b style="font-weight:500">Version '+v.version+'</b> <span class="muted">'+esc(v.date||'')+(v.by?' · '+esc(v.by):'')+'</span><ul style="margin:4px 0 0;padding-left:20px">'+(v.changes||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>').join('')+'</details>':'')
- +(tot?'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-dbq placeholder="Search name, brand, part #, notes" value="'+esc(DBQ)+'" aria-label="Search the database"><select class="field" style="width:auto" data-dbc aria-label="Category filter"><option value="">All categories</option>'+CATS.map(c=>'<option'+(c[0]===DBC?' selected':'')+'>'+esc(c[0])+'</option>').join('')+'</select><span class="muted" style="font-size:13px">Showing '+rows.length+' of '+tot+'</span></div>'
- +'<div class="card dbwrap" style="padding:4px 10px">'+(rows.length?'<table class="dbt"><thead><tr>'+th('name','Model')+th('cat','Category')+th('brand','Brand')+th('model','Part #')+th('jacks','Jacks','num')+th('docs','Manuals','num')+th('hall','In hall','num')+'<th>Add to hall</th></tr></thead><tbody>'
-  +rows.map(i=>{const u=usesOf(i.id),nd=(i.docs||[]).length,to='#/db/'+encodeURIComponent(i.id);
-   return'<tr data-id="'+esc(i.id)+'"><td class="nm" data-act="go" data-to="'+to+'"><div style="display:flex;gap:8px;align-items:center">'+(hasImg(i)?'<img src="'+esc(i.img)+'" alt="" style="width:36px;height:26px;object-fit:contain;background:#fff;border-radius:4px;flex:none">':'<i class="ti ti-'+esc(catIcon(i.category))+'" style="width:36px;text-align:center;color:var(--tx2);flex:none"></i>')+'<b style="font-weight:500">'+esc(i.name)+'</b>'+stChip(hallState(i.id))+(i.ports.length&&!i.portsVerified?'<span class="chip w" title="Jacks not verified against the manual">Unverified</span>':'')+'</div></td>'
-   +'<td>'+esc(i.category)+'</td><td>'+esc(i.brand||'')+'</td><td>'+esc(i.model||'')+'</td><td class="num">'+i.ports.length+'</td><td class="num">'+(nd||'<span class="muted">0</span>')+'</td><td class="num">'+(u?'<b style="font-weight:500">'+u+'</b>':'<span class="muted">0</span>')+'</td>'
-   +'<td><div class="row" style="gap:4px;flex-wrap:nowrap"><input class="field dbq" style="width:58px" type="number" min="1" max="20" value="1" aria-label="Quantity of '+esc(i.name)+'"><button class="btn sm" data-act="dbadd" data-id="'+esc(i.id)+'" aria-label="Add '+esc(i.name)+' to hall"><i class="ti ti-plus"></i>Add</button></div></td></tr>'}).join('')+'</tbody></table>'
-  :'<p class="muted" style="margin:10px 4px">No models match.</p>')+'</div>':'')}
 function advBtn(){return'<button class="btn'+(ADV?' on':'')+'" data-act="adv" title="Advanced mode lets you add, rename, reorder and delete categories"><i class="ti ti-adjustments-'+(ADV?'check':'horizontal')+'"></i>Advanced mode: '+(ADV?'on':'off')+'</button>'}
 function libPage(){
  const q=LQ.toLowerCase(),match=i=>!q||[i.name,i.brand,i.model,i.notes].join(' ').toLowerCase().includes(q);
- return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn wb" data-act="go" data-to="#/libdb"><i class="ti ti-database"></i>Equipment database</button><button class="btn" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Graphical editor</button>'+advBtn()+'</div></div>'
+ return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Graphical editor</button>'+advBtn()+'</div></div>'
  +'<h1>Equipment Configurator</h1><p class="muted" style="margin:0 0 14px">Add equipment to your hall by category, from the equipment database (version '+BASE.version+') or your hall’s own models. Adding a database model gives your hall its own copy: edit it here, on the device page or on the graphical editor, and every card of that model in this hall changes. The database is never changed from KH Builder.</p>'
- +(BASE.items.length?'':'<div class="call">The equipment database isn’t loaded, so only your hall’s own models can be added. <button class="btn sm" data-act="go" data-to="#/libdb" style="margin-left:6px">Database source</button></div>')
+ +(BASE.items.length?'':'<div class="call">The equipment database isn’t loaded, so only your hall’s own models can be added. Check Database source at the bottom of this page.</div>')
  +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-lq placeholder="Search models" value="'+esc(LQ)+'" aria-label="Search models"><button class="btn" data-act="lall" data-v="1">Expand all</button><button class="btn" data-act="lall" data-v="0">Collapse all</button><button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button></div>'
  +'<h2 class="lgrp">Categories</h2>'
  +CATS.map((c,ck)=>{const k='cat:'+c[0],its=LIB.items.filter(i=>i.category===c[0]&&match(i)),fromDb=BASE.items.filter(i=>i.category===c[0]&&!LI[i.id]&&match(i)),mine=S.inst.filter(i=>cat(i)===c[0]&&(!q||match(lib(i))));if(q&&!its.length&&!mine.length&&!fromDb.length)return'';
@@ -470,7 +448,7 @@ function libPage(){
   +(open?'<div class="lbody"><h3 style="margin-top:4px">In your hall</h3>'+(mine.length?instTiles(mine):'<p class="muted" style="margin:4px 0 8px">Nothing here yet.</p>')
    +'<h3>Add equipment</h3>'+addRow(c[0])
    +'<h3>Your hall’s models</h3><div class="card" style="padding:4px 14px">'+(its.length?its.map(i=>lrow(i)).join(''):'<p class="muted" style="margin:10px 0">None yet. Add equipment from the equipment database above, or use New model.</p>')+'</div></div>':'')+'</div>'}).join('')
- +catAdd()}
+ +catAdd()+'<div style="margin-top:14px">'+dbSrcCard()+'</div>'}
 let LCED=null;
 const catIcons=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n.replace(/-/g,' '))+'</option>').join('');
 /* one category's edit row (Edit button in its section header, Advanced mode): name, icon, move up/down, delete (only when empty) */
@@ -482,18 +460,16 @@ function catEditRow(c,k){const n=LIB.items.filter(i=>i.category===c[0]).length;
 function catAdd(){if(!ADV)return'<p class="muted" style="margin:14px 4px;font-size:13px"><i class="ti ti-lock"></i> Turn on Advanced mode to add, rename, reorder or delete categories.</p>';
  return'<div class="card" style="margin-top:14px"><b style="font-weight:500">New category</b><div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" id="ncat" placeholder="New category name"><select class="field" style="width:auto" id="ncati" aria-label="Icon">'+catIcons('box')+'</select><button class="btn sm pri" data-act="cadd"><i class="ti ti-plus"></i>Add category</button></div>'
  +(S.cats?'<div style="margin-top:10px"><button class="btn sm" data-act="creset"><i class="ti ti-arrow-back-up"></i>Reset categories to the database</button></div>':'')+'</div>'}
-function libEditPage(id){const db=inDb(),h=S.models&&S.models[id],it=db?dbBase(id):(h||dbBase(id));if(!it)return db?dbPage():libPage();const u=usesOf(id),st=hallState(id),ro=db||!h;
+function libEditPage(id){const h=S.models&&S.models[id],it=h||dbBase(id);if(!it)return libPage();const u=usesOf(id),st=hallState(id),ro=!h;
  const T=sel=>Object.keys(PTL).map(t=>'<option value="'+t+'"'+(t===sel?' selected':'')+'>'+esc(PTL[t])+'</option>').join(''),D=sel=>DIRL.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
  const F=(k,l,ph)=>'<div style="flex:1 1 200px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">'+l+'</label><input class="field" data-lf="'+k+'" value="'+esc(it[k]||'')+'" placeholder="'+esc(ph||'')+'"></div>';
- const back=db?'<button class="btn" data-act="go" data-to="#/libdb"><i class="ti ti-arrow-left"></i>Equipment database</button>':'<button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button>';
- const other=db?(h?'<button class="btn" data-act="go" data-to="#/lib/'+encodeURIComponent(id)+'"><i class="ti ti-building"></i>Your hall’s copy</button>':''):(isBase(id)?'<button class="btn" data-act="go" data-to="#/db/'+encodeURIComponent(id)+'"><i class="ti ti-database"></i>View in database</button>':'');
- const info=!db&&h?(h.dbsig?'Your hall’s copy of the database model'+(h.dbv?' (from version '+h.dbv+')':'')+'. ':'Made in this hall; not in the equipment database. '):'Equipment database model, version '+BASE.version+'. ';
+ const back='<button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button>';
+ const info=h?(h.dbsig?'Your hall’s copy of the database model'+(h.dbv?' (from version '+h.dbv+')':'')+'. ':'Made in this hall; not in the equipment database. '):'Equipment database model, version '+BASE.version+'. ';
  const addC='<div class="card" style="border-color:var(--ac)"><b style="font-weight:500">Not in your hall yet</b><p class="muted" style="margin:4px 0 10px">Add it to give your hall its own copy, which you can then change.</p><div class="row"><button class="btn pri" data-act="dbadd" data-id="'+esc(id)+'"><i class="ti ti-plus"></i>Add to hall</button></div></div>';
- const head=db?'<div class="card" style="border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-lock"></i> Equipment database (read-only)</b><p class="muted" style="margin:4px 0 0">This is the master copy. KH Builder only reads the database; it is edited in the KH Equipment Database app.'+(h?' Your hall has its own copy.':'')+'</p></div>'+(h?'':addC)
-  :!h?addC
-  :st==='Update'?'<div class="card" style="border-color:var(--wtx)"><b style="font-weight:500"><i class="ti ti-refresh"></i> Update available</b><p class="muted" style="margin:4px 0 10px">The equipment database has a newer version of this model (version '+BASE.version+'). Updating replaces your hall’s copy, including any changes you made to it here; connections to jacks that no longer exist are removed.</p><div class="row"><button class="btn pri" data-act="lupd"><i class="ti ti-refresh"></i>Update your hall’s copy</button><button class="btn" data-act="go" data-to="#/db/'+encodeURIComponent(id)+'">Compare in database</button></div></div>':'';
- return'<div class="bar">'+back+'<div class="row">'+stChip(st)+other+'</div></div>'
- +'<h1 id="lname">'+esc(it.name)+'</h1><p class="muted" style="margin:0 0 6px">'+(u?u+' in your hall.':'Not placed in your hall.')+(!db&&h?' Every card of it in this hall changes with each edit here, and edits on its cards change this copy. Changes save as you go.':'')+'</p>'
+const head=!h?addC
+  :st==='Update'?'<div class="card" style="border-color:var(--wtx)"><b style="font-weight:500"><i class="ti ti-refresh"></i> Update available</b><p class="muted" style="margin:4px 0 10px">The equipment database has a newer version of this model (version '+BASE.version+'). Updating replaces your hall’s copy, including any changes you made to it here; connections to jacks that no longer exist are removed.</p><div class="row"><button class="btn pri" data-act="lupd"><i class="ti ti-refresh"></i>Update your hall’s copy</button></div></div>':'';
+ return'<div class="bar">'+back+'<div class="row">'+stChip(st)+'</div></div>'
+ +'<h1 id="lname">'+esc(it.name)+'</h1><p class="muted" style="margin:0 0 6px">'+(u?u+' in your hall.':'Not placed in your hall.')+(h?' Every card of it in this hall changes with each edit here, and edits on its cards change this copy. Changes save as you go.':'')+'</p>'
  +'<p class="muted" style="margin:0 0 12px;font-size:13px">'+info+(it.added?'Added '+esc(it.added)+'. ':'')+(it.updated?'Last changed '+esc(it.updated)+'.':'')+'</p>'
  +head
  +(ro?'<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">':'')
@@ -510,16 +486,16 @@ function libEditPage(id){const db=inDb(),h=S.models&&S.models[id],it=db?dbBase(i
  +'<h3>Image</h3><div class="card">'+(hasImg(it)?'<img src="'+esc(it.img)+'" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-bottom:10px;background:#fff">':'<p class="muted" style="margin:0 0 10px">Optional. Every card of this model shows it, and you place the jacks on it in the graphical editor.</p>')
  +(ro?(hasImg(it)?'':'<p class="muted" style="margin:0">No image.</p>')+'</div>':'<div class="row"><button class="btn" data-act="lphoto"><i class="ti ti-upload"></i>'+(hasImg(it)?'Replace image':'Upload image')+'</button>'+(hasImg(it)?'<button class="btn" data-act="lphotorm">Remove image</button>'+(it.pp?'<button class="btn" data-act="lpprst">Reset jack positions</button>':''):'')+'</div></div>')
  +'<input type="file" id="lphf" accept="image/*" hidden>'
- +(!db&&h?'<div class="row" style="margin-top:20px">'+(h.dbsig&&dbBase(id)?'<button class="btn" data-act="lrst" data-id="'+esc(id)+'"'+(copyDiffers(id)?'':' disabled title="Your hall’s copy already matches the database"')+'><i class="ti ti-database-import"></i>Restore from database</button>':'')+'<button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new hall model</button><button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Remove from hall</button></div>':'')}
+ +(h?'<div class="row" style="margin-top:20px">'+(h.dbsig&&dbBase(id)?'<button class="btn" data-act="lrst" data-id="'+esc(id)+'"'+(copyDiffers(id)?'':' disabled title="Your hall’s copy already matches the database"')+'><i class="ti ti-database-import"></i>Restore from database</button>':'')+'<button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new hall model</button><button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Remove from hall</button></div>':'')}
 
-const curLib=()=>{const m=(location.hash||'').match(/^#\/(?:lib|db)\/(.+)$/);return m?decodeURIComponent(m[1]):null};
+const curLib=()=>{const m=(location.hash||'').match(/^#\/lib\/(.+)$/);return m?decodeURIComponent(m[1]):null};
 function newModelId(n){const b=String(n||'model').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'model';let id='u_'+b,k=2;while(LI[id]||isBase(id)||(S.models&&S.models[id]))id='u_'+b+'_'+(k++);return id}
 /* returns true when it handled the action */
 const CATACT=new Set(['cadd','cmv','crm','creset','ced']),EDACT=new Set(['dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv','ldup']);
 function libAct(a,d,t){const id=curLib();
  if(CATACT.has(a)&&!ADV)return toast('Turn on Advanced mode to change categories.'),true;
  if(a==='adv'){ADV=!ADV;if(!ADV)LCED=null;try{localStorage.setItem('khs_adv',ADV?'1':'0')}catch(e){}render();toast(ADV?'Advanced mode on: categories can be added, renamed, reordered and deleted.':'Advanced mode off.');return true}
- if(EDACT.has(a)&&id&&(inDb()||!isHallM(id)))return toast(inDb()?'The equipment database is read-only in KH Builder; it is edited in the KH Equipment Database app.':'Add this model to your hall first.'),true;
+ if(EDACT.has(a)&&id&&!isHallM(id))return toast('Add this model to your hall first.'),true;
  if(a==='ced'){LCED=LCED===d.c?null:d.c;render();return true}
  if(a==='dburl'){const v=(($('#dburl')||{}).value||'').trim();try{if(v)localStorage.setItem('khs_dburl',v);else localStorage.removeItem('khs_dburl')}catch(e){}location.reload();return true}
  if(a==='lfork'){roToast(d.id||id);render();return true}
@@ -531,7 +507,6 @@ function libAct(a,d,t){const id=curLib();
  else if(a==='drm'){const dd=(CI(id).docs||[]).find(x=>x.id===d.did);if(!dd||!twice('drm'+d.did,'This removes “'+dd.title+'” from your hall’s copy.'))return true;if(dd.kind==='file')docDel(dd.id);editItem(id,it=>it.docs=it.docs.filter(x=>x.id!==d.did));render()}
  else if(a==='lsec'){setOpen(d.k,!(t.getAttribute('aria-expanded')==='true'));render()}
  else if(a==='lall'){const v=d.v==='1';CATS.forEach(c=>setOpen('cat:'+c[0],v));render()}
- else if(a==='dbsort'){DBS=DBS.k===d.k?{k:d.k,d:-DBS.d}:{k:d.k,d:1};render()}
  else if(a==='dbadd'){const lb=d.id,tr=t.closest('tr'),f=tr&&tr.querySelector('.dbq'),q=Math.max(1,Math.min(20,+(f&&f.value)||1));if(!LI[lb]&&!dbBase(lb))return true;for(let k=0;k<q;k++)S.inst.push(newInst(lb));save();render();toast(q+' × '+LI[lb].name+' added to the hall.')}
  else if(a==='lnew'){const c=LCAT||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');putModel({id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]});location.hash='#/lib/'+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
  else if(a==='ldup'){const it=cl(CI(id)),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.kind==='file')docGet(dd.id).then(b=>{if(b)docPut(c.id,b)});return c});if(!it.docs.length)delete it.docs;delete it.base;delete it.dbsig;delete it.dbv;putModel(it);location.hash='#/lib/'+encodeURIComponent(nid2);toast('Copy created as a new model in this hall')}
@@ -554,7 +529,6 @@ function renameCat(k,v){const old=CATS[k][0];v=v.trim();if(!v||v===old)return;if
  const c=CATS.map(x=>x.slice());c[k][0]=v;S.cats=c;Object.values(S.models||{}).forEach(m=>{if(m.category===old)m.category=v});
  if(S.filter[old]!==undefined){S.filter[v]=S.filter[old];delete S.filter[old]}if(LCAT===old)LCAT=v;applyLib();save();render()}
 function libChange(t,d){const id=curLib();
- if(d.dbc!==undefined){DBC=t.value;render();return true}
  if(d.lf==='category'){editItem(id,it=>it.category=t.value);render();return true}
  if(d.lf==='portsVerified'){editItem(id,it=>it.portsVerified=t.checked);render();return true}
  if(d.lf){if(d.lf==='name'&&!t.value.trim()){editItem(id,it=>it.name='Unnamed model');render()}return true}
@@ -572,7 +546,6 @@ function libChange(t,d){const id=curLib();
  if(t.id==='dfile'){const f=t.files[0];t.value='';if(f)addDocFile(id,f,$('#dty').value,$('#dti').value.trim());return true}
  return false}
 function libInput(t,d){const id=curLib();
- if(d.dbq!==undefined){DBQ=t.value;const pos=t.selectionStart;render();const f=document.querySelector('[data-dbq]');if(f){f.focus();f.setSelectionRange(pos,pos)}return true}
  if(d.lq!==undefined){LQ=t.value;const pos=t.selectionStart;render();const f=document.querySelector('[data-lq]');if(f){f.focus();f.setSelectionRange(pos,pos)}return true}
  if(d.lf&&d.lf!=='category'&&d.lf!=='portsVerified'){editItem(id,it=>it[d.lf]=t.value);if(d.lf==='name'){const h=$('#lname');if(h)h.textContent=t.value}return true}
  if(d.dt==='title'){editItem(id,it=>{const x=it.docs.find(q=>q.id===d.did);if(x)x.title=t.value});return true}
@@ -1390,7 +1363,7 @@ function render(){
  const h=location.hash||'#/',a=$('#app');a.className=h.startsWith('#/graph')?'wide':h.startsWith('#/guide/')||h==='#/labels'?'guide':'';closePop();
  const m=h.match(/^#\/(cat|dev)\/(.+)$/);if(m&&m[1]==='cat'){setOpen('cat:'+decodeURIComponent(m[2]),true);location.replace('#/lib');return}
  const oc=$('#cv'),sl=oc?oc.scrollLeft:0,stp=oc?oc.scrollTop:0;
- a.innerHTML=h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'?libPage():h==='#/libdb'?dbPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):h.startsWith('#/db/')?libEditPage(decodeURIComponent(h.slice(5))):m?devPage(m[2]):home();
+ a.innerHTML=h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'||h==='#/libdb'||h.startsWith('#/db/')?libPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):m?devPage(m[2]):home();
  if(h==='#/labels'||h.startsWith('#/guide/'))applyGZ();
  if(h.startsWith('#/graph')){fitCv();drawLines();const nc=$('#cv');if(oc&&nc){nc.scrollLeft=sl;nc.scrollTop=stp}}}
 if(migrateModels()|S.inst.reduce((n,i)=>n+biFix(i.ports),0))save();
