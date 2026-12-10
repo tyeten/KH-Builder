@@ -119,6 +119,10 @@ function khdbLoad(k){var u=KHDB_TRY[k];if(window.KH_EQUIPMENT_DB||!u)return;var 
    DBX = the database loaded in <head> (DBSRC 'live', cached in khs_dbcache with _from and _at) or, failing that, the cached copy (DBSRC 'cache'). */
 const CORE=/*CORE*/;
 let DBX=window.KH_EQUIPMENT_DB&&Array.isArray(window.KH_EQUIPMENT_DB.items)?window.KH_EQUIPMENT_DB:null,DBSRC=DBX?'live':'';
+/* khdb_pub = the database the KH Equipment Database editor published in this browser (same localStorage when both are opened from file://
+   or the same site). It is the database's own published output, so a newer one is used at once, even before the repo is updated. */
+function dbPub(){try{const d=JSON.parse(localStorage.getItem('khdb_pub')||'null');return d&&Array.isArray(d.items)?d:null}catch(e){return null}}
+{const P=dbPub();if(P&&(!DBX||P.version>DBX.version)){const f=DBX?KHDB_FROM:'';DBX=P;DBX._pub=1;KHDB_FROM=f;DBSRC='live'}}
 const DBPREV=+(localStorage.getItem('khs_dbv')||0);
 if(DBX){DBX._from=KHDB_FROM;DBX._at=new Date().toISOString();try{localStorage.setItem('khs_dbcache',JSON.stringify(DBX));localStorage.setItem('khs_dbv',String(DBX.version))}catch(e){}}
 else{try{DBX=JSON.parse(localStorage.getItem('khs_dbcache')||'null')}catch(e){}if(DBX&&Array.isArray(DBX.items))DBSRC='cache';else DBX=null}
@@ -433,7 +437,7 @@ const DBURL=(()=>{try{return localStorage.getItem('khs_dburl')||''}catch(e){retu
 function dbEditor(){const u=DBX&&DBX._from;if(!u||!/^https?:/.test(u))return'';try{return new URL('index.html',u).href}catch(e){return''}}
 function dbSrcCard(){const ok=BASE.items.length,ed=dbEditor();
  return'<details class="card" style="margin-bottom:12px"'+(ok&&DBSRC!=='cache'?'':' open')+'><summary style="cursor:pointer"><b style="font-weight:500"><i class="ti ti-plug-connected"></i> Database source</b> <span class="muted">'+(ok?'version '+BASE.version+(DBSRC==='cache'?', copy saved in this browser':''):'not loaded')+'</span></summary>'
- +'<p class="muted" style="margin:8px 0">'+(DBSRC==='live'?'Loaded from '+esc(DBX._from)+'.':DBSRC==='cache'?'The equipment database could not be reached, so this is the copy this browser saved'+(DBX._from?' from '+esc(DBX._from):'')+(DBX._at?' on '+esc(DBX._at.slice(0,10)):'')+'.':'The equipment database could not be loaded, so models can’t be added from it. Your hall keeps working with the models it already has.')
+ +'<p class="muted" style="margin:8px 0">'+(DBSRC==='live'?(DBX._pub?'Published in the database editor in this browser (newer than '+esc(DBX._from||'the database file')+').':'Loaded from '+esc(DBX._from)+'.'):DBSRC==='cache'?'The equipment database could not be reached, so this is the copy this browser saved'+(DBX._from?' from '+esc(DBX._from):'')+(DBX._at?' on '+esc(DBX._at.slice(0,10)):'')+'.':'The equipment database could not be loaded, so models can’t be added from it. Your hall keeps working with the models it already has.')
  +' The database is kept in its own app, KH Equipment Database; KH Builder only reads it. Leave the address blank to use the default ('+KHDB_DEFAULTS.map(esc).join(', then ')+').</p>'
  +'<div class="row"><input class="field" style="flex:1;min-width:220px;width:auto" id="dburl" value="'+esc(DBURL)+'" placeholder="Address of equipment.js (blank = default)" aria-label="Equipment database address"><button class="btn" data-act="dburl"><i class="ti ti-refresh"></i>Save and reload</button>'+(ed?'<a class="btn" href="'+esc(ed)+'" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Open the database editor</a>':'')+'</div></details>'}
 function advBtn(){return'<button class="btn'+(ADV?' on':'')+'" data-act="adv" title="Advanced mode lets you add, rename, reorder and delete categories"><i class="ti ti-adjustments-'+(ADV?'check':'horizontal')+'"></i>Advanced mode: '+(ADV?'on':'off')+'</button>'}
@@ -851,8 +855,8 @@ document.addEventListener('click',e=>{
  else if(a==='addp'){const i=S.inst.find(x=>x.iid===d.id),lb=$('#npl').value.trim();if(!lb)return toast('Enter a name for the jack.');ownPorts(i).push({id:'p'+nid(),label:lb,dir:$('#npd').value,type:$('#npt').value});save();render();toast('Jack added')}
  else if(a==='rmp'){const i=S.inst.find(x=>x.iid===d.id),ref=d.id+'|'+d.pid,used=S.conns.some(c=>c.a===ref||c.b===ref);if(used&&!twice('rp'+ref,'This jack is connected, and the connection will be removed.'))return;const ps=ownPorts(i);ps.splice(ps.findIndex(p=>p.id===d.pid),1);prune();save();render()}
  else if(a==='resetp'){if(!twice('rs'+d.id,'This restores the library jacks and removes connections to any custom jacks.'))return;const i=S.inst.find(x=>x.iid===d.id);delete i.ports;prune();save();render()}
- else if(a==='gadd'){GADD=!GADD;render();if(GADD)checkDb()}
- else if(a==='dbsync'){location.reload()}
+ else if(a==='gadd'){GADD=!GADD;render();if(GADD)checkDb(true,true)}
+ else if(a==='dbsync'){if(DBNEW&&DBNEW.data)useDb(DBNEW.data,DBNEW.from);else location.reload()}
  else if(a==='gloc'){GLOC=!GLOC;render()}
  else if(a==='gaddi'){const lb=$('#ga_s').value,q=Math.max(1,Math.min(20,+$('#ga_q').value||1)),c=LI[lb].category;for(let k=0;k<q;k++){const i=newInst(lb);S.inst.push(i);placeInView(i.iid,k)}S.filter[c]=true;save();render();toast(q+' added to the canvas.')}
  else if(a==='gaddc'){const v=$('#ga_c').value.trim();if(!v)return toast('Enter a name for the custom gear.');const c=$('#ga_cat').value,i=newInst(mkModel(v,c));S.inst.push(i);placeInView(i.iid,0);S.filter[c]=true;save();render();toast('Added. Use its Jacks link to add jacks.')}
@@ -1380,24 +1384,40 @@ window.addEventListener('resize',fitCv);window.addEventListener('resize',()=>{if
    comes back into view, and every 10 minutes; at most once a minute (DBCHK). It runs the same equipment.js in a temporary script tag and puts the
    app's copy back. A newer version (DBNEW) shows the red bar #dbbar at the top of every page; Resync (dbsync) reloads the page, which loads the new
    version and caches it. Hall copies are not changed: models that changed show Update available in the configurator, and a toast counts them. */
+/* Database update check (Alex, 2026-12-10: the database is the source; KH Builder must notice every published version).
+   checkDb(force,auto) asks for the current version: the published equipment.js (run again in a temporary script tag, app copy kept) and the editor's
+   khdb_pub; the newest wins. Opening the configurator (#/lib) or the graph's Add equipment panel uses auto: a newer database is loaded in place at once
+   (useDb), so models added to a hall always come from the latest version. Elsewhere (model and device pages, window focus, every 10 minutes, at most
+   once a minute) a newer version shows the red bar #dbbar with Resync database (dbsync = useDb). Hall copies never change on their own: changed
+   models show Update available, and a toast counts them. */
 let DBNEW=null,DBCHK=0,DBBUSY=false;
-function dbCands(){const a=DBSRC==='live'&&DBX&&DBX._from?[DBX._from]:[];KHDB_TRY.forEach(u=>{try{u=new URL(u,location.href).href}catch(e){}if(!a.includes(u))a.push(u)});return a}
-function checkDb(force){const now=Date.now();if(DBBUSY||(!force&&now-DBCHK<60000))return;DBCHK=now;DBBUSY=true;const list=dbCands(),keep=window.KH_EQUIPMENT_DB;
- const one=k=>{const u=list[k];if(!u){DBBUSY=false;return}window.KH_EQUIPMENT_DB=undefined;const s=document.createElement('script');
-  const done=()=>{const d=window.KH_EQUIPMENT_DB;window.KH_EQUIPMENT_DB=keep;s.remove();if(!d||!Array.isArray(d.items))return one(k+1);DBBUSY=false;
-   if(d.version>BASE.version){if(!DBNEW||DBNEW.version!==d.version){DBNEW={version:d.version,updated:d.updated||'',from:u};dbBar()}}else if(DBNEW){DBNEW=null;dbBar()}};
-  s.onload=done;s.onerror=()=>{window.KH_EQUIPMENT_DB=keep;s.remove();one(k+1)};s.src=u+(/^https?:/.test(u)?(u.indexOf('?')<0?'?':'&')+'t='+now:'');document.head.appendChild(s)};
+function dbCands(){const a=DBX&&DBX._from&&!DBX._pub?[DBX._from]:[];KHDB_TRY.forEach(u=>{try{u=new URL(u,location.href).href}catch(e){}if(!a.includes(u))a.push(u)});return a}
+function useDb(d,from){const f=from||(DBX&&DBX._from)||'';DBX=d;DBX._from=f;DBX._at=new Date().toISOString();DBSRC='live';
+ try{localStorage.setItem('khs_dbcache',JSON.stringify(DBX));localStorage.setItem('khs_dbv',String(d.version))}catch(e){}
+ Object.keys(BASE).forEach(k=>delete BASE[k]);Object.assign(BASE,d,{items:d.items||[]});
+ BASECATS.splice(0,BASECATS.length,...(d.categories||CORE.categories).map(c=>[c.name,c.icon||'box']));
+ Object.assign(LIB,{version:d.version,updated:d.updated,changelog:d.changelog||[],categories:d.categories||CORE.categories});Object.assign(PTL,d.portTypes||{});
+ (d.cables||[]).forEach(c=>{if(!CAB[c.id]){LIB.cables.push(c);CAB[c.id]=c}});
+ applyLib();DBNEW=null;dbBar();render();
+ const n=Object.keys(S.models||{}).filter(id=>hallState(id)==='Update').length;
+ toast('Equipment database updated to version '+d.version+'.'+(n?' '+n+' model'+(n>1?'s':'')+' in your hall '+(n>1?'have':'has')+' changes: look for Update available in the Equipment Configurator.':''))}
+function checkDb(force,auto){const now=Date.now();if(DBBUSY||(!force&&now-DBCHK<60000))return;DBCHK=now;DBBUSY=true;const list=dbCands(),keep=window.KH_EQUIPMENT_DB;
+ const fin=(d,u)=>{DBBUSY=false;const P=dbPub();if(P&&(!d||P.version>d.version)){d=P;u=(DBX&&DBX._from)||u;d._pub=1}
+  if(!d||!(d.version>BASE.version)){if(DBNEW){DBNEW=null;dbBar()}return}
+  if(auto)return useDb(d,u);if(!DBNEW||DBNEW.version!==d.version){DBNEW={version:d.version,updated:d.updated||'',from:u,data:d};dbBar()}};
+ const one=k=>{const u=list[k];if(!u)return fin(null,'');window.KH_EQUIPMENT_DB=undefined;const s=document.createElement('script');
+  s.onload=()=>{const d=window.KH_EQUIPMENT_DB;window.KH_EQUIPMENT_DB=keep;s.remove();if(!d||!Array.isArray(d.items))return one(k+1);fin(d,u)};
+  s.onerror=()=>{window.KH_EQUIPMENT_DB=keep;s.remove();one(k+1)};s.src=u+(/^https?:/.test(u)?(u.indexOf('?')<0?'?':'&')+'t='+now:'');document.head.appendChild(s)};
  one(0)}
 function dbBar(){const b=$('#dbbar');if(!b)return;if(!DBNEW){b.hidden=true;b.innerHTML='';return}
- b.innerHTML='<i class="ti ti-alert-triangle"></i><span><b style="font-weight:600">Equipment database update needed.</b> Version '+DBNEW.version+(DBNEW.updated?' (published '+esc(DBNEW.updated)+')':'')+' is available; KH Builder is using version '+BASE.version+'. Resync to load it.</span><button class="btn sm" data-act="dbsync"><i class="ti ti-refresh"></i>Resync database</button>';
+ b.innerHTML='<i class="ti ti-alert-triangle"></i><span><b style="font-weight:600">Equipment database update needed.</b> Version '+DBNEW.version+(DBNEW.updated?' (published '+esc(DBNEW.updated)+')':'')+' is available; KH Builder is using version '+BASE.version+'.</span><button class="btn sm" data-act="dbsync"><i class="ti ti-refresh"></i>Resync database</button>';
  b.hidden=false;if(location.hash.startsWith('#/graph'))fitCv()}
-window.addEventListener('hashchange',()=>{if(/^#\/(lib|dev)/.test(location.hash))checkDb()});
+const dbTick=()=>{const h=location.hash||'';if(h==='#/lib')checkDb(true,true);else if(/^#\/(lib|dev)\//.test(h))checkDb()};
+window.addEventListener('hashchange',dbTick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDb()});
+window.addEventListener('storage',e=>{if(e.key==='khdb_pub')checkDb(true,location.hash==='#/lib'||GADD)});
 setInterval(()=>{if(!document.hidden)checkDb(true)},600000);
-window.addEventListener('hashchange',render);render();
-/* after a resync: say which version is now in use and how many of this hall's models changed */
-if(DBSRC==='live'&&DBPREV&&BASE.version>DBPREV){const n=Object.keys(S.models||{}).filter(id=>hallState(id)==='Update').length;toast('Equipment database updated to version '+BASE.version+'.'+(n?' '+n+' model'+(n>1?'s':'')+' in your hall '+(n>1?'have':'has')+' changes: look for Update available in the Equipment Configurator.':''))}
-if(/^#\/(lib|dev)/.test(location.hash))checkDb();
+window.addEventListener('hashchange',render);render();dbTick();
 </script>
 </body>
 </html>
