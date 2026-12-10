@@ -111,7 +111,10 @@ const TC={xlr:'#185FA5',xlr_scr:'#378ADD',rca:'#D85A30',ts:'#993C1D',mini:'#BA75
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=load(),UNDO=[],PEND=null,uid=0,GEXP={};
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem('khs')||'null')}catch(e){}s=s||{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];return s}
-let warned=false;function save(){let out=S;if(typeof syncModels==='function'){syncModels();ensureLabels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}try{localStorage.setItem('khs',JSON.stringify(out))}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
+/* USB, SFP and Ethernet jacks are always two-way (Alex, 2026-12-10): enforced on the library, every model and every card */
+const BIT=new Set(['usb','sfp','rj45']);
+function biFix(ps){let n=0;(ps||[]).forEach(p=>{if(BIT.has(p.type)&&p.dir!=='bi'){p.dir='bi';n++}});return n}
+let warned=false;function save(){let out=S;(S.inst||[]).forEach(i=>biFix(i.ports));if(typeof syncModels==='function'){syncModels();ensureLabels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}try{localStorage.setItem('khs',JSON.stringify(out))}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
 function toast(m,act,fn){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{fn();d.remove()};d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),act?6000:3200)}
 let armed={};function twice(k,m){if(armed[k]){delete armed[k];return true}armed[k]=1;toast(m+' Tap again to confirm.');setTimeout(()=>delete armed[k],4000);return false}
 function nid(){return'i'+Date.now().toString(36)+(++uid)}
@@ -311,7 +314,7 @@ const BASE=JSON.parse(JSON.stringify(LIB)),BASECATS=CATS.map(c=>c.slice());
 let LX=(()=>{let x=null;try{x=JSON.parse(localStorage.getItem('khs_lib')||'null')}catch(e){}x=x||{};x.items=x.items||{};x.del=x.del||[];return x})();
 const CICONS=['microphone','speakerphone','volume','headphones','device-tv','video','camera','cctv','network','router','wifi','server','device-desktop','device-laptop','plug','bolt','battery','cable','antenna','broadcast','music','presentation','bulb','tool','box','settings'];
 function saveLib(){try{localStorage.setItem('khs_lib',JSON.stringify(LX));return true}catch(e){toast('This browser is out of space. Export the library to keep your changes, or use smaller images.');return false}}
-function applyLib(){const del=new Set(LX.del),ids=new Set(BASE.items.map(i=>i.id));
+function applyLib(){const del=new Set(LX.del),ids=new Set(BASE.items.map(i=>i.id));BASE.items.forEach(i=>biFix(i.ports));if(Object.values(LX.items).reduce((n,i)=>n+biFix(i.ports),0))saveLib();
  LIB.items=BASE.items.filter(i=>!del.has(i.id)).map(i=>LX.items[i.id]||i).concat(Object.values(LX.items).filter(i=>!ids.has(i.id)&&!del.has(i.id)));
  Object.keys(LI).forEach(k=>delete LI[k]);LIB.items.forEach(i=>LI[i.id]=i);
  CATS=(LX.cats||BASECATS).map(c=>c.slice());LIB.items.forEach(i=>{if(!CATS.some(c=>c[0]===i.category))CATS.push([i.category,'box'])})}
@@ -1312,7 +1315,7 @@ function render(){
  a.innerHTML=h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'?libPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):m?devPage(m[2]):home();
  if(h==='#/labels'||h.startsWith('#/guide/'))applyGZ();
  if(h.startsWith('#/graph')){fitCv();drawLines();const nc=$('#cv');if(oc&&nc){nc.scrollLeft=sl;nc.scrollTop=stp}}}
-if(migrateModels())save();
+if(migrateModels()|S.inst.reduce((n,i)=>n+biFix(i.ports),0))save();
 if(ensureLabels())save();
 /* the graph viewport (#cv) fills the window below the toolbar and follows window resizes; the drawing area inside keeps S.cv */
 function fitCv(){const cv=$('#cv');if(!cv)return;const top=cv.getBoundingClientRect().top+window.scrollY;cv.style.height=Math.max(320,window.innerHeight-top-12)+'px'}

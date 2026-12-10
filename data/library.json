@@ -905,7 +905,7 @@
     {
      "id": "usb",
      "label": "USB in",
-     "dir": "in",
+     "dir": "bi",
      "type": "usb"
     },
     {
@@ -1150,7 +1150,7 @@
     {
      "id": "usb",
      "label": "USB in",
-     "dir": "in",
+     "dir": "bi",
      "type": "usb"
     },
     {
@@ -1677,7 +1677,7 @@
     {
      "id": "usb",
      "label": "USB out",
-     "dir": "out",
+     "dir": "bi",
      "type": "usb"
     }
    ],
@@ -1705,7 +1705,7 @@
     {
      "id": "usb",
      "label": "USB out",
-     "dir": "out",
+     "dir": "bi",
      "type": "usb"
     },
     {
@@ -1739,7 +1739,7 @@
     {
      "id": "usb",
      "label": "USB out",
-     "dir": "out",
+     "dir": "bi",
      "type": "usb"
     }
    ],
@@ -3187,13 +3187,13 @@
     {
      "id": "pimxf6t7qd7",
      "label": "Internet In",
-     "dir": "in",
+     "dir": "bi",
      "type": "rj45"
     },
     {
      "id": "pimxf6tea88",
      "label": "Internet Out",
-     "dir": "out",
+     "dir": "bi",
      "type": "rj45"
     }
    ],
