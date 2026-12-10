@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Build index.html: src/app.html with the equipment database (data/equipment, assembled by tools/equipment_db.py) embedded at /*LIB*/."""
-import json, pathlib, sys
+"""Build index.html: src/app.html with data/core.json (jack types, cables and categories used when the
+equipment database can't be loaded) embedded at /*CORE*/. The equipment database itself is not built in:
+the page loads it from the KH Equipment Database (see the loader in src/app.html)."""
+import json, pathlib
 r = pathlib.Path(__file__).parent
-sys.path.insert(0, str(r / 'tools'))
-import equipment_db  # noqa: E402
-
-if not equipment_db.check():
-    sys.exit('Equipment database has problems (above); index.html was not built.')
-equipment_db.write_index(quiet=True)
-lib = equipment_db.assemble()
+core = json.loads((r / 'data/core.json').read_text(encoding='utf-8'))
+core.pop('about', None)
 # Explicit UTF-8 and LF so the build is identical on Windows (default cp1252/CRLF) and Linux.
-html = (r/'src/app.html').read_text(encoding='utf-8', newline='')
-(r/'index.html').write_bytes(html.replace('/*LIB*/', json.dumps(lib, separators=(',', ':'))).encode('utf-8'))
-print(f'built index.html (equipment database version {lib["version"]}, {len(lib["items"])} models)')
+html = (r / 'src/app.html').read_text(encoding='utf-8', newline='')
+(r / 'index.html').write_bytes(html.replace('/*CORE*/', json.dumps(core, separators=(',', ':'), ensure_ascii=False)).encode('utf-8'))
+print('built index.html')

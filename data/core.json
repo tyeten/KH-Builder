@@ -1,35 +1,5 @@
 {
- "app": "kh-equipment-db",
- "schema": 1,
- "version": 1,
- "updated": "2026-12-09",
- "source": "LDC_LV_AV_Items.xlsx",
- "categories": [
-  {
-   "name": "Audio",
-   "icon": "microphone"
-  },
-  {
-   "name": "Video",
-   "icon": "device-tv"
-  },
-  {
-   "name": "Network",
-   "icon": "network"
-  },
-  {
-   "name": "Security Cameras",
-   "icon": "camera"
-  },
-  {
-   "name": "Computers",
-   "icon": "device-desktop"
-  },
-  {
-   "name": "Power",
-   "icon": "plug"
-  }
- ],
+ "about": "Jack types, cables and categories KH Builder uses when the equipment database cannot be loaded. The equipment database (KH-Equipment-Database repo) is the master; keep this in step with its db.json.",
  "portTypes": {
   "xlr": "XLR 3-pin",
   "xlr_scr": "3-pin screw terminal",
@@ -268,13 +238,30 @@
    "note": "Module plugs straight into the amplifier slot; no cable"
   }
  ],
- "changelog": [
+ "categories": [
   {
-   "version": 1,
-   "date": "2026-12-09",
-   "changes": [
-    "Database created from data/library.json (58 models)."
-   ]
+   "name": "Audio",
+   "icon": "microphone"
+  },
+  {
+   "name": "Video",
+   "icon": "device-tv"
+  },
+  {
+   "name": "Network",
+   "icon": "network"
+  },
+  {
+   "name": "Security Cameras",
+   "icon": "camera"
+  },
+  {
+   "name": "Computers",
+   "icon": "device-desktop"
+  },
+  {
+   "name": "Power",
+   "icon": "plug"
   }
  ]
 }
