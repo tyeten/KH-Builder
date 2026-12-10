@@ -1088,7 +1088,8 @@ function gRackSVG(r){const placed=r.items.filter(i=>+i.ru>0),max=Math.max(r.unit
 const TAGC={amp:'AMP',module:'MOD',wireless_rx:'RX',wireless_tx:'TX',mic:'MIC',wallplate:'WP',speaker:'SPK',volume:'VOL',switch:'SW',interface:'IF',di:'DI',als_tx:'ALS',als_rx:'ALR',computer:'PC',monitor:'MON',display:'DSP',camera:'CAM',capture:'CAP',converter:'CNV',sdi_dist:'DA',router:'RTR',ap:'AP',nvr:'NVR',ipcam:'IPC',viewport:'VP',patch:'PP',power:'PWR',rack:'RK',accessory:'ACC',gear:'EQ',custom:'EQ'};
 /* Equipment labels (Alex, 2026-12-09): blank by default, stored per card as i.tag. Auto gives the role prefix plus the next free number (AMP1, WP2);
    Clear removes it. Label all / Clear all on the Equipment Configurator's In this hall section and the label sheet. */
-const tagPfx=i=>lib(i).id==='privacy'?'PSW':(TAGC[lib(i).role]||'EQ');
+const TAGID={privacy:'PSW',wall_outlet:'REC',ups:'UPS'};
+const tagPfx=i=>TAGID[lib(i).id]||(lib(i).role==='power'?'PDU':TAGC[lib(i).role]||'EQ');
 const gTag=i=>i.tag||'';
 function autoTag(i){const p=tagPfx(i),used=new Set(S.inst.map(x=>x.tag).filter(Boolean));let n=0;do n++;while(used.has(p+n));i.tag=p+n}
 function tagAll(){let n=0;S.inst.forEach(i=>{if(!i.tag){autoTag(i);n++}});return n}
@@ -1098,18 +1099,97 @@ const tagBtns='<button class="btn sm" data-act="tagall"><i class="ti ti-tags"></
 const gLocs=()=>{const u=[...new Set(S.inst.map(i=>i.loc||''))];return u.sort((a,b)=>{const k=l=>{if(!l)return 1e6;const x=S.locs.indexOf(l);return x<0?5e5:x};return k(a)-k(b)||a.localeCompare(b)})};
 const locN=l=>l||'Location not set';
 /* one-line riser: boxes per device grouped in location columns, one line per device pair with its cable labels */
-function gRiser(set,CN){const conns=S.conns.filter(c=>set.has(gInstOf(c.a))||set.has(gInstOf(c.b)));const ids=new Set(set);conns.forEach(c=>{ids.add(gInstOf(c.a));ids.add(gInstOf(c.b))});
- const ins=S.inst.filter(i=>ids.has(i.iid));if(!ins.length)return'';const cols=gLocs().filter(l=>ins.some(i=>(i.loc||'')===l));
- const BW=170,BH=40,GX=90,GY=18,TOP=34,pos={};let w=0,hmax=0,h='';
- cols.forEach((l,ci)=>{const x=20+ci*(BW+GX),list=ins.filter(i=>(i.loc||'')===l);h+='<text x="'+(x+BW/2)+'" y="16" font-size="12" font-weight="600" text-anchor="middle" fill="'+(locColor(l)||'#444')+'">'+esc(locN(l))+'</text>';
-  list.forEach((i,k)=>{const y=TOP+k*(BH+GY);pos[i.iid]={x,y};const fade=!set.has(i.iid);h+='<g opacity="'+(fade?.5:1)+'"><rect x="'+x+'" y="'+y+'" width="'+BW+'" height="'+BH+'" rx="6" fill="#fff" stroke="'+(locColor(i.loc)||'#888')+'" stroke-width="1.5"/>'+(i.tag?'<text x="'+(x+8)+'" y="'+(y+16)+'" font-size="11" font-weight="700" fill="#222">'+esc(i.tag)+'</text>':'')+'<text x="'+(x+8)+'" y="'+(y+(i.tag?31:24))+'" font-size="10.5" fill="#444">'+esc(iname(i).slice(0,30))+'</text></g>';hmax=Math.max(hmax,y+BH)});w=x+BW+20});
- const pairs=new Map();conns.forEach(c=>{const a=gInstOf(c.a),b=gInstOf(c.b),k=[a,b].sort().join('~');if(!pairs.has(k))pairs.set(k,{a,b,ls:[],col:TC[(portOf(c.a)||{p:{}}).p.type]||'#666',wl:c.cable==='wireless'});const P=pairs.get(k);if(CN[c.id])P.ls.push(CN[c.id]);if(c.cable!=='wireless')P.wl=false});
- let ln='';pairs.forEach(P=>{const A=pos[P.a],B=pos[P.b];if(!A||!B)return;let d,mx,my;
-  if(A.x===B.x){const x=A.x+BW,y1=A.y+BH/2,y2=B.y+BH/2;d='M'+x+' '+y1+' C'+(x+50)+' '+y1+' '+(x+50)+' '+y2+' '+x+' '+y2;mx=x+38;my=(y1+y2)/2}
-  else{const L=A.x<B.x?A:B,R=A.x<B.x?B:A,x1=L.x+BW,y1=L.y+BH/2,x2=R.x,y2=R.y+BH/2;mx=(x1+x2)/2;d='M'+x1+' '+y1+' H'+mx+' V'+y2+' H'+x2;my=(y1+y2)/2}
-  ln+='<path d="'+d+'" fill="none" stroke="'+P.col+'" stroke-width="1.8"'+(P.wl?' stroke-dasharray="5 4"':'')+'/>';
-  const t=P.ls.sort(lblCmp).join(', ');if(t){const tw=Math.min(150,t.length*5.6+8);ln+='<rect x="'+(mx-tw/2)+'" y="'+(my-7)+'" width="'+tw+'" height="14" rx="3" fill="#fff" stroke="'+P.col+'" stroke-width=".7"/><text x="'+mx+'" y="'+(my+3.5)+'" font-size="9.5" text-anchor="middle" fill="#222">'+esc(t.length>26?t.slice(0,24)+'…':t)+'</text>'}});
- return'<div class="gdia"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+(hmax+16)+'" style="max-width:'+Math.max(w*1.15,520)+'px;display:block;margin:0 auto">'+ln+h+'</svg></div>'}
+/* ---------- One-line diagrams (Alex, 2026-12-10): orthogonal routing (90° bends only), hierarchy left to right by signal stage.
+   Columns = longest path from the sources (c.a is the source side). Rows are shared by all columns so the gaps between rows are free lanes.
+   Each output jack gets its own vertical track in the gap after its column; several cables from one jack share it as a trunk with dots at
+   the branch points. Lines get a white casing so crossings show a gap instead of a join. Power is left out of the system one-lines and drawn
+   once for the whole build (opt.power). */
+/* split a name into lines of at most n characters at spaces (last line cut with …) */
+function wrapT(s,n,max){const w=String(s).split(/\s+/),o=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>n&&l){o.push(l);l=x}else l=(l+' '+x).trim()});if(l)o.push(l);if(o.length>max){o.length=max;o[max-1]=o[max-1].slice(0,n-1)+'…'}return o}
+const PWRCAB=new Set(['ac_cord','ac_ext','dc_adapter']);
+function pwrConn(c){const A=portOf(c.a),B=portOf(c.b);return PWRCAB.has(c.cable)||!!(A&&['ac','dc'].includes(A.p.type))||!!(B&&['ac','dc'].includes(B.p.type))}
+function gOneLine(set,CN,opt){opt=opt||{};const P=!!opt.power;
+ const conns=S.conns.filter(c=>{const A=portOf(c.a),B=portOf(c.b);if(!A||!B)return false;if(P!==pwrConn(c))return false;return set.has(A.i.iid)||set.has(B.i.iid)});
+ const ids=new Set(P?[]:[...set].filter(id=>{const i=S.inst.find(x=>x.iid===id);return i&&ports(i).some(p=>!['ac','dc'].includes(p.type))}));conns.forEach(c=>{ids.add(gInstOf(c.a));ids.add(gInstOf(c.b))});
+ const ins=S.inst.filter(i=>ids.has(i.iid));if(!ins.length)return'';
+ const E=conns.map(c=>({c,f:gInstOf(c.a),t:gInstOf(c.b),fr:c.a,tr:c.b}));
+ /* columns: longest path, cycles capped */
+ const N=ins.length,col={};ins.forEach(i=>col[i.iid]=0);
+ for(let k=0;k<N;k++){let ch=false;E.forEach(e=>{if(e.f!==e.t&&col[e.t]<col[e.f]+1&&col[e.f]+1<N){col[e.t]=col[e.f]+1;ch=true}});if(!ch)break}
+ /* destinations with no outputs move to the last column of their branch only if nothing follows them: keep as is (hierarchy reads left to right) */
+ const nc=Math.max(...ins.map(i=>col[i.iid]))+1,cols=Array.from({length:nc},()=>[]);
+ const li=l=>{const x=S.locs.indexOf(l||'');return x<0?(l?500:1000):x};
+ ins.slice().sort((a,b)=>li(a.loc)-li(b.loc)||iname(a).localeCompare(iname(b))).forEach(i=>cols[col[i.iid]].push(i));
+ /* order rows by the average row of connected devices in earlier columns (two passes, then once with later columns) */
+ const row={};const setRows=()=>cols.forEach(cl=>cl.forEach((i,k)=>row[i.iid]=k));setRows();
+ const bary=(i,dir)=>{const ys=E.filter(e=>dir?e.t===i.iid&&col[e.f]<col[i.iid]:e.f===i.iid&&col[e.t]>col[i.iid]).map(e=>row[dir?e.f:e.t]);return ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:row[i.iid]};
+ for(let pass=0;pass<3;pass++){const dir=pass!==1;(dir?cols:cols.slice().reverse()).forEach(cl=>{const b={};cl.forEach(i=>b[i.iid]=bary(i,dir));cl.sort((x,y)=>b[x.iid]-b[y.iid])});setRows()}
+ /* jack slots: inputs on the left edge, outputs on the right edge */
+ const slot={},LS={},RS={};ins.forEach(i=>{LS[i.iid]=[];RS[i.iid]=[]});
+ E.forEach(e=>{if(!RS[e.f].includes(e.fr))RS[e.f].push(e.fr);if(!LS[e.t].includes(e.tr))LS[e.t].push(e.tr)});
+ const other=(ref,side)=>{const e=E.filter(x=>(side==='R'?x.fr:x.tr)===ref);return e.length?Math.min(...e.map(x=>row[side==='R'?x.t:x.f])):0};
+ ins.forEach(i=>{LS[i.iid].sort((a,b)=>other(a,'L')-other(b,'L'));RS[i.iid].sort((a,b)=>other(a,'R')-other(b,'R'))});
+ const BW=212,HD=50,SL=15,bh=i=>Math.max(54,HD+Math.max(LS[i.iid].length,RS[i.iid].length)*SL+8);
+ const nr=Math.max(...cols.map(c=>c.length)),rowH=Array.from({length:nr},(_,r)=>Math.max(...cols.map(c=>c[r]?bh(c[r]):0)));
+ /* routes: tracks per gap (gap g is left of column g; gap nc is right of the last column), lanes per row gap (lane l is above row l) */
+ const trk=Array.from({length:nc+1},()=>[]),lane=Array.from({length:nr+1},()=>[]),R=[];
+ const addT=(g,k)=>{if(!trk[g].includes(k))trk[g].push(k)},addL=(l,k)=>{if(!lane[l].includes(k))lane[l].push(k)};
+ E.forEach(e=>{const g1=col[e.f]+1,g2=col[e.t],r={e,g1,g2};if(g1===g2)addT(g1,'s'+e.fr);else{const rf=row[e.f],rt=row[e.t];r.l=Math.max(0,Math.min(nr,rt>rf?rt:rt<rf?rt+1:rt+1));if(rt===rf)r.l=rf+1>nr?nr:rf+1;addT(g1,'s'+e.fr);addL(r.l,'l'+e.fr+'>'+r.l);addT(g2,'d'+e.c.id)}R.push(r)});
+ const TS=8,LBZ=P?64:58,gw=g=>Math.max(1,trk[g].length)*TS+18+(g>0?LBZ:0),LH=l=>Math.max(1,lane[l].length)*7+18,LM=P?120:14;
+ const gx=[];let x=LM;for(let g=0;g<=nc;g++){gx[g]=x;x+=gw(g)+(g<nc?BW:0)}const W=x+10;
+ const colX=k=>gx[k]+gw(k),ry=[];let y=34;for(let r=0;r<nr;r++){y+=LH(r);ry[r]=y;y+=rowH[r]}const H=y+LH(nr)+8;
+ const laneY=(l,k)=>{const n=lane[l].length,i=lane[l].indexOf(k),top=l<nr?ry[l]-LH(l):H-LH(nr)-8;return top+9+i*7+(n?0:0)};
+ const trkX=(g,k)=>gx[g]+9+trk[g].indexOf(k)*TS;
+ const pos={};ins.forEach(i=>{const k=col[i.iid],r=row[i.iid];pos[i.iid]={x:colX(k),y:ry[r],h:bh(i)}});
+ const jy=(iid,ref,side)=>pos[iid].y+HD+(side==='L'?LS:RS)[iid].indexOf(ref)*SL+SL/2;
+ /* draw */
+ let cas='',ln='',lab='',dots='',bx='';const trunks={};
+ R.forEach(r=>{const e=r.e,A=pos[e.f],B=pos[e.t],x1=A.x+BW,y1=jy(e.f,e.fr,'R'),x2=B.x,y2=jy(e.t,e.tr,'L'),t1=trkX(r.g1,'s'+e.fr);let d,lx0;
+  if(r.l===undefined){d='M'+x1+' '+y1+' H'+t1+' V'+y2+' H'+x2;lx0=t1;(trunks[e.fr]=trunks[e.fr]||{x:t1,y0:y1,b:[]}).b.push(y2)}
+  else{const ly=laneY(r.l,'l'+e.fr+'>'+r.l),t2=trkX(r.g2,'d'+e.c.id);d='M'+x1+' '+y1+' H'+t1+' V'+ly+' H'+t2+' V'+y2+' H'+x2;lx0=t2;(trunks[e.fr]=trunks[e.fr]||{x:t1,y0:y1,b:[]}).b.push(ly)}
+  const Pt=portOf(e.fr).p,col_=TC[Pt.type]||'#555',wl=e.c.cable==='wireless',fade=!set.has(e.f)&&!set.has(e.t);
+  cas+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="5"/>';
+  ln+='<path d="'+d+'" fill="none" stroke="'+col_+'" stroke-width="1.7"'+(wl?' stroke-dasharray="5 4"':'')+(fade?' opacity=".45"':'')+'/>';
+  const L=CN[e.c.id]||(P&&!PWRCAB.has(e.c.cable)?'':'');if(L){const tw=L.length*5.6+8,mx=Math.min(x2-tw/2-4,Math.max(lx0+tw/2+4,(lx0+x2)/2));lab+='<rect x="'+(mx-tw/2)+'" y="'+(y2-7)+'" width="'+tw+'" height="14" rx="3" fill="#fff" stroke="'+lblCol(L)+'" stroke-width=".8"/><text x="'+mx+'" y="'+(y2+3.5)+'" font-size="9.5" font-weight="700" text-anchor="middle" fill="'+lblCol(L)+'">'+esc(L)+'</text>'}
+  else if(wl){const mx=(lx0+x2)/2;lab+='<text x="'+mx+'" y="'+(y2-4)+'" font-size="9" text-anchor="middle" fill="#6b6a64">wireless</text>'}});
+ Object.values(trunks).forEach(t=>{if(t.b.length<2)return;const lo=Math.min(t.y0,...t.b),hi=Math.max(t.y0,...t.b);t.b.forEach(y=>{if(y>lo&&y<hi||(y===t.y0))dots+='<circle cx="'+t.x+'" cy="'+y+'" r="3.2" fill="#333"/>'})});
+ ins.forEach(i=>{const p=pos[i.iid],fade=!set.has(i.iid)&&!P,lc=locColor(i.loc)||'#9a988f';
+  bx+='<g opacity="'+(fade?.45:1)+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+BW+'" height="'+p.h+'" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/><rect x="'+p.x+'" y="'+p.y+'" width="5" height="'+p.h+'" fill="'+lc+'"/>'
+  +wrapT((i.tag?i.tag+' ':'')+iname(i),31,2).map((s,k)=>'<text x="'+(p.x+12)+'" y="'+(p.y+15+k*12)+'" font-size="11" fill="#1f1e1d">'+(k===0&&i.tag?'<tspan font-weight="700">'+esc(i.tag)+'</tspan>'+esc(s.slice(i.tag.length)):esc(s))+'</text>').join('')
+  +'<text x="'+(p.x+12)+'" y="'+(p.y+40)+'" font-size="9.5" fill="'+(i.loc?lc:'#9a988f')+'">'+esc(i.loc||'Location not set')+'</text>';
+  LS[i.iid].forEach(ref=>{const y=jy(i.iid,ref,'L');bx+='<text x="'+(p.x+9)+'" y="'+(y+3)+'" font-size="9" fill="#55534d">'+esc(portOf(ref).p.label.slice(0,16))+'</text>'});
+  RS[i.iid].forEach(ref=>{const y=jy(i.iid,ref,'R');bx+='<text x="'+(p.x+BW-6)+'" y="'+(y+3)+'" font-size="9" text-anchor="end" fill="#55534d">'+esc(portOf(ref).p.label.slice(0,16))+'</text>'});
+  if(P&&col[i.iid]===0&&!LS[i.iid].length){const yy=p.y+p.h/2;bx+='<path d="M'+(LM-96)+' '+yy+' H'+p.x+'" stroke="#A0700A" stroke-width="1.7" fill="none"/><text x="'+(LM-96)+'" y="'+(yy-14)+'" font-size="9" fill="#55534d">Panel ________</text><text x="'+(LM-96)+'" y="'+(yy-4)+'" font-size="9" fill="#55534d">Circuit ______</text>'}
+  bx+='</g>'});
+ const hdr=cols.map((c,k)=>'<text x="'+(colX(k)+BW/2)+'" y="16" font-size="10" text-anchor="middle" fill="#8a887f" letter-spacing=".5">'+(P?(k===0?'SUPPLY':'STAGE '+(k+1)):(k===0?'SOURCES':k===nc-1?'DESTINATIONS':'STAGE '+(k+1)))+'</text>').join('');
+ return'<div class="gdia ol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.max(W*1.1,560)+'px;display:block;margin:0 auto">'+hdr+cas+ln+bx+dots+lab+'</svg></div>'}
+/* power one-line for the whole build: top-down tree, building circuit (blank) -> outlet -> UPS / conditioner / strip -> devices.
+   One horizontal bus under each parent with 90° drops; drops carry the cable label and the outlet jack name. */
+function gPowerTree(CN){const E=S.conns.filter(c=>pwrConn(c)&&portOf(c.a)&&portOf(c.b)).map(c=>({c,f:gInstOf(c.a),t:gInstOf(c.b)}));
+ const ids=new Set();E.forEach(e=>{ids.add(e.f);ids.add(e.t)});const ins=S.inst.filter(i=>ids.has(i.iid));
+ const needs=S.inst.filter(i=>!ids.has(i.iid)&&ports(i).some(p=>p.dir==='in'&&['ac','dc'].includes(p.type)));
+ const miss=needs.length?'<p><b>Power not drawn yet:</b> '+needs.map(i=>esc((i.tag?i.tag+' ':'')+iname(i))).join(', ')+'.</p>':'';
+ if(!ins.length)return'<p class="muted">No power connections drawn yet.</p>'+miss;
+ const par={},kids={};ins.forEach(i=>kids[i.iid]=[]);E.forEach(e=>{if(par[e.t]===undefined&&e.f!==e.t){par[e.t]=e;kids[e.f].push(e)}});
+ const li=l=>{const x=S.locs.indexOf(l||'');return x<0?(l?500:1000):x},byI=id=>S.inst.find(i=>i.iid===id);
+ Object.values(kids).forEach(k=>k.sort((a,b)=>{const pa=portOf(a.c.a).p.label,pb=portOf(b.c.a).p.label;return(numOf(pa)||0)-(numOf(pb)||0)||pa.localeCompare(pb)}));
+ const roots=ins.filter(i=>par[i.iid]===undefined).sort((a,b)=>li(a.loc)-li(b.loc)||iname(a).localeCompare(iname(b)));
+ const BW=150,BH=46,GX=18,GY=74,TOP=58,pos={};let cx=20,dep=0;
+ const lay=(id,d,seen)=>{if(seen.has(id))return;seen.add(id);dep=Math.max(dep,d);const ks=kids[id].filter(e=>!seen.has(e.t));if(!ks.length){pos[id]={x:cx,d};cx+=BW+GX;return}
+  ks.forEach(e=>lay(e.t,d+1,seen));const xs=ks.map(e=>pos[e.t]).filter(Boolean).map(p=>p.x);pos[id]={x:(Math.min(...xs)+Math.max(...xs))/2,d}};
+ const seen=new Set();roots.forEach(r=>{lay(r.iid,0,seen);cx+=GX});
+ const Y=d=>TOP+d*(BH+GY);let ln='',bx='',lab='';const W=Math.max(cx,300),H=Y(dep)+BH+16;
+ ins.forEach(i=>{const p=pos[i.iid];if(!p)return;const ks=kids[i.iid].filter(e=>pos[e.t]&&pos[e.t].d===p.d+1);if(!ks.length)return;
+  const x0=p.x+BW/2,y0=Y(p.d)+BH,by=y0+20,xs=ks.map(e=>pos[e.t].x+BW/2);
+  ln+='<path d="M'+x0+' '+y0+' V'+by+(xs.length>1||xs[0]!==x0?' M'+Math.min(x0,...xs)+' '+by+' H'+Math.max(x0,...xs):'')+'" stroke="#A0700A" stroke-width="1.8" fill="none"/>';
+  if(xs.length>1)xs.forEach(x=>{if(x>Math.min(x0,...xs)&&x<Math.max(x0,...xs))ln+='<circle cx="'+x+'" cy="'+by+'" r="3.2" fill="#333"/>'});
+  ks.forEach(e=>{const x=pos[e.t].x+BW/2,yt=Y(p.d+1);ln+='<path d="M'+x+' '+by+' V'+yt+'" stroke="#A0700A" stroke-width="1.8" fill="none"/>';
+   const jl=portOf(e.c.a).p.label,L=CN[e.c.id];lab+='<text x="'+(x+5)+'" y="'+(by+15)+'" font-size="9" fill="#55534d">'+esc(jl.slice(0,18))+'</text>';
+   if(L){const tw=L.length*5.6+8;lab+='<rect x="'+(x-tw/2)+'" y="'+(yt-24)+'" width="'+tw+'" height="14" rx="3" fill="#fff" stroke="'+lblCol(L)+'" stroke-width=".8"/><text x="'+x+'" y="'+(yt-13.5)+'" font-size="9.5" font-weight="700" text-anchor="middle" fill="'+lblCol(L)+'">'+esc(L)+'</text>'}})});
+ ins.forEach(i=>{const p=pos[i.iid];if(!p)return;const x=p.x,y=Y(p.d),lc=locColor(i.loc)||'#9a988f';
+  if(par[i.iid]===undefined)bx+='<path d="M'+(x+BW/2)+' '+(y-22)+' V'+y+'" stroke="#A0700A" stroke-width="1.8"/><text x="'+(x+BW/2)+'" y="'+(y-38)+'" font-size="9" text-anchor="middle" fill="#55534d">Panel _____  Circuit _____</text><text x="'+(x+BW/2)+'" y="'+(y-27)+'" font-size="9" text-anchor="middle" fill="#55534d">'+(ports(i).some(q=>q.dir==='in'&&['ac','dc'].includes(q.type))?'Outlet: ____________':'120 V circuit')+'</text>';
+  bx+='<rect x="'+x+'" y="'+y+'" width="'+BW+'" height="'+BH+'" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/><rect x="'+x+'" y="'+y+'" width="5" height="'+BH+'" fill="'+lc+'"/>'+wrapT((i.tag?i.tag+' ':'')+iname(i),24,2).map((s,k)=>'<text x="'+(x+11)+'" y="'+(y+15+k*12)+'" font-size="10.5" fill="#1f1e1d">'+(k===0&&i.tag?'<tspan font-weight="700">'+esc(i.tag)+'</tspan>'+esc(s.slice(i.tag.length)):esc(s))+'</text>').join('')+'<text x="'+(x+11)+'" y="'+(y+41)+'" font-size="9" fill="'+(i.loc?lc:'#9a988f')+'">'+esc(i.loc||'Location not set')+'</text>'});
+ return'<div class="gdia ol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.max(W*1.1,560)+'px;display:block;margin:0 auto">'+ln+bx+lab+'</svg></div>'+miss}
 /* connector names for each end */
 const conName=p=>PTL[p.type]||p.type;
 const gEnd=P=>'<b>'+esc(gTag(P.i))+'</b> '+esc(iname(P.i))+'<br><span class="muted">'+esc(P.p.label)+' · '+esc(conName(P.p))+'</span>';
@@ -1138,7 +1218,7 @@ function gInstall(CN,V){const toc=[];let body='',n=0;const sec=(t,h)=>{n++;toc.p
  o+='<h3>Labeling</h3><p>Every cable carries its label at both ends, within 2 to 3 inches of the connector. Labels start with a code for the signal:</p>'+gT(['Code','Signal'],LBLC.map(x=>[lblChip(x[0]),esc(x[1])]))+'<p>Every piece of equipment carries its tag (AMP1, WP1, DSP1 …) on the front, and every wall plate port carries the plate tag and port number (WP1-1). Print all labels from the label sheet (Appendix C, or Hall setup → Cable labels).</p>';
  body+=sec('Overview',o);
  /* 2 one-line diagrams */
- body+=sec('One-line diagrams','<p>One box per piece of equipment, in columns by location, with the cable labels on each line. Faded boxes belong to other systems. Jack-level diagrams are in Appendix A.</p>'+ch.map(c=>'<h3>'+esc(c.name)+'</h3>'+gRiser(new Set(c.ins.map(i=>i.iid)),CN)).join(''));
+ body+=sec('One-line diagrams','<p>Signal flows left to right: sources, then each stage, then destinations. One box per piece of equipment, with its location under the name and a location color stripe. Jack names sit at the box edges and cable labels on the lines. A dot marks where a line branches; a gap marks lines that cross without joining. Faded boxes belong to other systems. Power is drawn once for the whole build at the end. Jack-level diagrams are in Appendix A.</p>'+ch.filter(c=>c.name!=='Power').map(c=>{const d=gOneLine(new Set(c.ins.map(i=>i.iid)),CN);return d?'<h3>'+esc(c.name)+'</h3>'+d:''}).join('')+'<h3>Power (whole build)</h3><p class="muted">From the building circuit down to each device. Write the panel and circuit number above each outlet.</p>'+gPowerTree(CN));
  /* 3 rough-in */
  const pk=c=>{const a=portOf(c.a).i.loc||'',b=portOf(c.b).i.loc||'';return a===b?[a,a]:locs.indexOf(a)<=locs.indexOf(b)?[a,b]:[b,a]};
  const paths=new Map();cab.forEach(c=>{const k=pk(c),key=k.join('→');if(!paths.has(key))paths.set(key,{k,cs:[]});paths.get(key).cs.push(c)});
