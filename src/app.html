@@ -387,7 +387,7 @@ function lrow(i,qty){const st=libState(i.id),u=usesOf(i.id),ic=catIcon(i.categor
  +(qty?'<b style="font-weight:500;min-width:34px;text-align:right;flex:none">'+u+'×</b>':'')
  +'<div style="flex:1;min-width:0"><div>'+esc(i.name)+'</div><div class="muted" style="font-size:13px">'+(qty?esc(i.category)+' · ':'')+esc([i.brand,i.model].filter(Boolean).join(' · ')||'No manufacturer or part #')+' · '+i.ports.length+' jack'+(i.ports.length===1?'':'s')+(u&&!qty?' · '+u+' in hall':'')+'</div></div>'
  +stChip(st)+(i.ports.length&&!i.portsVerified?'<span class="chip w" title="Jacks not verified against the manual">Unverified</span>':'')+'<i class="ti ti-chevron-right muted"></i></div>'}
-/* expandable sections: LOPEN {hall:bool,'cat:<name>':bool} in localStorage khs_lopen; In this hall starts open, categories closed; a search opens every section with a match */
+/* expandable category sections: LOPEN {'cat:<name>':bool} in localStorage khs_lopen; closed by default; a search opens every section with a match */
 let LOPEN=(()=>{try{return JSON.parse(localStorage.getItem('khs_lopen')||'null')||{hall:true}}catch(e){return{hall:true}}})();
 function setOpen(k,v){LOPEN[k]=v;try{localStorage.setItem('khs_lopen',JSON.stringify(LOPEN))}catch(e){}}
 function secHead(k,open,icon,title,sub){return'<button class="lsec'+(open?' open':'')+'" data-act="lsec" data-k="'+esc(k)+'" aria-expanded="'+open+'"><i class="ti ti-chevron-right lchev"></i><i class="ti ti-'+esc(icon)+'" style="color:var(--ac);font-size:20px"></i><b>'+esc(title)+'</b><span class="muted">'+sub+'</span></button>'}
@@ -434,15 +434,10 @@ function adminBtn(){return'<button class="btn'+(ADMIN?' on':'')+'" data-act="adm
 function libPage(){
  const q=LQ.toLowerCase(),match=i=>!q||[i.name,i.brand,i.model,i.notes].join(' ').toLowerCase().includes(q);
  const ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
- const hall=LIB.items.filter(i=>usesOf(i.id)&&match(i)).sort((a,b)=>ci(a.category)-ci(b.category)||a.name.localeCompare(b.name)),tot=S.inst.length;
  const delB=LX.del.filter(isBase).map(id=>BASE.items.find(i=>i.id===id));
- const hOpen=q?hall.length>0:!!LOPEN.hall;
  return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn wb" data-act="go" data-to="#/libdb"><i class="ti ti-database"></i>Equipment database</button><button class="btn" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Graphical editor</button>'+adminBtn()+'</div></div>'
  +'<h1>Equipment Configurator</h1><p class="muted" style="margin:0 0 14px">Add equipment to your hall by category. Models come from the equipment database (version '+LIB.version+') and are read-only'+(ADMIN?'; Admin mode is on, so you are editing the database on this device. Export it from the Equipment database page to publish.':'. To change one, make an editable copy for this hall; copies and gear you add yourself are saved with the hall.')+' Models and cards are linked: edit a model or its card on the graphical editor, and both change.</p>'
  +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-lq placeholder="Search models" value="'+esc(LQ)+'" aria-label="Search models"><button class="btn" data-act="lall" data-v="1">Expand all</button><button class="btn" data-act="lall" data-v="0">Collapse all</button><button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button></div>'
- +'<div class="lsc" data-sec="">'+secHead('hall',hOpen,'building','In this hall',tot+' item'+(tot===1?'':'s')+', '+hall.length+' model'+(hall.length===1?'':'s'))
- +(hOpen?'<div class="lbody">'+(S.inst.length?'<div class="row" style="gap:6px;margin:6px 0">'+tagBtns+'</div>':'')+(hall.length?'<div class="card" style="padding:4px 14px">'+hall.map(i=>lrow(i,true)).join('')+'</div>':'<p class="muted" style="margin:6px 0">'+(q?'No matching equipment in your hall.':'Nothing placed yet. Add equipment below or in a category.')+'</p>')
-  +'<h3 style="margin-top:14px">Add equipment</h3>'+addRow('')+'</div>':'')+'</div>'
  +'<h2 class="lgrp">Categories</h2>'
  +CATS.map((c,ck)=>{const k='cat:'+c[0],its=LIB.items.filter(i=>i.category===c[0]&&match(i)),mine=S.inst.filter(i=>cat(i)===c[0]&&(!q||match(lib(i))));if(q&&!its.length&&!mine.length)return'';
   const open=q?true:!!LOPEN[k],all=S.inst.filter(i=>cat(i)===c[0]).length,nm=LIB.items.filter(i=>i.category===c[0]).length;
@@ -513,7 +508,7 @@ function libAct(a,d,t){const id=curLib();
  else if(a==='drm'){const dd=(LI[id].docs||[]).find(x=>x.id===d.did);if(!dd||!twice('drm'+d.did,'This removes “'+dd.title+'” from the model.'))return true;if(dd.kind==='file')docDel(dd.id);editItem(id,it=>it.docs=it.docs.filter(x=>x.id!==d.did));render()}
  else if(a==='limp')$('#limpf').click();
  else if(a==='lsec'){setOpen(d.k,!(t.getAttribute('aria-expanded')==='true'));render()}
- else if(a==='lall'){const v=d.v==='1';setOpen('hall',v);CATS.forEach(c=>setOpen('cat:'+c[0],v));render()}
+ else if(a==='lall'){const v=d.v==='1';CATS.forEach(c=>setOpen('cat:'+c[0],v));render()}
  else if(a==='dbsort'){DBS=DBS.k===d.k?{k:d.k,d:-DBS.d}:{k:d.k,d:1};render()}
  else if(a==='dbadd'){const lb=d.id,tr=t.closest('tr'),f=tr&&tr.querySelector('.dbq'),q=Math.max(1,Math.min(20,+(f&&f.value)||1));if(!LI[lb])return true;for(let k=0;k<q;k++)S.inst.push(newInst(lb));save();render();toast(q+' × '+LI[lb].name+' added to the hall.')}
  else if(a==='lnew'){const c=LCAT||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');putModel({id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]});location.hash='#/lib/'+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
@@ -1190,7 +1185,7 @@ function gRackSVG(r){const placed=r.items.filter(i=>+i.ru>0),max=Math.max(r.unit
 /* equipment tags: role code + number, e.g. AMP1, MIC2, WP1 */
 const TAGC={amp:'AMP',module:'MOD',wireless_rx:'RX',wireless_tx:'TX',mic:'MIC',wallplate:'WP',speaker:'SPK',volume:'VOL',switch:'SW',interface:'IF',di:'DI',als_tx:'ALS',als_rx:'ALR',computer:'PC',monitor:'MON',display:'DSP',camera:'CAM',capture:'CAP',converter:'CNV',sdi_dist:'DA',router:'RTR',ap:'AP',nvr:'NVR',ipcam:'IPC',viewport:'VP',patch:'PP',power:'PWR',rack:'RK',accessory:'ACC',gear:'EQ',custom:'EQ'};
 /* Equipment labels (Alex, 2026-12-09): blank by default, stored per card as i.tag. Auto gives the role prefix plus the next free number (AMP1, WP2);
-   Clear removes it. Label all / Clear all on the Equipment Configurator's In this hall section and the label sheet. */
+   Clear removes it. Label all / Clear all on the label sheet. */
 const TAGID={privacy:'PSW',wall_outlet:'REC',ups:'UPS'};
 const tagPfx=i=>TAGID[lib(i).id]||(lib(i).role==='power'?'PDU':TAGC[lib(i).role]||'EQ');
 const gTag=i=>i.tag||'';
