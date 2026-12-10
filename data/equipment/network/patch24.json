@@ -1,0 +1,306 @@
+{
+ "id": "patch24",
+ "category": "Network",
+ "brand": "Ubiquiti",
+ "model": "Blank 24-port patch panel",
+ "name": "Keystone patch panel",
+ "role": "patch",
+ "ports": [
+  {
+   "id": "front1",
+   "label": "Front 1",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front2",
+   "label": "Front 2",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front3",
+   "label": "Front 3",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front4",
+   "label": "Front 4",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front5",
+   "label": "Front 5",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front6",
+   "label": "Front 6",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front7",
+   "label": "Front 7",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front8",
+   "label": "Front 8",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front9",
+   "label": "Front 9",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front10",
+   "label": "Front 10",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front11",
+   "label": "Front 11",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front12",
+   "label": "Front 12",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front13",
+   "label": "Front 13",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front14",
+   "label": "Front 14",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front15",
+   "label": "Front 15",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front16",
+   "label": "Front 16",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front17",
+   "label": "Front 17",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front18",
+   "label": "Front 18",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front19",
+   "label": "Front 19",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front20",
+   "label": "Front 20",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front21",
+   "label": "Front 21",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front22",
+   "label": "Front 22",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front23",
+   "label": "Front 23",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "front24",
+   "label": "Front 24",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back1",
+   "label": "Back (in wall) 1",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back2",
+   "label": "Back (in wall) 2",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back3",
+   "label": "Back (in wall) 3",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back4",
+   "label": "Back (in wall) 4",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back5",
+   "label": "Back (in wall) 5",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back6",
+   "label": "Back (in wall) 6",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back7",
+   "label": "Back (in wall) 7",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back8",
+   "label": "Back (in wall) 8",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back9",
+   "label": "Back (in wall) 9",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back10",
+   "label": "Back (in wall) 10",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back11",
+   "label": "Back (in wall) 11",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back12",
+   "label": "Back (in wall) 12",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back13",
+   "label": "Back (in wall) 13",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back14",
+   "label": "Back (in wall) 14",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back15",
+   "label": "Back (in wall) 15",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back16",
+   "label": "Back (in wall) 16",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back17",
+   "label": "Back (in wall) 17",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back18",
+   "label": "Back (in wall) 18",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back19",
+   "label": "Back (in wall) 19",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back20",
+   "label": "Back (in wall) 20",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back21",
+   "label": "Back (in wall) 21",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back22",
+   "label": "Back (in wall) 22",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back23",
+   "label": "Back (in wall) 23",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "back24",
+   "label": "Back (in wall) 24",
+   "dir": "bi",
+   "type": "rj45"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/1918006-REG/ubiquiti_networks_uacc_rack_panel_patch_bla_24_port_rackmount_blank_patch.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

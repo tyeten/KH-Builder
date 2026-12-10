@@ -1,0 +1,36 @@
+{
+ "id": "g6",
+ "category": "Security Cameras",
+ "brand": "Ubiquiti",
+ "model": "G6 Turret",
+ "name": "UniFi Protect G6 camera",
+ "role": "ipcam",
+ "ports": [
+  {
+   "id": "eth",
+   "label": "Ethernet (PoE)",
+   "dir": "bi",
+   "type": "rj45"
+  }
+ ],
+ "qty": "As needed",
+ "link": "https://www.bhphotovideo.com/c/product/1891070-REG/ubiquiti_networks_uvc_g6_turret_w_unifi_g6_4k_uhd.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw1c96cd72",
+   "type": "install",
+   "title": "G6 Turret installation guide",
+   "kind": "link",
+   "url": "https://dl.ui.com/qig/uvc-g6-turret-w/",
+   "added": "2026-12-08",
+   "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+   "copy": false
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

@@ -1,0 +1,280 @@
+{
+ "app": "kh-equipment-db",
+ "schema": 1,
+ "version": 1,
+ "updated": "2026-12-09",
+ "source": "LDC_LV_AV_Items.xlsx",
+ "categories": [
+  {
+   "name": "Audio",
+   "icon": "microphone"
+  },
+  {
+   "name": "Video",
+   "icon": "device-tv"
+  },
+  {
+   "name": "Network",
+   "icon": "network"
+  },
+  {
+   "name": "Security Cameras",
+   "icon": "camera"
+  },
+  {
+   "name": "Computers",
+   "icon": "device-desktop"
+  },
+  {
+   "name": "Power",
+   "icon": "plug"
+  }
+ ],
+ "portTypes": {
+  "xlr": "XLR 3-pin",
+  "xlr_scr": "3-pin screw terminal",
+  "rca": "RCA",
+  "ts": "1/4\" jack",
+  "mini": "3.5 mm jack",
+  "usb": "USB",
+  "hdmi": "HDMI",
+  "dp": "DisplayPort",
+  "sdi": "SDI (BNC)",
+  "rj45": "Ethernet (RJ45)",
+  "spk70": "70V speaker terminal",
+  "mic_wire": "Mic wire (bare)",
+  "rf": "Wireless (radio)",
+  "rf_ant": "Antenna (BNC)",
+  "sfp": "SFP uplink",
+  "ac": "AC power (120V)",
+  "dc": "DC power (adapter)",
+  "toa_mod": "TOA module slot (900-Series)"
+ },
+ "cables": [
+  {
+   "id": "xlr_mf",
+   "label": "XLR cable, male to female",
+   "ends": [
+    "xlr",
+    "xlr"
+   ],
+   "note": ""
+  },
+  {
+   "id": "xlr_scr",
+   "label": "XLR female to 3-pin screw terminal (non-standard)",
+   "ends": [
+    "xlr",
+    "xlr_scr"
+   ],
+   "note": "Used for wireless receiver to amp"
+  },
+  {
+   "id": "xlr_scr_m",
+   "label": "XLR male to 3-pin screw terminal",
+   "ends": [
+    "xlr",
+    "xlr_scr"
+   ],
+   "note": "For an XLR input fed from a screw terminal output"
+  },
+  {
+   "id": "scr_scr",
+   "label": "3-pin screw terminal to screw terminal (shielded wire)",
+   "ends": [
+    "xlr_scr",
+    "xlr_scr"
+   ],
+   "note": ""
+  },
+  {
+   "id": "xlr_short",
+   "label": "Short XLR cable (1.5 ft)",
+   "ends": [
+    "xlr",
+    "xlr"
+   ],
+   "note": "Used for wireless receiver to amp"
+  },
+  {
+   "id": "mic_wire",
+   "label": "Microphone cable, 22/2 shielded (in wall)",
+   "ends": [
+    "mic_wire",
+    "mic_wire"
+   ],
+   "note": "Wall plate to rack"
+  },
+  {
+   "id": "mic_wire_xlr",
+   "label": "Mic wire (bare) to XLR 3-pin",
+   "ends": [
+    "mic_wire",
+    "xlr"
+   ],
+   "note": "Bare mic wire soldered to an XLR connector"
+  },
+  {
+   "id": "mic_wire_scr",
+   "label": "Mic wire (bare) to 3-pin screw terminal",
+   "ends": [
+    "mic_wire",
+    "xlr_scr"
+   ],
+   "note": "Bare mic wire landed on a 3-pin screw terminal"
+  },
+  {
+   "id": "rca_mm",
+   "label": "RCA to RCA (2 to 2)",
+   "ends": [
+    "rca",
+    "rca"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rca_xlr",
+   "label": "RCA to XLR female",
+   "ends": [
+    "rca",
+    "xlr"
+   ],
+   "note": ""
+  },
+  {
+   "id": "hdmi",
+   "label": "HDMI cable",
+   "ends": [
+    "hdmi",
+    "hdmi"
+   ],
+   "note": ""
+  },
+  {
+   "id": "dp",
+   "label": "DisplayPort cable",
+   "ends": [
+    "dp",
+    "dp"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sdi",
+   "label": "SDI coax (RG6) with BNC",
+   "ends": [
+    "sdi",
+    "sdi"
+   ],
+   "note": ""
+  },
+  {
+   "id": "cat6",
+   "label": "Cat 6 Ethernet",
+   "ends": [
+    "rj45",
+    "rj45"
+   ],
+   "note": ""
+  },
+  {
+   "id": "usb",
+   "label": "USB cable or extension",
+   "ends": [
+    "usb",
+    "usb"
+   ],
+   "note": ""
+  },
+  {
+   "id": "spk16",
+   "label": "Speaker wire 16/2 (70V)",
+   "ends": [
+    "spk70",
+    "spk70"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sfp",
+   "label": "SFP uplink cable",
+   "ends": [
+    "sfp",
+    "sfp"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ant",
+   "label": "Coax antenna cable (BNC)",
+   "ends": [
+    "rf_ant",
+    "rf_ant"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ts",
+   "label": "1/4\" cable",
+   "ends": [
+    "ts",
+    "ts"
+   ],
+   "note": ""
+  },
+  {
+   "id": "mini_rca",
+   "label": "3.5 mm to RCA cable",
+   "ends": [
+    "mini",
+    "rca"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ac_cord",
+   "label": "Power cord",
+   "ends": [
+    "ac",
+    "ac"
+   ],
+   "note": "Device power cord into an outlet, power strip or UPS"
+  },
+  {
+   "id": "ac_ext",
+   "label": "Extension cord",
+   "ends": [
+    "ac",
+    "ac"
+   ],
+   "note": ""
+  },
+  {
+   "id": "dc_adapter",
+   "label": "DC power adapter (wall wart)",
+   "ends": [
+    "ac",
+    "dc"
+   ],
+   "note": "Plugs into an outlet; barrel plug into the device"
+  },
+  {
+   "id": "toa_slot",
+   "label": "Installed in TOA module slot",
+   "ends": [
+    "toa_mod",
+    "toa_mod"
+   ],
+   "note": "Module plugs straight into the amplifier slot; no cable"
+  }
+ ],
+ "changelog": [
+  {
+   "version": 1,
+   "date": "2026-12-09",
+   "changes": [
+    "Database created from data/library.json (58 models)."
+   ]
+  }
+ ]
+}

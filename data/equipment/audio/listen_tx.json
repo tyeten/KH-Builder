@@ -1,0 +1,64 @@
+{
+ "id": "listen_tx",
+ "category": "Audio",
+ "brand": "Listen",
+ "model": "LT-800-072",
+ "name": "Assistive listening transmitter (72 MHz)",
+ "role": "als_tx",
+ "ports": [
+  {
+   "id": "in",
+   "label": "Audio in",
+   "dir": "in",
+   "type": "xlr"
+  },
+  {
+   "id": "ts",
+   "label": "Audio in",
+   "dir": "in",
+   "type": "ts"
+  },
+  {
+   "id": "ant",
+   "label": "Antenna",
+   "dir": "out",
+   "type": "rf_ant"
+  },
+  {
+   "id": "rf",
+   "label": "Wireless out",
+   "dir": "out",
+   "type": "rf"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "dc"
+  }
+ ],
+ "qty": "1",
+ "link": "https://khaudio.aaius.com/LT80007201.asp",
+ "portsVerified": false,
+ "notes": "Confirm input jack types.",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw244c82c9",
+   "type": "manual",
+   "title": "LT-800 / LT-803 user manual (2024)",
+   "kind": "link",
+   "url": "https://goknight.com/content/documentation/LT-800_803-User-Manual-2024-06-17-vA3-WEB (1).pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document; covers LT-800-072",
+   "file": "manuals/listen_tx/manual-lt-800-lt-803-user-manual-2024.pdf",
+   "mime": "application/pdf",
+   "size": 2136625,
+   "sha256": "fc7bdf20514c1f925e6e1a728bebb83be5fddf15246d133a64f196e441e3b786",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

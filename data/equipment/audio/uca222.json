@@ -1,0 +1,64 @@
+{
+ "id": "uca222",
+ "category": "Audio",
+ "brand": "Behringer",
+ "model": "UCA222",
+ "name": "Behringer UCA222 USB audio interface",
+ "role": "interface",
+ "ports": [
+  {
+   "id": "usb",
+   "label": "USB in",
+   "dir": "bi",
+   "type": "usb"
+  },
+  {
+   "id": "rca1",
+   "label": "RCA out 1",
+   "dir": "out",
+   "type": "rca"
+  },
+  {
+   "id": "rca2",
+   "label": "RCA out 2",
+   "dir": "out",
+   "type": "rca"
+  },
+  {
+   "id": "pimxf3cuoz3",
+   "label": "RCA in 1",
+   "dir": "in",
+   "type": "rca"
+  },
+  {
+   "id": "pimxf3d1w54",
+   "label": "RCA in 2",
+   "dir": "in",
+   "type": "rca"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/1821212-REG/behringer_uca222_16_bit_48khz_2_channel_usb_audio.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dwc87e5a48",
+   "type": "manual",
+   "title": "UCA222 user manual",
+   "kind": "link",
+   "url": "https://www.adorama.com/col/productManuals/BEUCA222K1.pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document",
+   "file": "manuals/uca222/manual-uca222-user-manual.pdf",
+   "mime": "application/pdf",
+   "size": 978408,
+   "sha256": "d3bed91c20774b4cb212c7f5132ea41bd85ecd2fb8b3d9a0c1927386b148f3ce",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

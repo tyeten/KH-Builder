@@ -1,0 +1,57 @@
+{
+ "id": "shure_blx_tx",
+ "category": "Audio",
+ "brand": "Shure",
+ "model": "SM58 handheld",
+ "name": "Shure SM58 wireless handheld transmitter",
+ "role": "wireless_tx",
+ "ports": [
+  {
+   "id": "rf",
+   "label": "Wireless out",
+   "dir": "out",
+   "type": "rf"
+  }
+ ],
+ "qty": "2",
+ "link": "https://khaudio.aaius.com/blx24rsm58.asp",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "imgAR": 0.21888888888888888,
+ "cw": 200,
+ "docs": [
+  {
+   "id": "dwb6ab59d2",
+   "type": "manual",
+   "title": "BLX wireless system user guide",
+   "kind": "link",
+   "url": "https://c3.zzounds.com/media/BLX_guide_en-US-40503c016c6dfad1e570bd78332eae08.pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document",
+   "file": "manuals/shure_blx24r/manual-blx-wireless-system-user-guide.pdf",
+   "mime": "application/pdf",
+   "size": 840740,
+   "sha256": "36627edd55d9c8298931f3b8143dee1548859d236cc1132f2facdda0b8a3bcd1",
+   "fetched": "2026-12-08"
+  },
+  {
+   "id": "dwcc16eb88",
+   "type": "manual",
+   "title": "BLX user guide (Shure online)",
+   "kind": "link",
+   "url": "https://pubs.shure.com/guide/BLX/en-US",
+   "added": "2026-12-08",
+   "note": "Shure web page, current version",
+   "file": "manuals/shure_blx24r/manual-blx-user-guide-shure-online.html",
+   "mime": "text/html",
+   "size": 212873,
+   "sha256": "0ceefe32e78aa39abb3a58ae783a19a7d4a8c347f60c79b7b828b29697202ae5",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09",
+ "img": "shure_blx_tx.jpg"
+}

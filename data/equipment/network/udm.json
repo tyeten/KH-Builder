@@ -1,0 +1,102 @@
+{
+ "id": "udm",
+ "category": "Network",
+ "brand": "Ubiquiti",
+ "model": "UDM Pro Max",
+ "name": "UniFi Dream Machine Pro Max",
+ "role": "router",
+ "ports": [
+  {
+   "id": "lan1",
+   "label": "LAN 1",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan2",
+   "label": "LAN 2",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan3",
+   "label": "LAN 3",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan4",
+   "label": "LAN 4",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan5",
+   "label": "LAN 5",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan6",
+   "label": "LAN 6",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan7",
+   "label": "LAN 7",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "lan8",
+   "label": "LAN 8",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "wan",
+   "label": "WAN",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "sfp1",
+   "label": "SFP+ 1",
+   "dir": "bi",
+   "type": "sfp"
+  },
+  {
+   "id": "sfp2",
+   "label": "SFP+ 2",
+   "dir": "bi",
+   "type": "sfp"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/1827521-REG/ubiquiti_networks_udm_pro_max_unifi_dream_machine_pro.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw23b76e66",
+   "type": "install",
+   "title": "UDM Pro Max installation guide",
+   "kind": "link",
+   "url": "https://dl.ui.com/qig/udm-pro-max/",
+   "added": "2026-12-08",
+   "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+   "copy": false
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

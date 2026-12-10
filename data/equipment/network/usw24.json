@@ -1,0 +1,196 @@
+{
+ "id": "usw24",
+ "category": "Network",
+ "brand": "Ubiquiti",
+ "model": "USW Pro 24 PoE",
+ "name": "UniFi Pro 24-port PoE switch",
+ "role": "switch",
+ "ports": [
+  {
+   "id": "port1",
+   "label": "Port 1",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port2",
+   "label": "Port 2",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port3",
+   "label": "Port 3",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port4",
+   "label": "Port 4",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port5",
+   "label": "Port 5",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port6",
+   "label": "Port 6",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port7",
+   "label": "Port 7",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port8",
+   "label": "Port 8",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port9",
+   "label": "Port 9",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port10",
+   "label": "Port 10",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port11",
+   "label": "Port 11",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port12",
+   "label": "Port 12",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port13",
+   "label": "Port 13",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port14",
+   "label": "Port 14",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port15",
+   "label": "Port 15",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port16",
+   "label": "Port 16",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port17",
+   "label": "Port 17",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port18",
+   "label": "Port 18",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port19",
+   "label": "Port 19",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port20",
+   "label": "Port 20",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port21",
+   "label": "Port 21",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port22",
+   "label": "Port 22",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port23",
+   "label": "Port 23",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "port24",
+   "label": "Port 24",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "sfp1",
+   "label": "SFP+ 1",
+   "dir": "bi",
+   "type": "sfp"
+  },
+  {
+   "id": "sfp2",
+   "label": "SFP+ 2",
+   "dir": "bi",
+   "type": "sfp"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/1519056-REG/ubiquiti_networks_usw_pro_24_poe_configurable_gigabit_layer2_and.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw569bc09a",
+   "type": "quick",
+   "title": "USW-Pro-24-POE quick start guide",
+   "kind": "link",
+   "url": "https://dl.ui.com/qsg/USW-Pro-24-POE/USW-Pro-24-POE_EN.html",
+   "added": "2026-12-08",
+   "note": "Ubiquiti web page",
+   "file": "manuals/usw24/quick-usw-pro-24-poe-quick-start-guide.html",
+   "mime": "text/html",
+   "size": 19695,
+   "sha256": "0cbcc572c4398447902694b4b8138280dc0e5020076330ed92fc54450f8bb3be",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

@@ -1,0 +1,46 @@
+{
+ "id": "disp55",
+ "category": "Video",
+ "brand": "Samsung",
+ "model": "55\"",
+ "name": "55 inch display",
+ "role": "display",
+ "ports": [
+  {
+   "id": "hdmi",
+   "label": "HDMI in",
+   "dir": "in",
+   "type": "hdmi"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  }
+ ],
+ "qty": "As needed",
+ "link": "https://www.bhphotovideo.com/c/product/1591942-REG/samsung_qe55t_qet_series_55_direct_lit.html",
+ "portsVerified": false,
+ "notes": "Main or auxiliary room, max viewing distance 36 ft.",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw4b3f21f3",
+   "type": "manual",
+   "title": "QET series signage user manual",
+   "kind": "link",
+   "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1064794249.pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document; covers QE43T to QE82T",
+   "file": "manuals/disp65/manual-qet-series-signage-user-manual.pdf",
+   "mime": "application/pdf",
+   "size": 3762799,
+   "sha256": "960cc7bec0b6f175b6698566a0d1f6ea97c0d63ce33e0c95894d7138c1c4fce4",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

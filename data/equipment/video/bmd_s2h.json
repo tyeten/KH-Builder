@@ -1,0 +1,48 @@
+{
+ "id": "bmd_s2h",
+ "category": "Video",
+ "brand": "Blackmagic",
+ "model": "Micro Converter SDI to HDMI",
+ "name": "SDI to HDMI converter",
+ "role": "converter",
+ "ports": [
+  {
+   "id": "sdi",
+   "label": "SDI in",
+   "dir": "in",
+   "type": "sdi"
+  },
+  {
+   "id": "hdmi",
+   "label": "HDMI out",
+   "dir": "out",
+   "type": "hdmi"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "dc"
+  }
+ ],
+ "qty": "As needed",
+ "link": "https://khaudio.aaius.com/convcmicsh.asp",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw7ae6e44d",
+   "type": "manual",
+   "title": "Blackmagic Converters manual",
+   "kind": "link",
+   "url": "https://documents.blackmagicdesign.com/UserManuals/BlackmagicConvertersManual.pdf",
+   "added": "2026-12-08",
+   "note": "Covers all Micro and Mini Converters. About 85 MB, so it is kept as a link only.",
+   "copy": false
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

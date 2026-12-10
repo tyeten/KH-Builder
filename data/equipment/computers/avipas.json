@@ -1,0 +1,36 @@
+{
+ "id": "avipas",
+ "category": "Computers",
+ "brand": "Avipas",
+ "model": "AV-1180G",
+ "name": "10x SDI/USB camera (alternate)",
+ "role": "camera",
+ "ports": [
+  {
+   "id": "sdi",
+   "label": "SDI out",
+   "dir": "out",
+   "type": "sdi"
+  },
+  {
+   "id": "usb",
+   "label": "USB out",
+   "dir": "bi",
+   "type": "usb"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "dc"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/1737474-REG/avipas_av_1180g_10x_sdi_usb.html/overview",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

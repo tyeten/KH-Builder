@@ -1,0 +1,42 @@
+{
+ "id": "unvr",
+ "category": "Security Cameras",
+ "brand": "Ubiquiti",
+ "model": "UNVR",
+ "name": "UniFi Protect NVR",
+ "role": "nvr",
+ "ports": [
+  {
+   "id": "eth",
+   "label": "Ethernet",
+   "dir": "bi",
+   "type": "rj45"
+  },
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "https://store.ui.com/us/en/category/physical-security-nvr",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw920bbe5a",
+   "type": "install",
+   "title": "UNVR installation guide",
+   "kind": "link",
+   "url": "https://dl.ui.com/qig/unvr/",
+   "added": "2026-12-08",
+   "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+   "copy": false
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

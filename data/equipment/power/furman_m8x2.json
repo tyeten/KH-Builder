@@ -1,0 +1,94 @@
+{
+ "id": "furman_m8x2",
+ "category": "Power",
+ "brand": "Furman",
+ "model": "M-8x2",
+ "name": "Furman M-8x2 power conditioner",
+ "role": "power",
+ "ports": [
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  },
+  {
+   "id": "out1",
+   "label": "Outlet 1",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out2",
+   "label": "Outlet 2",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out3",
+   "label": "Outlet 3",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out4",
+   "label": "Outlet 4",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out5",
+   "label": "Outlet 5",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out6",
+   "label": "Outlet 6",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out7",
+   "label": "Outlet 7",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out8",
+   "label": "Outlet 8",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out9",
+   "label": "Outlet 9",
+   "dir": "out",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "https://khaudio.aaius.com/pl8c.asp",
+ "portsVerified": true,
+ "notes": "Power only. Switch on first, off last.",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dwefa1ac5b",
+   "type": "manual",
+   "title": "Merit Series owner's manual",
+   "kind": "link",
+   "url": "https://archive.org/download/manualsonline-id-485fc727-4e8d-4070-a9ad-712bb4751bb7/485fc727-4e8d-4070-a9ad-712bb4751bb7.pdf",
+   "added": "2026-12-08",
+   "note": "Older Merit Series edition (M-8, M-8L, M-8D, M-10); closest match found for the M-8x2. Archive.org copy.",
+   "file": "manuals/furman_m8x2/manual-merit-series-owner-s-manual.pdf",
+   "mime": "application/pdf",
+   "size": 2454282,
+   "sha256": "5a926ed9528810fd42aa8acc69df62fbcaccc2b61f44636ed39980e107603bf4",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

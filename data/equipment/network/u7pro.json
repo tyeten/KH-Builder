@@ -1,0 +1,36 @@
+{
+ "id": "u7pro",
+ "category": "Network",
+ "brand": "Ubiquiti",
+ "model": "U7 Pro",
+ "name": "UniFi U7 Pro Wi-Fi 7 access point",
+ "role": "ap",
+ "ports": [
+  {
+   "id": "eth",
+   "label": "Ethernet (PoE)",
+   "dir": "bi",
+   "type": "rj45"
+  }
+ ],
+ "qty": "2",
+ "link": "https://www.bhphotovideo.com/c/product/1805878-REG/ubiquiti_networks_u7_pro_us_unifi_wifi_7_pro.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dwae2f561b",
+   "type": "install",
+   "title": "U7 Pro installation guide",
+   "kind": "link",
+   "url": "https://dl.ui.com/qig/u7-pro/",
+   "added": "2026-12-08",
+   "note": "Ubiquiti web page that builds itself with scripts, so it is kept as a link only.",
+   "copy": false
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

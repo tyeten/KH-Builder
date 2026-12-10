@@ -1,0 +1,42 @@
+{
+ "id": "plate_xlr2",
+ "category": "Audio",
+ "brand": "RDL",
+ "model": "DS-XLR2F",
+ "name": "Wall plate, dual XLR",
+ "role": "wallplate",
+ "ports": [
+  {
+   "id": "front1",
+   "label": "XLR front 1",
+   "dir": "in",
+   "type": "xlr"
+  },
+  {
+   "id": "front2",
+   "label": "XLR front 2",
+   "dir": "in",
+   "type": "xlr"
+  },
+  {
+   "id": "back1",
+   "label": "Wire out (back) 1",
+   "dir": "out",
+   "type": "mic_wire"
+  },
+  {
+   "id": "back2",
+   "label": "Wire out (back) 2",
+   "dir": "out",
+   "type": "mic_wire"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/500211-REG/RDL_DS_XLR2F_DS_XLR2F_Solder_Type_D_Plate.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

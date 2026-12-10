@@ -1,0 +1,76 @@
+{
+ "id": "ups",
+ "category": "Power",
+ "brand": "CyberPower",
+ "model": "CP700PFCRM1U",
+ "name": "Rackmount UPS with surge protection",
+ "role": "power",
+ "ports": [
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  },
+  {
+   "id": "out1",
+   "label": "Outlet 1",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out2",
+   "label": "Outlet 2",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out3",
+   "label": "Outlet 3",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out4",
+   "label": "Outlet 4",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out5",
+   "label": "Outlet 5",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out6",
+   "label": "Outlet 6",
+   "dir": "out",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/1849393-REG/cyberpower_cp700pfcrm1u_pfc_sinewave_1u_rackmount.html",
+ "portsVerified": true,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw9f157990",
+   "type": "manual",
+   "title": "CP500PFCRM1U / CP700PFCRM1U user manual",
+   "kind": "link",
+   "url": "https://cctv.net/sites/default/files/product/files/CyberPower_UM_CP500PFCRM1U.pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document",
+   "file": "manuals/ups/manual-cp500pfcrm1u-cp700pfcrm1u-user-manual.pdf",
+   "mime": "application/pdf",
+   "size": 1720121,
+   "sha256": "2590552b798d1eaafe90131cc489990ac115e8f80044731844c9bad3b39b5fd6",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

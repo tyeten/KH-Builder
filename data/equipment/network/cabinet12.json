@@ -1,0 +1,33 @@
+{
+ "id": "cabinet12",
+ "category": "Network",
+ "brand": "Middle Atlantic",
+ "model": "EWR-12-17SD",
+ "name": "Wall mount network cabinet (12 RU)",
+ "role": "rack",
+ "ports": [],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/419497-REG/Middle_Atlantic_EWR_12_17SD_Steel_Wall_Mount_Rack.html",
+ "portsVerified": true,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dw5dd581b8",
+   "type": "install",
+   "title": "EWR series wall mount rack instructions",
+   "kind": "link",
+   "url": "https://www.cableorganizer.com/cdn/shop/files/Middle_Atlantic_EWR_Series_Wall_Mount_Rack.pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document",
+   "file": "manuals/cabinet12/install-ewr-series-wall-mount-rack-instructions.pdf",
+   "mime": "application/pdf",
+   "size": 73533,
+   "sha256": "423c62830abaf5025271332ff0bd24500c69835df81c3634178d09518eb41877",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

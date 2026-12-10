@@ -1,0 +1,46 @@
+{
+ "id": "toa_b01f",
+ "category": "Audio",
+ "brand": "TOA",
+ "model": "B-01F",
+ "name": "TOA B-01F XLR input module",
+ "role": "module",
+ "ports": [
+  {
+   "id": "mod",
+   "label": "Module connector (to amp slot)",
+   "dir": "bi",
+   "type": "toa_mod"
+  },
+  {
+   "id": "pimxf9b9mh1",
+   "label": "XLR Input",
+   "dir": "in",
+   "type": "xlr"
+  }
+ ],
+ "qty": "1",
+ "link": "https://www.bhphotovideo.com/c/product/411961-REG/Toa_Electronics_B_01F_B_01F_XLR_Female.html",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "docs": [
+  {
+   "id": "dwd4a60a26",
+   "type": "spec",
+   "title": "B-01F spec sheet",
+   "kind": "link",
+   "url": "https://selectumllc.com/attachments/toa/B-01F.pdf",
+   "added": "2026-12-08",
+   "note": "Third-party copy of the manufacturer document",
+   "file": "manuals/toa_b01f/spec-b-01f-spec-sheet.pdf",
+   "mime": "application/pdf",
+   "size": 312092,
+   "sha256": "d5e8623b804ff969fb595e8cf25e7232adf4f3b027b2e43b5f90755292df219c",
+   "fetched": "2026-12-08"
+  }
+ ],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

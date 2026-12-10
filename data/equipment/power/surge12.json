@@ -1,0 +1,96 @@
+{
+ "id": "surge12",
+ "category": "Power",
+ "brand": "",
+ "model": "12-outlet",
+ "name": "12-outlet surge protector",
+ "role": "power",
+ "ports": [
+  {
+   "id": "pwr",
+   "label": "Power in",
+   "dir": "in",
+   "type": "ac"
+  },
+  {
+   "id": "out1",
+   "label": "Outlet 1",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out2",
+   "label": "Outlet 2",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out3",
+   "label": "Outlet 3",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out4",
+   "label": "Outlet 4",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out5",
+   "label": "Outlet 5",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out6",
+   "label": "Outlet 6",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out7",
+   "label": "Outlet 7",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out8",
+   "label": "Outlet 8",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out9",
+   "label": "Outlet 9",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out10",
+   "label": "Outlet 10",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out11",
+   "label": "Outlet 11",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out12",
+   "label": "Outlet 12",
+   "dir": "out",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "https://khaudio.aaius.com/bp11223008.asp",
+ "portsVerified": true,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}

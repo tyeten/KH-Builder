@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Keep the repo's equipment documents complete and indexed.
 
-For every document on every model in data/library.json:
+For every document on every model in the equipment database (data/equipment/<category>/<id>.json):
   - kind "link": unless the document has "copy": false (very large files, script-only web pages), download a copy into manuals/<model-id>/<type>-<slug>.<ext> (skipped if the copy
     already exists, unless --refresh) and record file, mime, size, sha256 and fetched on the document.
-  - kind "file" (uploaded in the app, exported in kh-library.zip): check the file is present and fill
+  - kind "file" (uploaded in the app, exported in the database zip): check the file is present and fill
     in size and sha256 if they are missing.
 Then rebuild manuals/index.json, the manifest the parsing module reads.
 
@@ -14,7 +14,8 @@ import hashlib, json, mimetypes, pathlib, re, sys, urllib.parse, urllib.request
 from datetime import date, datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LIB = ROOT / 'data' / 'library.json'
+sys.path.insert(0, str(ROOT / 'tools'))
+import equipment_db  # noqa: E402
 MAN = ROOT / 'manuals'
 EXT = {'application/pdf': '.pdf', 'text/html': '.html', 'application/xhtml+xml': '.html',
        'application/msword': '.doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
@@ -40,7 +41,9 @@ def fetch(url):
 
 def main():
     refresh, dry = '--refresh' in sys.argv, '--dry-run' in sys.argv
-    lib = json.loads(LIB.read_text(encoding='utf-8'))
+    files = equipment_db.model_files()
+    before = {p: json.dumps(m, sort_keys=True) for p, m in files}
+    lib = {'items': [m for _, m in files]}
     changed, problems, by_url = False, [], {}
     for it in lib.get('items', []):  # documents that share a link share one downloaded copy
         for d in it.get('docs') or []:
@@ -86,7 +89,7 @@ def main():
             elif d.get('kind') == 'file':
                 p = ROOT / (d.get('file') or '')
                 if not d.get('file') or not p.is_file():
-                    problems.append(f"{it['id']}: missing uploaded file {d.get('file')} (export kh-library.zip from the app and unzip it here)")
+                    problems.append(f"{it['id']}: missing uploaded file {d.get('file')} (export the database zip from the app in Admin mode and apply it with tools/equipment_db.py import)")
                     continue
                 b = p.read_bytes()
                 if d.get('sha256') != sha(b) or d.get('size') != len(b):
@@ -95,8 +98,10 @@ def main():
     if dry:
         return
     if changed:
-        LIB.write_text(json.dumps(lib, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
-        print('updated data/library.json')
+        for p, m in files:
+            if json.dumps(m, sort_keys=True) != before[p]:
+                equipment_db.wj(p, m)
+                print('updated', p.relative_to(ROOT).as_posix())
     docs = []
     for it in lib.get('items', []):
         for d in it.get('docs') or []:

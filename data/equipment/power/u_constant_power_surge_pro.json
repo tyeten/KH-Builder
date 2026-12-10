@@ -1,0 +1,71 @@
+{
+ "id": "u_constant_power_surge_pro",
+ "category": "Power",
+ "brand": "",
+ "model": "",
+ "name": "Constant Power Surge Protector",
+ "role": "gear",
+ "ports": [
+  {
+   "id": "pimxf60k2415",
+   "label": "Power 0",
+   "dir": "in",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf5zujp11",
+   "label": "Power 1",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf601mr12",
+   "label": "Power 2",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf6088213",
+   "label": "Power 3",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf60evw14",
+   "label": "Power 4",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf60s0516",
+   "label": "Power 5",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf60x4y17",
+   "label": "Power 6",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf889zg49",
+   "label": "Power 7",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxf88fgj50",
+   "label": "Power 8",
+   "dir": "out",
+   "type": "ac"
+  }
+ ],
+ "qty": "",
+ "link": "",
+ "portsVerified": false,
+ "notes": "",
+ "instructions": [],
+ "added": "2026-12-09",
+ "updated": "2026-12-09"
+}
