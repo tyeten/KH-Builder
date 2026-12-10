@@ -115,7 +115,7 @@ function load(){let s=null;try{s=JSON.parse(localStorage.getItem('khs')||'null')
 /* USB, SFP and Ethernet jacks are always two-way (Alex, 2026-12-10): enforced on the library, every model and every card */
 const BIT=new Set(['usb','sfp','rj45']);
 function biFix(ps){let n=0;(ps||[]).forEach(p=>{if(BIT.has(p.type)&&p.dir!=='bi'){p.dir='bi';n++}});return n}
-let warned=false;function save(){let out=S;if(typeof LIB!=='undefined')S.dbv=LIB.version;(S.inst||[]).forEach(i=>biFix(i.ports));if(typeof syncModels==='function'){syncModels();ensureLabels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}try{localStorage.setItem('khs',JSON.stringify(out))}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
+let warned=false;function save(){let out=S;if(typeof LIB!=='undefined')S.dbv=LIB.version;(S.inst||[]).forEach(i=>biFix(i.ports));if(window.LIBREADY){syncModels();ensureLabels();out={...S,inst:S.inst.map(i=>{if(!LI[i.lib]||!i.img)return i;const o={...i};delete o.img;return o})}}try{localStorage.setItem('khs',JSON.stringify(out))}catch(e){if(!warned){warned=true;toast('This browser can’t save. Export a setup file to keep your work.')}}}
 function toast(m,act,fn){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{fn();d.remove()};d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),act?6000:3200)}
 let armed={};function twice(k,m){if(armed[k]){delete armed[k];return true}armed[k]=1;toast(m+' Tap again to confirm.');setTimeout(()=>delete armed[k],4000);return false}
 function nid(){return'i'+Date.now().toString(36)+(++uid)}
@@ -309,80 +309,109 @@ function devPage(id){
   +'<div style="margin-top:20px"><button class="btn" data-act="rmdev" data-id="'+i.iid+'"><i class="ti ti-trash"></i>Remove from hall</button></div>'}
 
 /* ---------- equipment configurator ---------- */
-/* The equipment database (data/equipment, embedded at build) is BASE. It is read-only unless Admin mode (ADMIN, localStorage khs_admin) is on.
-   Admin edits on this device live in localStorage khs_lib as LX {items:{id:item}, del:[ids], cats:[[name,icon]]?}: drafts until Export database writes them
-   into data/equipment (tools/equipment_db.py import). Hall models (S.models, saved and exported with the hall) are copies or new gear made without Admin mode;
-   they are always editable. applyLib() layers BASE < LX < S.models into LIB.items, LI and CATS. */
-const BASE=JSON.parse(JSON.stringify(LIB)),BASECATS=CATS.map(c=>c.slice());
+/* Equipment database = the master list of models (data/equipment, embedded at build). BASE is its newest published version: the build's (BUILT),
+   or one published in this browser (localStorage khs_pubdb, PUB) when that is newer. It is edited only on the Equipment database page in Admin mode
+   (ADMIN, localStorage khs_admin), at #/db/<id>: edits are drafts in LX (localStorage khs_lib {items,del,cats?}) that only the database page shows,
+   until Publish (publishDb) makes the next version live here and downloads kh-equipment-db.zip for the repo (tools/equipment_db.py import).
+   Halls never write to the database. A model used in a hall is copied into S.models[id] (hall copy, same id; dbsig = signature of the database
+   model it came from, dbv = its version); every card of it in the hall shares the copy, and the configurator (#/lib/<id>), device page and graph
+   edit only the copy. When the database model changes, the configurator offers Update (updateCopy). Hall-only models (New model, Duplicate,
+   custom gear in the configurator) are hall copies with no dbsig. applyLib(): LIB.items = database models overlaid by hall copies, plus hall-only models. */
+var LIBREADY=false;
+const BUILT=JSON.parse(JSON.stringify(LIB));
+let PUB=(()=>{try{return JSON.parse(localStorage.getItem('khs_pubdb')||'null')}catch(e){return null}})();
+if(PUB&&!(PUB.version>BUILT.version)){PUB=null;try{localStorage.removeItem('khs_pubdb')}catch(e){}}
+let BASE=PUB||BUILT,BASECATS=[];
+function setBaseCats(){BASECATS=(BASE.categories||[]).map(c=>[c.name,c.icon||'box']);if(!BASECATS.length)BASECATS=CATS.map(c=>c.slice())}setBaseCats();
 let ADMIN=localStorage.getItem('khs_admin')==='1';
-const isHallM=id=>!!(S.models&&S.models[id]),canEdit=id=>ADMIN||isHallM(id),today=()=>new Date().toISOString().slice(0,10);
+/* Advanced mode (Equipment Configurator only, localStorage khs_adv): unlocks the category Edit buttons and New category there */
+let ADV=localStorage.getItem('khs_adv')==='1';
+const isHallM=id=>!!(S.models&&S.models[id]),canEdit=isHallM,today=()=>new Date().toISOString().slice(0,10);
 let LX=(()=>{let x=null;try{x=JSON.parse(localStorage.getItem('khs_lib')||'null')}catch(e){}x=x||{};x.items=x.items||{};x.del=x.del||[];return x})();
 const CICONS=['microphone','speakerphone','volume','headphones','device-tv','video','camera','cctv','network','router','wifi','server','device-desktop','device-laptop','plug','bolt','battery','cable','antenna','broadcast','music','presentation','bulb','tool','box','settings'];
-function saveLib(){try{localStorage.setItem('khs_lib',JSON.stringify(LX));return true}catch(e){toast('This browser is out of space. Export the library to keep your changes, or use smaller images.');return false}}
-function applyLib(){const del=new Set(LX.del),ids=new Set(BASE.items.map(i=>i.id));BASE.items.forEach(i=>biFix(i.ports));if(Object.values(LX.items).reduce((n,i)=>n+biFix(i.ports),0))saveLib();
- Object.values(S.models||{}).forEach(i=>biFix(i.ports));
- LIB.items=BASE.items.filter(i=>!del.has(i.id)).map(i=>LX.items[i.id]||i).concat(Object.values(LX.items).filter(i=>!ids.has(i.id)&&!del.has(i.id)),Object.values(S.models||{}).filter(i=>!ids.has(i.id)&&!LX.items[i.id]));
+function saveLib(){try{localStorage.setItem('khs_lib',JSON.stringify(LX));return true}catch(e){toast('This browser is out of space. Publish or discard database drafts, or use smaller images.');return false}}
+/* signature of a database model, kept on hall copies to spot database updates */
+function sigOf(m){const s=JSON.stringify(m);let h=0x811c9dc5;for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619)>>>0}return h.toString(16)+'.'+s.length}
+const dbBase=id=>BASE.items.find(i=>i.id===id)||null;
+/* the database as the admin edits it: published models with drafts applied */
+function dbItem(id){if(LX.del.includes(id)&&!LX.items[id])return dbBase(id);return LX.items[id]||dbBase(id)}
+function dbList(){const ids=new Set(BASE.items.map(i=>i.id));return BASE.items.map(i=>LX.items[i.id]||i).concat(Object.values(LX.items).filter(i=>!ids.has(i.id)))}
+function applyLib(){BASE.items.forEach(i=>biFix(i.ports));Object.values(LX.items).forEach(i=>biFix(i.ports));const H=S.models||{};Object.values(H).forEach(i=>biFix(i.ports));
+ const ids=new Set(BASE.items.map(i=>i.id));
+ LIB.items=BASE.items.map(i=>H[i.id]||(LX.items[i.id]&&LX.items[i.id].category!==i.category?{...i,category:LX.items[i.id].category}:i)).concat(Object.values(H).filter(i=>!ids.has(i.id)));
+ ['version','updated','changelog','source','portTypes','cables'].forEach(k=>{if(BASE[k]!==undefined)LIB[k]=BASE[k]});
  Object.keys(LI).forEach(k=>delete LI[k]);LIB.items.forEach(i=>LI[i.id]=i);
  CATS=(LX.cats||BASECATS).map(c=>c.slice());LIB.items.forEach(i=>{if(!CATS.some(c=>c[0]===i.category))CATS.push([i.category,'box'])})}
-/* drop browser overrides that only lag behind the built-in library (same model, built-in has the same or more documents), so new built-in documents show up */
-(()=>{let n=0;const strip=o=>{const c={...o};delete c.docs;return JSON.stringify(c)};Object.keys(LX.items).forEach(id=>{const b=BASE.items.find(i=>i.id===id),o=LX.items[id];if(!b)return;
+/* drop drafts that equal the published database (for example after the repo caught up) */
+(()=>{let n=0;const strip=o=>{const c={...o};delete c.docs;delete c.updated;return JSON.stringify(c)};Object.keys(LX.items).forEach(id=>{const b=BASE.items.find(i=>i.id===id),o=LX.items[id];if(!b)return;
  const bd=new Set((b.docs||[]).map(d=>d.id));if(strip(o)===strip(b)&&(o.docs||[]).every(d=>bd.has(d.id))){delete LX.items[id];n++}});
  const dl=LX.del.length;LX.del=LX.del.filter(id=>BASE.items.some(i=>i.id===id));n+=dl-LX.del.length;if(LX.cats&&JSON.stringify(LX.cats)===JSON.stringify(BASECATS)){delete LX.cats;n++}if(n){try{localStorage.setItem('khs_lib',JSON.stringify(LX))}catch(e){}}})();
-applyLib();
+applyLib();LIBREADY=true;
 const isBase=id=>BASE.items.some(i=>i.id===id);
-function libState(id){return isHallM(id)?'Hall':!isBase(id)?'New':LX.items[id]?'Edited':'Built-in'}
-/* status chip: Hall = saved with this hall; New / Edited = database drafts on this device (Admin mode) */
-function stChip(st){return st==='Built-in'?'':'<span class="chip '+(st==='New'?'g':st==='Hall'?'':'t')+'" title="'+(st==='Hall'?'Saved with this hall, not in the equipment database':st==='New'?'New database model, not exported yet':'Database model edited on this device, not exported yet')+'">'+(st==='Hall'?'This hall':st==='New'?'New (draft)':'Edited (draft)')+'</span>'}
-function roToast(id){const L=LI[id];toast((L?L.name:'This model')+' is in the equipment database and is read-only. Make an editable copy for this hall, or turn on Admin mode.','Make copy',()=>forkModel(id))}
-/* store a new model: a database draft in Admin mode, otherwise a hall model */
-function putModel(it){it.added=it.updated=today();if(ADMIN){LX.items[it.id]=it;saveLib()}else S.models[it.id]=it;applyLib();save();return it.id}
-/* editable copy for this hall: every card of the model in this hall moves to the copy (same jack ids, so connections stay) */
-function forkModel(id){const it=cl(LI[id]);if(!it)return null;const n2=newModelId(it.name);it.id=n2;it.base=id;it.added=it.updated=today();S.models[n2]=it;S.inst.forEach(i=>{if(i.lib===id){i.lib=n2;delete SYNC[i.iid]}});applyLib();save();render();toast('This hall now uses an editable copy of '+it.name+'. The database model is unchanged.');return n2}
-/* copy a model into the overrides and change it */
-function editItem(id,fn){const cur=LI[id];if(!cur)return;if(!canEdit(id))return roToast(id);if(isHallM(id)){fn(S.models[id]);S.models[id].updated=today();applyLib();save()}else{const it=LX.items[id]||JSON.parse(JSON.stringify(cur));fn(it);it.updated=today();LX.items[id]=it;saveLib();applyLib();save()}const n=LASTPRUNE;if(n)toast(n+' connection'+(n>1?'s':'')+' removed because a jack no longer matches.')}
+const inDb=()=>/^#\/db\//.test(location.hash||'');
+/* the model a page or action works on: the database draft view on #/db/, the hall's model elsewhere */
+const CI=id=>inDb()?dbItem(id):LI[id];
+/* hall view: DB = not in this hall, Copy = hall copy equal to the database, Update = the database changed since, Hall = made in this hall */
+function hallState(id){const h=S.models&&S.models[id];if(!h)return'DB';if(!h.dbsig)return'Hall';const b=dbBase(id);return b&&sigOf(b)!==h.dbsig?'Update':'Copy'}
+/* database view: Published, New / Edited / Removed (drafts) */
+function dbState(id){return!isBase(id)?'New':LX.del.includes(id)?'Removed':LX.items[id]?'Edited':'Published'}
+function libState(id){return inDb()?dbState(id):hallState(id)}
+function stChip(st){const M={Hall:['','Made in this hall; not in the equipment database','This hall only'],Update:['w','The equipment database has a newer version of this model','Update available'],New:['g','New database model, not published yet','New (draft)'],Edited:['t','Changed, not published yet','Edited (draft)'],Removed:['w','Will be removed from the database when you publish','Removed (draft)']}[st];
+ return M?'<span class="chip '+M[0]+'" title="'+M[1]+'">'+M[2]+'</span>':''}
+/* hall copy of a database model; every card of it in this hall shares the copy */
+function ensureCopy(id){S.models=S.models||{};if(S.models[id])return false;const b=dbBase(id);if(!b)return false;const c=cl(b);c.dbsig=sigOf(b);c.dbv=BASE.version;S.models[id]=c;return true}
+function ensureCopies(){let n=0;S.inst.forEach(i=>{if(ensureCopy(i.lib))n++});if(n)applyLib();return n}
+/* replace the hall copy with the database's current model; connections to jacks that no longer exist are removed */
+function updateCopy(id){const b=dbBase(id);if(!b)return 0;const c=cl(b);c.dbsig=sigOf(b);c.dbv=BASE.version;S.models[id]=c;S.inst.forEach(i=>{if(i.lib===id)delete SYNC[i.iid]});applyLib();save();return LASTPRUNE}
+function roToast(id){if(ensureCopy(id)){applyLib();save()}}
+/* a new hall-only model, or (on the database page, Admin mode) a new database draft */
+function putModel(it,db){it.added=it.updated=today();if(db){LX.items[it.id]=it;saveLib()}else{S.models[it.id]=it;applyLib();save()}return it.id}
+/* change a model: a database draft on #/db/ (Admin mode), otherwise the hall copy */
+function editItem(id,fn){
+ if(inDb()){if(!ADMIN)return toast('Turn on Admin mode to edit the equipment database.');const cur=dbItem(id);if(!cur)return;const it=LX.items[id]||cl(cur);fn(it);it.updated=today();LX.items[id]=it;saveLib();return}
+ if(!isHallM(id))return toast('Add this model to your hall first; then you can change your hall’s copy of it.');
+ fn(S.models[id]);S.models[id].updated=today();applyLib();save();const n=LASTPRUNE;if(n)toast(n+' connection'+(n>1?'s':'')+' removed because a jack no longer matches.')}
 function usesOf(id){return S.inst.filter(i=>i.lib===id).length}
-function newInst(lb){return{iid:nid(),lib:lb}}
+function newInst(lb){if(LIBREADY&&ensureCopy(lb))applyLib();return{iid:nid(),lib:lb}}
 function libFileName(){return'library.json'}
-function exportLib(){const j={version:BASE.version,source:BASE.source,categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:LIB.portTypes,cables:LIB.cables,items:LIB.items};
- const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'}));el.download=libFileName();document.body.appendChild(el);el.click();el.remove();toast('Library exported. Put it in data/library.json to make it built in.')}
-/* merge an imported library file: every model in it becomes an override or new model; categories replace ours */
-function importLib(j){const n0=Object.keys(LX.items).length;(j.items||[]).forEach(it=>{if(!it||!it.id||!it.name)return;const b=BASE.items.find(x=>x.id===it.id);if(b&&JSON.stringify(b)===JSON.stringify(it)){delete LX.items[it.id]}else LX.items[it.id]=it;LX.del=LX.del.filter(x=>x!==it.id)});
- if(Array.isArray(j.categories)&&j.categories.length)LX.cats=j.categories.map(c=>[c.name,c.icon||'box']);saveLib();applyLib();prune();save();return(j.items||[]).length}
-/* models a setup file needs that aren't built in (new or edited ones) */
-function setupLib(){const used=new Set(S.inst.map(i=>i.lib)),o={};used.forEach(id=>{if(LX.items[id])o[id]=LX.items[id]});return o}
-function mergeSetupLib(m){if(!m)return 0;let n=0;S.models=S.models||{};Object.keys(m).forEach(id=>{if(!LI[id]&&!S.models[id]){S.models[id]=m[id];n++}});if(n)applyLib();return n}
-/* cards and models are one record: MF fields (jacks, image, jack positions on the image, image card width) live on the model and are mirrored onto every card of it.
-   save() runs syncModels(): a card whose MF differs from what it last synced (SYNC[iid]) pushes into the model (LX override), then every card pulls the model.
-   migrateModels() (load, setup import): turns old custom gear into models and copies older per-card customizations into their model (most-connected card wins) */
+/* merge an imported library or database file into the database drafts (Admin mode) */
+function importLib(j){(j.items||[]).forEach(it=>{if(!it||!it.id||!it.name)return;const b=BASE.items.find(x=>x.id===it.id);if(b&&JSON.stringify(b)===JSON.stringify(it)){delete LX.items[it.id]}else LX.items[it.id]=it;LX.del=LX.del.filter(x=>x!==it.id)});
+ if(Array.isArray(j.categories)&&j.categories.length)LX.cats=j.categories.map(c=>[c.name,c.icon||'box']);saveLib();applyLib();return(j.items||[]).length}
+/* older setup files carried edited models as lib: they become hall-only models */
+function setupLib(){return{}}
+function mergeSetupLib(m){if(!m)return 0;let n=0;S.models=S.models||{};Object.keys(m).forEach(id=>{if(!S.models[id]){const c=cl(m[id]);if(isBase(id)){const b=dbBase(id);c.dbsig=JSON.stringify(b)===JSON.stringify(m[id])?sigOf(b):'old';c.dbv=BASE.version}S.models[id]=c;n++}});if(n)applyLib();return n}
+/* cards and their hall copy are one record: MF fields (jacks, image, jack positions on the image, image card width) live on the hall copy and are mirrored onto every card of it.
+   save() runs syncModels(): a card whose MF differs from what it last synced (SYNC[iid]) pushes into the hall copy, then every card pulls it.
+   migrateModels() (load, setup import): makes hall copies for older halls (keeping what they showed), turns old custom gear into hall models and copies per-card customizations into the copy */
 const MF=['ports','img','imgAR','pp','cw'],cl=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));let SYNC={},SYNCING=false;
 function mfOf(o){const r={};MF.forEach(k=>{if(o[k]!==undefined&&o[k]!==null)r[k]=o[k]});return r}
 function setMF(o,v){MF.forEach(k=>{if(k==='ports'&&!v.ports)return;if(v[k]!==undefined)o[k]=cl(v[k]);else delete o[k]})}
-function syncModels(){if(SYNCING)return;SYNCING=true;let ch=false;const ro=new Set();
+function syncModels(){if(SYNCING)return;SYNCING=true;let ch=false;ensureCopies();
  S.inst.forEach(i=>{const L=LI[i.lib],sy=SYNC[i.iid];if(!L||!sy||sy.lib!==i.lib)return;const v=mfOf(i);if(!v.ports)v.ports=L.ports;const j=JSON.stringify(v);if(j===sy.j||j===JSON.stringify(mfOf(L)))return;
-  if(!canEdit(i.lib)){ro.add(i.lib);return}
-  if(isHallM(i.lib)){setMF(S.models[i.lib],v);S.models[i.lib].updated=today()}else{const it=LX.items[i.lib]||cl(L);setMF(it,v);it.updated=today();LX.items[i.lib]=it}ch=true;applyLib()});
- if(ch)saveLib();
+  if(!S.models[i.lib])return;setMF(S.models[i.lib],v);S.models[i.lib].updated=today();ch=true;applyLib()});
  let pulled=ch;S.inst.forEach(i=>{const L=LI[i.lib];if(!L)return;const b=JSON.stringify(mfOf(i));setMF(i,mfOf(L));const a=JSON.stringify(mfOf(i));if(a!==b)pulled=true;SYNC[i.iid]={lib:i.lib,j:a}});
- LASTPRUNE=pulled?prune():0;SYNCING=false;if(ro.size)setTimeout(()=>roToast([...ro][0]),0)}
+ LASTPRUNE=pulled?prune():0;SYNCING=false}
 let LASTPRUNE=0;
-function mkModel(name,c,ports){const id=newModelId(name),it={id,category:c||(CATS[0]||['Audio'])[0],brand:'',model:'',name:name||'New model',role:'gear',ports:ports||[],qty:'',link:'',portsVerified:false,notes:'',instructions:[],added:today(),updated:today()};if(ADMIN){LX.items[id]=it;saveLib()}else S.models[id]=it;applyLib();return id}
-function migrateModels(){const notes=[],made={};let ch=false;
+function mkModel(name,c,ports){const id=newModelId(name),it={id,category:c||(CATS[0]||['Audio'])[0],brand:'',model:'',name:name||'New model',role:'gear',ports:ports||[],qty:'',link:'',portsVerified:false,notes:'',instructions:[],added:today(),updated:today()};S.models=S.models||{};S.models[id]=it;applyLib();return id}
+function migrateModels(){const notes=[],made={};let ch=false;S.models=S.models||{};
+ if(!S.hc){S.inst.forEach(i=>{const id=i.lib;if(S.models[id])return;const b=dbBase(id),src=LX.items[id]||b;if(!src)return;const c=cl(src);if(b){c.dbsig=sigOf(b);c.dbv=BASE.version}S.models[id]=c;ch=true});S.hc=1;if(ch)applyLib()}
  S.inst.forEach(i=>{if(i.lib!=='custom')return;const k=(i.cat||'')+'|'+(i.cname||'Custom gear');if(!made[k])made[k]=mkModel(i.cname||'Custom gear',i.cat,cl(i.ports)||[]);i.lib=made[k];delete i.cname;delete i.cat;ch=true});
+ ensureCopies();
  const cc=i=>S.conns.filter(c=>c.a.split('|')[0]===i.iid||c.b.split('|')[0]===i.iid).length,by={};
- S.inst.forEach(i=>{if(LI[i.lib])(by[i.lib]=by[i.lib]||[]).push(i)});
- Object.keys(by).forEach(id=>{const L=LI[id],it=LX.items[id]||cl(L);let any=false;
-  MF.forEach(k=>{const lv=JSON.stringify(L[k]),cand=by[id].filter(i=>i[k]!==undefined&&i[k]!==null&&JSON.stringify(i[k])!==lv);if(!cand.length)return;
+ S.inst.forEach(i=>{if(S.models[i.lib])(by[i.lib]=by[i.lib]||[]).push(i)});
+ Object.keys(by).forEach(id=>{const it=S.models[id];let any=false;
+  MF.forEach(k=>{const lv=JSON.stringify(it[k]),cand=by[id].filter(i=>i[k]!==undefined&&i[k]!==null&&JSON.stringify(i[k])!==lv);if(!cand.length)return;
    cand.sort((a,b)=>cc(b)-cc(a));it[k]=cl(cand[0][k]);any=true;
-   if(k==='ports'&&new Set(cand.map(i=>JSON.stringify(i.ports))).size>1)notes.push(L.name)});
-  if(any){LX.items[id]=it;ch=true}});
- SYNC={};if(ch){saveLib();applyLib()}S.inst.forEach(i=>{const L=LI[i.lib];if(L)setMF(i,mfOf(L));SYNC[i.iid]={lib:i.lib,j:JSON.stringify(mfOf(i))}});
+   if(k==='ports'&&new Set(cand.map(i=>JSON.stringify(i.ports))).size>1)notes.push(it.name)});
+  if(any)ch=true});
+ SYNC={};if(ch)applyLib();S.inst.forEach(i=>{const L=LI[i.lib];if(L)setMF(i,mfOf(L));SYNC[i.iid]={lib:i.lib,j:JSON.stringify(mfOf(i))}});
  if(ch){const n=prune();if(notes.length||n){MIG={models:[...new Set(notes)],lost:n};try{localStorage.setItem('khs_mig',JSON.stringify(MIG))}catch(e){}}}
  return ch}
 let MIG=(()=>{try{return JSON.parse(localStorage.getItem('khs_mig')||'null')}catch(e){return null}})();
 let LQ='',LCAT='',LEJ=null;
 function catIcon(n){const c=CATS.find(x=>x[0]===n);return c?c[1]:'box'}
-/* one model row: hall count shown as "N in hall" (or as the qty badge in the In this hall section) */
-function lrow(i,qty){const st=libState(i.id),u=usesOf(i.id),ic=catIcon(i.category);
+/* one configurator model row (hall view): hall count and the hall copy's state */
+function lrow(i,qty){const st=hallState(i.id),u=usesOf(i.id),ic=catIcon(i.category);
  return'<div class="jack lrow" data-act="go" data-to="#/lib/'+encodeURIComponent(i.id)+'" style="cursor:pointer;display:flex;gap:10px;align-items:center">'+(hasImg(i)?'<img src="'+esc(i.img)+'" alt="" style="width:40px;height:30px;object-fit:contain;background:#fff;border-radius:4px;flex:none">':'<i class="ti ti-'+esc(ic)+'" style="width:40px;text-align:center;color:var(--tx2);flex:none"></i>')
  +(qty?'<b style="font-weight:500;min-width:34px;text-align:right;flex:none">'+u+'×</b>':'')
  +'<div style="flex:1;min-width:0"><div>'+esc(i.name)+'</div><div class="muted" style="font-size:13px">'+(qty?esc(i.category)+' · ':'')+esc([i.brand,i.model].filter(Boolean).join(' · ')||'No manufacturer or part #')+' · '+i.ports.length+' jack'+(i.ports.length===1?'':'s')+(u&&!qty?' · '+u+' in hall':'')+'</div></div>'
@@ -398,66 +427,68 @@ function addRow(c){const its=c?LIB.items.filter(i=>i.category===c):null,opt=i=>'
  +'<div class="row" style="margin-top:8px">'+(c?'':'<select class="field gcat" style="width:auto" aria-label="Category">'+CATS.map(k=>'<option>'+esc(k[0])+'</option>').join('')+'</select>')+'<input class="field gc" style="flex:1;min-width:180px;width:auto" placeholder="Custom gear name (no jacks)"><button class="btn" data-act="addcust" data-c="'+esc(c||'')+'">Add custom</button></div>'}
 function instTiles(list){return list.length?'<div class="grid" style="margin:8px 0">'+list.map(i=>{const j=jacksOf(i);return'<div class="card tile'+(i.loc?' lc':'')+'" style="min-height:0'+locStyle(i)+'" data-act="go" data-to="#/dev/'+i.iid+'"><b style="margin-top:0">'+tagChip(i)+esc(iname(i))+'</b><span class="muted">'+(i.loc?'<span class="ldot"></span>'+esc(i.loc)+' · ':'')+(j[1]?j[0]+' of '+j[1]+' jacks connected':'No jacks')+'</span></div>'}).join('')+'</div>':''}
 /* Equipment database (#/libdb): every model in the library as one table; search (DBQ), category filter (DBC), sort (DBS {k,d}); a row opens the model or adds it to the hall */
-let DBQ='',DBC='',DBS={k:'cat',d:1},DBN=null,DBBY=localStorage.getItem('khs_dbby')||'';
-/* database drafts on this device (Admin mode): what Export database will publish */
-function dbPending(){const ed=[],nw=[],dl=[];Object.keys(LX.items).forEach(id=>{(isBase(id)?ed:nw).push(LX.items[id].name)});LX.del.filter(isBase).forEach(id=>dl.push(BASE.items.find(i=>i.id===id).name));
+let DBQ='',DBC='',DBS={k:'cat',d:1},DBN=null,DBNE=false,DBBY=localStorage.getItem('khs_dbby')||'';
+/* database drafts on this device (Admin mode): what Publish makes the next version */
+function dbPending(){const ed=[],nw=[],dl=[];Object.keys(LX.items).forEach(id=>{if(LX.del.includes(id))return;(isBase(id)?ed:nw).push(LX.items[id].name)});LX.del.filter(isBase).forEach(id=>dl.push(dbBase(id).name));
  const cats=LX.cats&&JSON.stringify(LX.cats)!==JSON.stringify(BASECATS);return{ed,nw,dl,cats,n:ed.length+nw.length+dl.length+(cats?1:0)}}
 function dbNotes(P){const o=[];if(P.nw.length)o.push('Added: '+P.nw.join(', ')+'.');if(P.ed.length)o.push('Changed: '+P.ed.join(', ')+'.');if(P.dl.length)o.push('Removed: '+P.dl.join(', ')+'.');if(P.cats)o.push('Categories changed.');return o.join('\n')}
-function dbAdminCard(){const P=dbPending(),nv=BASE.version+(P.n?1:0);if(DBN===null)DBN=dbNotes(P);
+function dbAdminCard(){const P=dbPending(),nv=BASE.version+1;if(DBN===null||!DBNE)DBN=dbNotes(P);
  return'<div class="card" style="margin-bottom:12px;border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-shield-check"></i> Publish database changes</b>'
- +(P.n?'<p class="muted" style="margin:4px 0 8px">'+P.n+' change'+(P.n>1?'s':'')+' on this device since version '+BASE.version+': '+[P.nw.length?P.nw.length+' new':'',P.ed.length?P.ed.length+' edited':'',P.dl.length?P.dl.length+' removed':'',P.cats?'categories':''].filter(Boolean).join(', ')+'. Export database writes version '+nv+'; apply the zip in the repo with <code>python tools/equipment_db.py import kh-equipment-db.zip</code>, then <code>python build.py</code>.</p>'
+ +(P.n?'<p class="muted" style="margin:4px 0 8px">'+P.n+' unpublished change'+(P.n>1?'s':'')+' since version '+BASE.version+': '+[P.nw.length?P.nw.length+' new':'',P.ed.length?P.ed.length+' edited':'',P.dl.length?P.dl.length+' removed':'',P.cats?'categories':''].filter(Boolean).join(', ')+'. Only this page shows them until you publish. Publish makes version '+nv+' live in this browser right away (the configurator and graphical editor use it) and downloads kh-equipment-db.zip to put in the repo for every copy of the app.</p>'
   +'<label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Change notes for version '+nv+' (one per line)</label><textarea class="field" data-dbn rows="3">'+esc(DBN)+'</textarea>'
   +'<div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" data-dbby value="'+esc(DBBY)+'" placeholder="Changed by (optional)" aria-label="Changed by"></div>'
- :'<p class="muted" style="margin:4px 0 8px">No changes on this device since version '+BASE.version+'. Export database writes the current database (version '+nv+') as it is.</p>')
- +'<div class="row" style="margin-top:8px"><button class="btn pri" data-act="dbexp"><i class="ti ti-download"></i>Export database</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button>'+(P.n?'<button class="btn" data-act="dbdiscard"><i class="ti ti-arrow-back-up"></i>Discard changes</button>':'')+'</div>'
+  +'<div class="row" style="margin-top:8px"><button class="btn pri" data-act="dbpub"><i class="ti ti-cloud-upload"></i>Publish version '+nv+'</button><button class="btn" data-act="dbdiscard"><i class="ti ti-arrow-back-up"></i>Discard changes</button></div>'
+ :'<p class="muted" style="margin:4px 0 8px">No unpublished changes. Add a model with New model, or open a model to edit it.</p>')
+ +'<div class="row" style="margin-top:8px"><button class="btn" data-act="dbexp"><i class="ti ti-download"></i>Download version '+BASE.version+'</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button></div>'
  +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden></div>'}
 function dbPage(){const q=DBQ.toLowerCase(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
  const val={cat:i=>ci(i.category),name:i=>i.name.toLowerCase(),brand:i=>(i.brand||'').toLowerCase(),model:i=>(i.model||'').toLowerCase(),jacks:i=>i.ports.length,docs:i=>(i.docs||[]).length,hall:i=>usesOf(i.id)};
- const rows=LIB.items.filter(i=>(!DBC||i.category===DBC)&&(!q||[i.name,i.brand,i.model,i.category,i.notes].join(' ').toLowerCase().includes(q)))
+ const all=dbList(),rows=all.filter(i=>(!DBC||i.category===DBC)&&(!q||[i.name,i.brand,i.model,i.category,i.notes].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>{const f=val[DBS.k]||val.cat,x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*DBS.d||ci(a.category)-ci(b.category)||a.name.localeCompare(b.name)});
  const th=(k,t,cl)=>'<th'+(cl?' class="'+cl+'"':'')+'><button data-act="dbsort" data-k="'+k+'" aria-label="Sort by '+t+'">'+t+(DBS.k===k?' <i class="ti ti-arrow-'+(DBS.d>0?'up':'down')+'"></i>':'')+'</button></th>';
- const tot=LIB.items.length;
+ const tot=all.length;
  const cl0=(LIB.changelog||[]);
- return'<div class="bar"><button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button><div class="row">'+adminBtn()+'<button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button></div></div>'
- +'<h1>Equipment database</h1><p class="muted" style="margin:0 0 6px">Every model available to place in a hall: '+tot+' model'+(tot===1?'':'s')+' in '+CATS.length+' categor'+(CATS.length===1?'y':'ies')+'. Click a model to open it, or set a quantity and add it to your hall.</p>'
- +'<p class="muted" style="margin:0 0 14px;font-size:13px">Database version '+LIB.version+(LIB.updated?', published '+esc(LIB.updated):'')+'. '+(ADMIN?'Admin mode is on: you can edit database models on this device.':'Database models are read-only; models marked This hall are saved with your hall.')+'</p>'
+ return'<div class="bar"><button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button><div class="row">'+adminBtn()+(ADMIN?'<button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button>':'')+'</div></div>'
+ +'<h1>Equipment database</h1><p class="muted" style="margin:0 0 6px">Every model available to place in a hall: '+tot+' model'+(tot===1?'':'s')+' in '+CATS.length+' categor'+(CATS.length===1?'y':'ies')+'. Click a model to see it, or set a quantity and add it to your hall. Adding gives your hall its own copy; changes in the hall never come back here.</p>'
+ +'<p class="muted" style="margin:0 0 14px;font-size:13px">Database version '+LIB.version+(LIB.updated?', published '+esc(LIB.updated):'')+'. '+(ADMIN?'Admin mode is on: open a model to edit it, then publish below.':'Read-only. Turn on Admin mode to edit the database.')+'</p>'
  +(ADMIN?dbAdminCard():'')
  +(cl0.length?'<details class="card" style="margin-bottom:12px"><summary style="cursor:pointer"><b style="font-weight:500">Change log</b> <span class="muted">'+cl0.length+' version'+(cl0.length===1?'':'s')+'</span></summary>'+cl0.map(v=>'<div style="margin-top:10px"><b style="font-weight:500">Version '+v.version+'</b> <span class="muted">'+esc(v.date||'')+(v.by?' · '+esc(v.by):'')+'</span><ul style="margin:4px 0 0;padding-left:20px">'+(v.changes||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>').join('')+'</details>':'')
  +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-dbq placeholder="Search name, brand, part #, notes" value="'+esc(DBQ)+'" aria-label="Search the database"><select class="field" style="width:auto" data-dbc aria-label="Category filter"><option value="">All categories</option>'+CATS.map(c=>'<option'+(c[0]===DBC?' selected':'')+'>'+esc(c[0])+'</option>').join('')+'</select><span class="muted" style="font-size:13px">Showing '+rows.length+' of '+tot+'</span></div>'
  +'<div class="card dbwrap" style="padding:4px 10px">'+(rows.length?'<table class="dbt"><thead><tr>'+th('name','Model')+th('cat','Category')+th('brand','Brand')+th('model','Part #')+th('jacks','Jacks','num')+th('docs','Manuals','num')+th('hall','In hall','num')+'<th>Add to hall</th></tr></thead><tbody>'
-  +rows.map(i=>{const st=libState(i.id),u=usesOf(i.id),nd=(i.docs||[]).length,to='#/lib/'+encodeURIComponent(i.id);
+  +rows.map(i=>{const st=dbState(i.id),u=usesOf(i.id),nd=(i.docs||[]).length,to='#/db/'+encodeURIComponent(i.id),pubd=isBase(i.id);
    return'<tr data-id="'+esc(i.id)+'"><td class="nm" data-act="go" data-to="'+to+'"><div style="display:flex;gap:8px;align-items:center">'+(hasImg(i)?'<img src="'+esc(i.img)+'" alt="" style="width:36px;height:26px;object-fit:contain;background:#fff;border-radius:4px;flex:none">':'<i class="ti ti-'+esc(catIcon(i.category))+'" style="width:36px;text-align:center;color:var(--tx2);flex:none"></i>')+'<b style="font-weight:500">'+esc(i.name)+'</b>'+stChip(st)+(i.ports.length&&!i.portsVerified?'<span class="chip w" title="Jacks not verified against the manual">Unverified</span>':'')+'</div></td>'
    +'<td>'+esc(i.category)+'</td><td>'+esc(i.brand||'')+'</td><td>'+esc(i.model||'')+'</td><td class="num">'+i.ports.length+'</td><td class="num">'+(nd||'<span class="muted">0</span>')+'</td><td class="num">'+(u?'<b style="font-weight:500">'+u+'</b>':'<span class="muted">0</span>')+'</td>'
-   +'<td><div class="row" style="gap:4px;flex-wrap:nowrap"><input class="field dbq" style="width:58px" type="number" min="1" max="20" value="1" aria-label="Quantity of '+esc(i.name)+'"><button class="btn sm" data-act="dbadd" data-id="'+esc(i.id)+'" aria-label="Add '+esc(i.name)+' to hall"><i class="ti ti-plus"></i>Add</button></div></td></tr>'}).join('')+'</tbody></table>'
+   +'<td>'+(pubd?'<div class="row" style="gap:4px;flex-wrap:nowrap"><input class="field dbq" style="width:58px" type="number" min="1" max="20" value="1" aria-label="Quantity of '+esc(i.name)+'"><button class="btn sm" data-act="dbadd" data-id="'+esc(i.id)+'" aria-label="Add '+esc(i.name)+' to hall"><i class="ti ti-plus"></i>Add</button></div>':'<span class="muted" style="font-size:13px">Publish first</span>')+'</td></tr>'}).join('')+'</tbody></table>'
   :'<p class="muted" style="margin:10px 4px">No models match.</p>')+'</div>'}
+function advBtn(){return'<button class="btn'+(ADV?' on':'')+'" data-act="adv" title="Advanced mode lets you add, rename, reorder and delete categories"><i class="ti ti-adjustments-'+(ADV?'check':'horizontal')+'"></i>Advanced mode: '+(ADV?'on':'off')+'</button>'}
 function adminBtn(){return'<button class="btn'+(ADMIN?' on':'')+'" data-act="admin" title="Admin mode lets you edit the equipment database itself"><i class="ti ti-shield-'+(ADMIN?'check':'lock')+'"></i>Admin mode: '+(ADMIN?'on':'off')+'</button>'}
 function libPage(){
  const q=LQ.toLowerCase(),match=i=>!q||[i.name,i.brand,i.model,i.notes].join(' ').toLowerCase().includes(q);
  const ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
  const delB=LX.del.filter(isBase).map(id=>BASE.items.find(i=>i.id===id));
- return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn wb" data-act="go" data-to="#/libdb"><i class="ti ti-database"></i>Equipment database</button><button class="btn" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Graphical editor</button>'+adminBtn()+'</div></div>'
- +'<h1>Equipment Configurator</h1><p class="muted" style="margin:0 0 14px">Add equipment to your hall by category. Models come from the equipment database (version '+LIB.version+') and are read-only'+(ADMIN?'; Admin mode is on, so you are editing the database on this device. Export it from the Equipment database page to publish.':'. To change one, make an editable copy for this hall; copies and gear you add yourself are saved with the hall.')+' Models and cards are linked: edit a model or its card on the graphical editor, and both change.</p>'
+ return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><div class="row"><button class="btn wb" data-act="go" data-to="#/libdb"><i class="ti ti-database"></i>Equipment database</button><button class="btn" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Graphical editor</button>'+advBtn()+'</div></div>'
+ +'<h1>Equipment Configurator</h1><p class="muted" style="margin:0 0 14px">Add equipment to your hall by category from the equipment database (version '+LIB.version+'). Your hall gets its own copy of each model: edit it here, on the device page or on the graphical editor, and every card of that model in this hall changes. The database is never changed from here; it is edited on the Equipment database page in Admin mode.</p>'
  +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-lq placeholder="Search models" value="'+esc(LQ)+'" aria-label="Search models"><button class="btn" data-act="lall" data-v="1">Expand all</button><button class="btn" data-act="lall" data-v="0">Collapse all</button><button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button></div>'
  +'<h2 class="lgrp">Categories</h2>'
  +CATS.map((c,ck)=>{const k='cat:'+c[0],its=LIB.items.filter(i=>i.category===c[0]&&match(i)),mine=S.inst.filter(i=>cat(i)===c[0]&&(!q||match(lib(i))));if(q&&!its.length&&!mine.length)return'';
   const open=q?true:!!LOPEN[k],all=S.inst.filter(i=>cat(i)===c[0]).length,nm=LIB.items.filter(i=>i.category===c[0]).length;
-  return'<div class="lsc" data-sec="'+esc(c[0])+'"><div class="lsh">'+secHead(k,open,c[1],c[0],all+' in hall · '+nm+' model'+(nm===1?'':'s'))+(ADMIN?'<button class="btn sm'+(LCED===c[0]?' on':'')+'" data-act="ced" data-c="'+esc(c[0])+'" aria-label="Edit category '+esc(c[0])+'" title="Edit category"><i class="ti ti-pencil"></i>Edit</button>':'')+'</div>'
-  +(ADMIN&&LCED===c[0]?catEditRow(c,ck):'')
+  return'<div class="lsc" data-sec="'+esc(c[0])+'"><div class="lsh">'+secHead(k,open,c[1],c[0],all+' in hall · '+nm+' model'+(nm===1?'':'s'))+(ADV?'<button class="btn sm'+(LCED===c[0]?' on':'')+'" data-act="ced" data-c="'+esc(c[0])+'" aria-label="Edit category '+esc(c[0])+'" title="Edit category"><i class="ti ti-pencil"></i>Edit</button>':'')+'</div>'
+  +(ADV&&LCED===c[0]?catEditRow(c,ck):'')
   +(open?'<div class="lbody"><h3 style="margin-top:4px">In your hall</h3>'+(mine.length?instTiles(mine):'<p class="muted" style="margin:4px 0 8px">Nothing here yet.</p>')
    +'<h3>Add equipment</h3>'+addRow(c[0])
    +'<h3>Models</h3><div class="card" style="padding:4px 14px">'+(its.length?its.map(i=>lrow(i)).join(''):'<p class="muted" style="margin:10px 0">No models yet. Use New model to create one.</p>')+'</div></div>':'')+'</div>'}).join('')
- +(ADMIN&&delB.length?'<h3>Deleted database models</h3><div class="card" style="padding:4px 14px">'+delB.map(i=>'<div class="jack row" style="justify-content:space-between"><span>'+esc(i.name)+' <span class="muted">('+esc(i.category)+')</span></span><button class="btn sm" data-act="lrestore" data-id="'+esc(i.id)+'"><i class="ti ti-arrow-back-up"></i>Restore</button></div>').join('')+'</div>':'')
+ +(false&&delB.length?'<h3>Deleted database models</h3><div class="card" style="padding:4px 14px">'+delB.map(i=>'<div class="jack row" style="justify-content:space-between"><span>'+esc(i.name)+' <span class="muted">('+esc(i.category)+')</span></span><button class="btn sm" data-act="lrestore" data-id="'+esc(i.id)+'"><i class="ti ti-arrow-back-up"></i>Restore</button></div>').join('')+'</div>':'')
  +catAdd()
  +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden>'}
 let LCED=null;
 const catIcons=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n.replace(/-/g,' '))+'</option>').join('');
-/* one category's edit row (Edit button in its section header, Admin mode): name, icon, move up/down, delete (only when empty) */
+/* one category's edit row (Edit button in its section header, Advanced mode): name, icon, move up/down, delete (only when empty) */
 function catEditRow(c,k){const n=LIB.items.filter(i=>i.category===c[0]).length;
  return'<div class="card" style="margin:0 0 10px 36px"><div class="pe" style="align-items:center"><i class="ti ti-'+esc(c[1])+'" style="font-size:20px;color:var(--ac);flex:0 0 24px"></i><input class="field" data-cn="'+k+'" value="'+esc(c[0])+'" aria-label="Category name"><select class="field" data-ci="'+k+'" aria-label="Icon">'+catIcons(c[1])+'</select>'
  +'<button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="-1" aria-label="Move up"'+(k?'':' disabled')+'><i class="ti ti-arrow-up"></i></button><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="1" aria-label="Move down"'+(k<CATS.length-1?'':' disabled')+'><i class="ti ti-arrow-down"></i></button><button class="btn sm" data-act="crm" data-k="'+k+'" aria-label="Delete category"><i class="ti ti-trash"></i>Delete</button><button class="btn sm" data-act="ced" data-c="'+esc(c[0])+'">Done</button></div>'
  +'<p class="muted" style="margin:6px 0 0;font-size:13px">'+n+' model'+(n===1?'':'s')+'. '+(n?'Move or delete them before deleting the category.':'Empty, so it can be deleted.')+'</p></div>'}
-/* bottom of the Categories group: new category (Admin mode; categories belong to the equipment database) */
-function catAdd(){if(!ADMIN)return'<p class="muted" style="margin:14px 4px;font-size:13px"><i class="ti ti-lock"></i> Categories belong to the equipment database. Turn on Admin mode to add, rename, reorder or delete them.</p>';
+/* bottom of the Categories group: new category (Advanced mode) */
+function catAdd(){if(!ADV)return'<p class="muted" style="margin:14px 4px;font-size:13px"><i class="ti ti-lock"></i> Turn on Advanced mode to add, rename, reorder or delete categories.</p>';
  return'<div class="card" style="margin-top:14px"><b style="font-weight:500">New category</b><div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" id="ncat" placeholder="New category name"><select class="field" style="width:auto" id="ncati" aria-label="Icon">'+catIcons('box')+'</select><button class="btn sm pri" data-act="cadd"><i class="ti ti-plus"></i>Add category</button></div>'
  +(LX.cats?'<div style="margin-top:10px"><button class="btn sm" data-act="creset"><i class="ti ti-arrow-back-up"></i>Reset categories to the database</button></div>':'')+'</div>'}
 function catEditor(){const ic=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n.replace(/-/g,' '))+'</option>').join('');
@@ -465,13 +496,20 @@ function catEditor(){const ic=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).
  +CATS.map((c,k)=>{const n=LIB.items.filter(i=>i.category===c[0]).length;return'<div class="pe" style="align-items:center"><i class="ti ti-'+esc(c[1])+'" style="font-size:20px;color:var(--ac);flex:0 0 24px"></i><input class="field" data-cn="'+k+'" value="'+esc(c[0])+'" aria-label="Category name"><select class="field" data-ci="'+k+'" aria-label="Icon">'+ic(c[1])+'</select><span class="muted" style="font-size:13px;flex:0 0 auto">'+n+' model'+(n===1?'':'s')+'</span><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="-1" aria-label="Move up"'+(k?'':' disabled')+'><i class="ti ti-arrow-up"></i></button><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="1" aria-label="Move down"'+(k<CATS.length-1?'':' disabled')+'><i class="ti ti-arrow-down"></i></button><button class="btn sm" data-act="crm" data-k="'+k+'" aria-label="Delete category"><i class="ti ti-trash"></i></button></div>'}).join('')
  +'<div class="row" style="margin-top:10px"><input class="field" style="flex:1;min-width:160px;width:auto" id="ncat" placeholder="New category name"><select class="field" style="width:auto" id="ncati" aria-label="Icon">'+ic('box')+'</select><button class="btn sm pri" data-act="cadd"><i class="ti ti-plus"></i>Add category</button></div>'
  +(LX.cats?'<div style="margin-top:10px"><button class="btn sm" data-act="creset"><i class="ti ti-arrow-back-up"></i>Reset categories to built-in</button></div>':'')+'</div>'}
-function libEditPage(id){const it=LI[id];if(!it)return libPage();const st=libState(id),u=usesOf(id),ro=!canEdit(id);
+function libEditPage(id){const db=inDb(),it=db?dbItem(id):LI[id];if(!it)return db?dbPage():libPage();const u=usesOf(id),st=db?dbState(id):hallState(id),ro=db?!ADMIN:!isHallM(id);
  const T=sel=>Object.keys(PTL).map(t=>'<option value="'+t+'"'+(t===sel?' selected':'')+'>'+esc(PTL[t])+'</option>').join(''),D=sel=>DIRL.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
  const F=(k,l,ph)=>'<div style="flex:1 1 200px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">'+l+'</label><input class="field" data-lf="'+k+'" value="'+esc(it[k]||'')+'" placeholder="'+esc(ph||'')+'"></div>';
- return'<div class="bar"><button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button><div class="row">'+stChip(st)+'<button class="btn" data-act="go" data-to="#/libdb"><i class="ti ti-database"></i>Equipment database</button>'+adminBtn()+'</div></div>'
- +'<h1 id="lname">'+esc(it.name)+'</h1><p class="muted" style="margin:0 0 6px">'+(u?u+' in your hall.':'Not placed in your hall yet.')+(ro?'':' Those cards change with every edit here, and edits on the cards change this model. Changes save as you go.')+'</p>'
- +'<p class="muted" style="margin:0 0 12px;font-size:13px">'+(st==='Hall'?'Saved with this hall'+(it.base&&LI[it.base]?', copied from '+esc(LI[it.base].name):'')+'. ':'Equipment database'+(st==='Built-in'?' version '+LIB.version:' draft on this device')+'. ')+(it.added?'Added '+esc(it.added)+'. ':'')+(it.updated?'Last changed '+esc(it.updated)+'.':'')+'</p>'
- +(ro?'<div class="card" style="border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-lock"></i> Read-only database model</b><p class="muted" style="margin:4px 0 10px">Models in the equipment database are kept the same for every hall. To change this one for your hall, make an editable copy: '+(u?'your '+u+' card'+(u>1?'s':'')+' will use the copy, and their connections stay.':'it is saved with this hall.')+'</p><div class="row"><button class="btn pri" data-act="lfork"><i class="ti ti-copy"></i>Make an editable copy for this hall</button></div></div>':'')
+ const back=db?'<button class="btn" data-act="go" data-to="#/libdb"><i class="ti ti-arrow-left"></i>Equipment database</button>':'<button class="btn" data-act="go" data-to="#/lib"><i class="ti ti-arrow-left"></i>Equipment Configurator</button>';
+ const other=db?(u||isHallM(id)?'<button class="btn" data-act="go" data-to="#/lib/'+encodeURIComponent(id)+'"><i class="ti ti-building"></i>Your hall’s copy</button>':''):(isBase(id)?'<button class="btn" data-act="go" data-to="#/db/'+encodeURIComponent(id)+'"><i class="ti ti-database"></i>View in database</button>':'');
+ const h=!db&&S.models[id],info=db?('Equipment database'+(st==='Published'?', version '+BASE.version:', not published yet')+'. '):(h?(h.dbsig?'Your hall’s copy of the database model'+(h.dbv?' (from version '+h.dbv+')':'')+'. ':'Made in this hall; not in the equipment database. '):'Equipment database model, version '+BASE.version+'. ');
+ const head=db?(ro?'<div class="card" style="border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-lock"></i> Read-only</b><p class="muted" style="margin:4px 0 10px">This is the master copy in the equipment database. Turn on Admin mode to edit it; changes stay drafts until you publish them on the Equipment database page.</p>'+adminBtn()+'</div>'
+   :'<div class="card" style="border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-shield-check"></i> Editing the equipment database</b><p class="muted" style="margin:4px 0 0">Changes save as drafts on this device. Halls keep their own copies; they see an update only after you publish.</p></div>')
+  :(!h?'<div class="card" style="border-color:var(--ac)"><b style="font-weight:500">Not in your hall yet</b><p class="muted" style="margin:4px 0 10px">Add it to give your hall its own copy, which you can then change here.</p><div class="row"><button class="btn pri" data-act="dbadd" data-id="'+esc(id)+'"><i class="ti ti-plus"></i>Add to hall</button></div></div>'
+   :st==='Update'?'<div class="card" style="border-color:var(--wtx)"><b style="font-weight:500"><i class="ti ti-refresh"></i> Update available</b><p class="muted" style="margin:4px 0 10px">The equipment database has a newer version of this model (version '+BASE.version+'). Updating replaces your hall’s copy, including any changes you made to it here; connections to jacks that no longer exist are removed.</p><div class="row"><button class="btn pri" data-act="lupd"><i class="ti ti-refresh"></i>Update your hall’s copy</button><button class="btn" data-act="go" data-to="#/db/'+encodeURIComponent(id)+'">Compare in database</button></div></div>':'');
+ return'<div class="bar">'+back+'<div class="row">'+stChip(st)+other+(db?adminBtn():'')+'</div></div>'
+ +'<h1 id="lname">'+esc(it.name)+'</h1><p class="muted" style="margin:0 0 6px">'+(u?u+' in your hall.':'Not placed in your hall.')+(!db&&h?' Every card of it in this hall changes with each edit here, and edits on its cards change this copy. Changes save as you go.':'')+'</p>'
+ +'<p class="muted" style="margin:0 0 12px;font-size:13px">'+info+(it.added?'Added '+esc(it.added)+'. ':'')+(it.updated?'Last changed '+esc(it.updated)+'.':'')+'</p>'
+ +head
  +(ro?'<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">':'')
  +'<div class="card"><div class="row" style="align-items:flex-end">'+F('name','Name','e.g. Shure SM58 microphone')+'</div><div class="row" style="margin-top:8px;align-items:flex-end">'+F('brand','Manufacturer','e.g. Shure')+F('model','Part #','e.g. SM58-LC')+'</div>'
  +'<div class="row" style="margin-top:8px;align-items:flex-end"><div style="flex:1 1 200px"><label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Category</label><select class="field" data-lf="category">'+CATS.map(c=>'<option'+(c[0]===it.category?' selected':'')+'>'+esc(c[0])+'</option>').join('')+'</select></div>'+F('link','Product page link','https://')+'</div>'
@@ -486,51 +524,56 @@ function libEditPage(id){const it=LI[id];if(!it)return libPage();const st=libSta
  +'<h3>Image</h3><div class="card">'+(hasImg(it)?'<img src="'+esc(it.img)+'" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-bottom:10px;background:#fff">':'<p class="muted" style="margin:0 0 10px">Optional. Every card of this model shows it, and you place the jacks on it in the graphical editor.</p>')
  +(ro?(hasImg(it)?'':'<p class="muted" style="margin:0">No image.</p>')+'</div>':'<div class="row"><button class="btn" data-act="lphoto"><i class="ti ti-upload"></i>'+(hasImg(it)?'Replace image':'Upload image')+'</button>'+(hasImg(it)?'<button class="btn" data-act="lphotorm">Remove image</button>'+(it.pp?'<button class="btn" data-act="lpprst">Reset jack positions</button>':''):'')+'</div></div>')
  +'<input type="file" id="lphf" accept="image/*" hidden>'
- +'<div class="row" style="margin-top:20px"><button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new model</button>'+(ADMIN&&st==='Edited'?'<button class="btn" data-act="lreset"><i class="ti ti-arrow-back-up"></i>Discard draft changes</button>':'')+(ADMIN&&st==='Hall'?'<button class="btn" data-act="lpromote"><i class="ti ti-database-plus"></i>Add to the equipment database</button>':'')+(ro?'':'<button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Delete model</button>')+'</div>'}
+ +(db?(ADMIN?'<div class="row" style="margin-top:20px"><button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new model</button>'+(st==='Edited'||st==='New'?'<button class="btn" data-act="lreset"><i class="ti ti-arrow-back-up"></i>'+(st==='New'?'Discard this new model':'Discard draft changes')+'</button>':'')+(st==='Removed'?'<button class="btn" data-act="lrestore" data-id="'+esc(id)+'"><i class="ti ti-arrow-back-up"></i>Keep in database</button>':st!=='New'?'<button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Remove from database</button>':'')+'</div>':'')
+  :(h?'<div class="row" style="margin-top:20px"><button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new hall model</button><button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Remove from hall</button></div>':''))}
 
-const curLib=()=>{const m=(location.hash||'').match(/^#\/lib\/(.+)$/);return m?decodeURIComponent(m[1]):null};
-function newModelId(n){const b=String(n||'model').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'model';let id='u_'+b,k=2;while(LI[id]||LX.items[id]||isBase(id))id='u_'+b+'_'+(k++);return id}
+const curLib=()=>{const m=(location.hash||'').match(/^#\/(?:lib|db)\/(.+)$/);return m?decodeURIComponent(m[1]):null};
+function newModelId(n){const b=String(n||'model').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'model';let id='u_'+b,k=2;while(LI[id]||LX.items[id]||isBase(id)||(S.models&&S.models[id]))id='u_'+b+'_'+(k++);return id}
 /* returns true when it handled the action */
-const ADMACT=new Set(['lexp','limp','lreset','lrestore','lpromote','cadd','cmv','crm','creset','dbexp','dbdiscard']),EDACT=new Set(['dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv']);
+const CATACT=new Set(['cadd','cmv','crm','creset','ced']),ADMACT=new Set(['lexp','limp','lreset','lrestore','dbexp','dbdiscard','dbpub']),EDACT=new Set(['dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv','ldup']);
 function libAct(a,d,t){const id=curLib();
  if(ADMACT.has(a)&&!ADMIN)return toast('Turn on Admin mode to change the equipment database.'),true;
- if(EDACT.has(a)&&id&&!canEdit(id))return roToast(id),true;
+ if(CATACT.has(a)&&!ADV&&!ADMIN)return toast('Turn on Advanced mode to change categories.'),true;
+ if(a==='adv'){ADV=!ADV;if(!ADV)LCED=null;try{localStorage.setItem('khs_adv',ADV?'1':'0')}catch(e){}render();toast(ADV?'Advanced mode on: categories can be added, renamed, reordered and deleted.':'Advanced mode off.');return true}
+ if(EDACT.has(a)&&id&&(inDb()?!ADMIN:!isHallM(id)))return toast(inDb()?'Turn on Admin mode to edit the equipment database.':'Add this model to your hall first.'),true;
  if(a==='ced'){LCED=LCED===d.c?null:d.c;render();return true}
- if(a==='admin'){ADMIN=!ADMIN;try{localStorage.setItem('khs_admin',ADMIN?'1':'0')}catch(e){}render();toast(ADMIN?'Admin mode on: you are editing the equipment database on this device. Export it from the Equipment database page to publish.':'Admin mode off: database models are read-only.');return true}
- if(a==='lfork'){const n=forkModel(d.id||id);if(n&&id)location.hash='#/lib/'+encodeURIComponent(n);return true}
- if(a==='lpromote'){const it=S.models[id];if(!it)return true;delete it.base;it.updated=today();LX.items[id]=it;delete S.models[id];saveLib();applyLib();save();render();toast(it.name+' is now a new database model (draft). Export the database to publish it.');return true}
- if(a==='dbexp'){exportDbZip();return true}
- if(a==='dbdiscard'){if(!twice('dbdiscard','This throws away every database change made on this device (edited, new and deleted models, categories).'))return true;LX={items:{},del:[]};saveLib();applyLib();prune();save();render();toast('Database drafts discarded');return true}
- if(a==='lexp')exportDbZip();
+ if(a==='admin'){ADMIN=!ADMIN;try{localStorage.setItem('khs_admin',ADMIN?'1':'0')}catch(e){}render();toast(ADMIN?'Admin mode on: edit models on the Equipment database page, then publish.':'Admin mode off: the equipment database is read-only.');return true}
+ if(a==='lfork'){roToast(d.id||id);render();return true}
+ if(a==='lupd'){if(!twice('lupd'+id,'This replaces your hall’s copy with the database version, including any changes you made to it.'))return true;const n=updateCopy(id);render();toast('Your hall’s copy is up to date'+(n?'; '+n+' connection'+(n>1?'s':'')+' removed because their jacks no longer exist.':'.'));return true}
+ if(a==='dbexp'){exportDbZip(BASE);return true}
+ if(a==='dbpub'){publishDb();return true}
+ if(a==='dbdiscard'){if(!twice('dbdiscard','This throws away every database change made on this device (edited, new and deleted models, categories).'))return true;LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();render();toast('Database drafts discarded');return true}
+ if(a==='lexp')exportDbZip(BASE);
  else if(a==='dopen')openDoc(d.mid,d.did);
  else if(a==='dfup')$('#dfile').click();
  else if(a==='dlink')addDocLink(id,$('#durl').value,$('#dty').value,$('#dti').value.trim());
- else if(a==='drm'){const dd=(LI[id].docs||[]).find(x=>x.id===d.did);if(!dd||!twice('drm'+d.did,'This removes “'+dd.title+'” from the model.'))return true;if(dd.kind==='file')docDel(dd.id);editItem(id,it=>it.docs=it.docs.filter(x=>x.id!==d.did));render()}
+ else if(a==='drm'){const dd=(CI(id).docs||[]).find(x=>x.id===d.did);if(!dd||!twice('drm'+d.did,'This removes “'+dd.title+'” from the model.'))return true;if(dd.kind==='file')docDel(dd.id);editItem(id,it=>it.docs=it.docs.filter(x=>x.id!==d.did));render()}
  else if(a==='limp')$('#limpf').click();
  else if(a==='lsec'){setOpen(d.k,!(t.getAttribute('aria-expanded')==='true'));render()}
  else if(a==='lall'){const v=d.v==='1';CATS.forEach(c=>setOpen('cat:'+c[0],v));render()}
  else if(a==='dbsort'){DBS=DBS.k===d.k?{k:d.k,d:-DBS.d}:{k:d.k,d:1};render()}
- else if(a==='dbadd'){const lb=d.id,tr=t.closest('tr'),f=tr&&tr.querySelector('.dbq'),q=Math.max(1,Math.min(20,+(f&&f.value)||1));if(!LI[lb])return true;for(let k=0;k<q;k++)S.inst.push(newInst(lb));save();render();toast(q+' × '+LI[lb].name+' added to the hall.')}
- else if(a==='lnew'){const c=LCAT||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');putModel({id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]});location.hash='#/lib/'+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
- else if(a==='ldup'){const it=JSON.parse(JSON.stringify(LI[id])),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.file){c.file=c.file.replace('manuals/'+id+'/','manuals/'+nid2+'/');docGet(dd.id).then(b=>{if(b)docPut(c.id,b)})}return c});if(!it.docs.length)delete it.docs;delete it.base;if(!ADMIN)it.base=id;putModel(it);location.hash='#/lib/'+encodeURIComponent(nid2);toast(ADMIN?'Copy created as a new database model (draft)':'Copy created and saved with this hall')}
- else if(a==='lreset'){if(!twice('lr'+id,'This puts back the built-in name, details and jacks for this model.'))return true;delete LX.items[id];saveLib();applyLib();prune();save();render();toast('Model reset to built-in')}
- else if(a==='ldel'){const u=usesOf(id);if(!twice('ld'+id,u?'This model is placed '+u+' time'+(u>1?'s':'')+' in your hall; those cards and their connections will be removed.':'This deletes the model from the library.'))return true;
-  S.inst.filter(i=>i.lib===id).map(i=>i.iid).forEach(dropInst);const hm=isHallM(id);if(hm)delete S.models[id];else{delete LX.items[id];if(isBase(id)&&!LX.del.includes(id))LX.del.push(id);saveLib()}applyLib();save();location.hash='#/lib';toast(!hm&&isBase(id)?'Model deleted from the database draft. You can restore it at the bottom of the list.':'Model deleted.')}
+ else if(a==='dbadd'){const lb=d.id,tr=t.closest('tr'),f=tr&&tr.querySelector('.dbq'),q=Math.max(1,Math.min(20,+(f&&f.value)||1));if(!LI[lb]&&!dbBase(lb))return true;for(let k=0;k<q;k++)S.inst.push(newInst(lb));save();render();toast(q+' × '+LI[lb].name+' added to the hall.')}
+ else if(a==='lnew'){const dbp=location.hash==='#/libdb'||inDb();if(dbp&&!ADMIN)return toast('Turn on Admin mode to add a model to the equipment database.'),true;const c=LCAT||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');putModel({id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]},dbp);location.hash=(dbp?'#/db/':'#/lib/')+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
+ else if(a==='ldup'){const db=inDb(),it=JSON.parse(JSON.stringify(CI(id))),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.file){c.file=c.file.replace('manuals/'+id+'/','manuals/'+nid2+'/');docGet(dd.id).then(b=>{if(b)docPut(c.id,b)})}return c});if(!it.docs.length)delete it.docs;delete it.base;delete it.dbsig;delete it.dbv;putModel(it,db);location.hash=(db?'#/db/':'#/lib/')+encodeURIComponent(nid2);toast(db?'Copy created as a new database model (draft)':'Copy created as a new model in this hall')}
+ else if(a==='lreset'){const nw=!isBase(id);if(!twice('lr'+id,nw?'This throws away this new, unpublished model.':'This throws away your unpublished changes to this model.'))return true;delete LX.items[id];saveLib();applyLib();if(nw)location.hash='#/libdb';else render();toast(nw?'New model discarded':'Draft changes discarded')}
+ else if(a==='ldel'){if(inDb()){if(!twice('ld'+id,'This marks the model to be removed from the database when you publish. Halls that use it keep their copies.'))return true;if(!isBase(id))delete LX.items[id];else if(!LX.del.includes(id))LX.del.push(id);saveLib();applyLib();render();toast('Marked for removal; publish to apply it.');return true}
+  const u=usesOf(id);if(!twice('ld'+id,u?'This removes the model from your hall: its '+u+' card'+(u>1?'s':'')+' and their connections.':'This removes the model from your hall.'))return true;
+  S.inst.filter(i=>i.lib===id).map(i=>i.iid).forEach(dropInst);delete S.models[id];applyLib();save();location.hash='#/lib';toast('Removed from your hall. The equipment database is unchanged.')}
  else if(a==='lphoto')$('#lphf').click();
  else if(a==='lphotorm'){if(!twice('lpr'+id,'This removes the image from every card of this model.'))return true;editItem(id,it=>{delete it.img;delete it.imgAR;delete it.pp;delete it.cw});render()}
  else if(a==='lpprst'){editItem(id,it=>delete it.pp);render()}
- else if(a==='lrestore'){LX.del=LX.del.filter(x=>x!==d.id);saveLib();applyLib();render();toast('Model restored')}
+ else if(a==='lrestore'){LX.del=LX.del.filter(x=>x!==d.id);saveLib();applyLib();render();toast('The model stays in the database')}
  else if(a==='ljadd'){const lb=$('#lnpl').value.trim();if(!lb)return toast('Enter a name for the jack.'),true;editItem(id,it=>it.ports.push({id:'p'+nid(),label:lb,dir:$('#lnpd').value,type:$('#lnpt').value}));render();toast('Jack added')}
- else if(a==='ljrm'){const p=LI[id].ports[+d.k],used=S.conns.some(c=>[c.a,c.b].some(r=>{const k=r.split('|'),i=S.inst.find(x=>x.iid===k[0]);return i&&i.lib===id&&k[1]===p.id}));if(used&&!twice('ljrm'+id+p.id,'This jack is connected in your hall; those connections will be removed.'))return true;editItem(id,it=>it.ports.splice(+d.k,1));render()}
+ else if(a==='ljrm'){const p=CI(id).ports[+d.k],used=!inDb()&&S.conns.some(c=>[c.a,c.b].some(r=>{const k=r.split('|'),i=S.inst.find(x=>x.iid===k[0]);return i&&i.lib===id&&k[1]===p.id}));if(used&&!twice('ljrm'+id+p.id,'This jack is connected in your hall; those connections will be removed.'))return true;editItem(id,it=>it.ports.splice(+d.k,1));render()}
  else if(a==='ljmv'){const k=+d.k,j=k+(+d.d);editItem(id,it=>{if(j<0||j>=it.ports.length)return;const x=it.ports.splice(k,1)[0];it.ports.splice(j,0,x)});render()}
  else if(a==='cadd'){const v=$('#ncat').value.trim();if(!v)return toast('Enter a category name.'),true;if(CATS.some(c=>c[0].toLowerCase()===v.toLowerCase()))return toast('That category already exists.'),true;LX.cats=CATS.concat([[v,$('#ncati').value]]);saveLib();applyLib();render();toast('Category added')}
  else if(a==='cmv'){const k=+d.k,j=k+(+d.d),c=CATS.map(x=>x.slice());if(j<0||j>=c.length)return true;const x=c.splice(k,1)[0];c.splice(j,0,x);LX.cats=c;saveLib();applyLib();render()}
- else if(a==='crm'){const c=CATS[+d.k],n=LIB.items.filter(i=>i.category===c[0]).length,cu=S.inst.filter(i=>i.lib==='custom'&&i.cat===c[0]).length;if(n)return toast('Move or delete the '+n+' model'+(n>1?'s':'')+' in '+c[0]+' first.'),true;if(cu)return toast(cu+' custom item'+(cu>1?'s':'')+' in your hall use '+c[0]+'. Remove them first.'),true;LX.cats=CATS.filter(x=>x!==c);saveLib();applyLib();render()}
+ else if(a==='crm'){const c=CATS[+d.k],n=dbList().filter(i=>i.category===c[0]&&!LX.del.includes(i.id)).length+Object.values(S.models||{}).filter(m=>m.category===c[0]&&!isBase(m.id)).length,cu=S.inst.filter(i=>i.lib==='custom'&&i.cat===c[0]).length;if(n)return toast('Move or delete the '+n+' model'+(n>1?'s':'')+' in '+c[0]+' first.'),true;if(cu)return toast(cu+' custom item'+(cu>1?'s':'')+' in your hall use '+c[0]+'. Remove them first.'),true;LX.cats=CATS.filter(x=>x!==c);saveLib();applyLib();render()}
  else if(a==='creset'){const miss=CATS.filter(c=>!BASECATS.some(b=>b[0]===c[0])&&LIB.items.some(i=>i.category===c[0]));delete LX.cats;saveLib();applyLib();render();toast(miss.length?'Categories reset. Categories that still hold models were kept at the end.':'Categories reset')}
  else return false;return true}
 /* category rename: moves models (as overrides), custom hall items and the graph filter to the new name */
 function renameCat(k,v){const old=CATS[k][0];v=v.trim();if(!v||v===old)return;if(CATS.some(c=>c[0].toLowerCase()===v.toLowerCase()&&c[0]!==old))return toast('That category already exists.');
- const c=CATS.map(x=>x.slice());c[k][0]=v;LX.cats=c;LIB.items.filter(i=>i.category===old).forEach(i=>{if(isHallM(i.id)){S.models[i.id].category=v;return}const it=LX.items[i.id]||JSON.parse(JSON.stringify(i));it.category=v;it.updated=today();LX.items[i.id]=it});
+ const c=CATS.map(x=>x.slice());c[k][0]=v;LX.cats=c;dbList().filter(i=>i.category===old).forEach(i=>{const it=LX.items[i.id]||cl(i);it.category=v;it.updated=today();LX.items[i.id]=it});Object.values(S.models||{}).forEach(m=>{if(m.category===old)m.category=v});
  S.inst.forEach(i=>{if(i.lib==='custom'&&i.cat===old)i.cat=v});if(S.filter[old]!==undefined){S.filter[v]=S.filter[old];delete S.filter[old]}if(LCAT===old)LCAT=v;saveLib();applyLib();save();render()}
 function libChange(t,d){const id=curLib();
  if(d.dbc!==undefined){DBC=t.value;render();return true}
@@ -544,7 +587,7 @@ function libChange(t,d){const id=curLib();
  if(d.dt==='type'){editItem(id,it=>{const x=it.docs.find(q=>q.id===d.did);if(x)x.type=t.value});return true}
  if(d.dt==='title')return true;
  if(d.lcat!==undefined){LCAT=t.value;render();return true}
- if((d.ci!==undefined||d.cn!==undefined)&&!ADMIN){toast('Turn on Admin mode to change categories.');render();return true}
+ if((d.ci!==undefined||d.cn!==undefined)&&!ADV&&!ADMIN){toast('Turn on Advanced mode to change categories.');render();return true}
  if(d.ci!==undefined){const c=CATS.map(x=>x.slice());c[+d.ci][1]=t.value;LX.cats=c;saveLib();applyLib();render();return true}
  if(d.cn!==undefined){const o=CATS[+d.cn][0];renameCat(+d.cn,t.value);const nw=CATS[+d.cn][0];if(nw!==o){if(LCED===o)LCED=nw;if(LOPEN['cat:'+o])setOpen('cat:'+nw,true)}render();return true}
  if(t.id==='lphf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.78),ar=c.height/c.width;editItem(id,it=>{it.img=url;it.imgAR=ar});render();toast('Image saved on the model and its cards.')};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f);return true}
@@ -552,7 +595,7 @@ function libChange(t,d){const id=curLib();
  if(t.id==='limpf'){const f=t.files[0];t.value='';if(!f)return true;if(/\.zip$/i.test(f.name)){f.arrayBuffer().then(importLibZip);return true}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.items))throw 0;const n=importLib(j);render();toast(n+' model'+(n===1?'':'s')+' imported')}catch(x){toast('That isn’t a library file.')}};r.readAsText(f);return true}
  return false}
 function libInput(t,d){const id=curLib();
- if(d.dbn!==undefined){DBN=t.value;return true}
+ if(d.dbn!==undefined){DBN=t.value;DBNE=true;return true}
  if(d.dbby!==undefined){DBBY=t.value;try{localStorage.setItem('khs_dbby',DBBY)}catch(e){}return true}
  if(d.dbq!==undefined){DBQ=t.value;const pos=t.selectionStart;render();const f=document.querySelector('[data-dbq]');if(f){f.focus();f.setSelectionRange(pos,pos)}return true}
  if(d.lq!==undefined){LQ=t.value;const pos=t.selectionStart;render();const f=document.querySelector('[data-lq]');if(f){f.focus();f.setSelectionRange(pos,pos)}return true}
@@ -579,13 +622,13 @@ function docPath(mid,type,name,ext,docs){let b='manuals/'+mid+'/'+type+'-'+slugF
 async function sha256(buf){try{const h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
 const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 async function addDocFile(mid,f,type,title){const ext=(f.name.match(/\.[A-Za-z0-9]+$/)||[''])[0].toLowerCase(),buf=await f.arrayBuffer(),id='d'+nid();
- const d={id,type,title:title||f.name.replace(/\.[A-Za-z0-9]+$/,''),kind:'file',file:docPath(mid,type,title||f.name,ext,LI[mid].docs||[]),mime:f.type||'',size:f.size,sha256:await sha256(buf),added:new Date().toISOString().slice(0,10)};
+ const d={id,type,title:title||f.name.replace(/\.[A-Za-z0-9]+$/,''),kind:'file',file:docPath(mid,type,title||f.name,ext,CI(mid).docs||[]),mime:f.type||'',size:f.size,sha256:await sha256(buf),added:new Date().toISOString().slice(0,10)};
  try{await docPut(id,new Blob([buf],{type:f.type}))}catch(e){toast('This browser couldn’t store the file.');return}
  editItem(mid,it=>(it.docs=it.docs||[]).push(d));render();toast('Document added')}
 function addDocLink(mid,url,type,title){url=url.trim();if(!/^https?:\/\/\S+$/i.test(url))return toast('Enter a web address that starts with http:// or https://');
  let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
  editItem(mid,it=>(it.docs=it.docs||[]).push({id:'d'+nid(),type,title:title||docTL(type)+(host?' ('+host+')':''),kind:'link',url,added:new Date().toISOString().slice(0,10)}));render();toast('Link added. Run tools/fetch_manuals.py to keep a copy in the repo.')}
-async function openDoc(mid,did){const d=(LI[mid].docs||[]).find(x=>x.id===did);if(!d)return;const w=window.open('about:blank','_blank');
+async function openDoc(mid,did){const d=((CI(mid)||LI[mid]||{}).docs||[]).find(x=>x.id===did);if(!d)return;const w=window.open('about:blank','_blank');
  if(d.kind==='link'){if(w)w.location=d.url;return}
  const b=await docGet(d.id);if(b){const u=URL.createObjectURL(b);if(w)w.location=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}else if(w)w.location=d.file}
 function docList(it,edit){const ds=it.docs||[];if(!ds.length)return edit?'<p class="muted" style="margin:0 0 10px">No documents yet.</p>':'';
@@ -600,23 +643,33 @@ function docSection(it){const T=DOCT.map(o=>'<option value="'+o[0]+'">'+o[1]+'</
  +'<div class="row"><button class="btn sm pri" data-act="dup"><i class="ti ti-upload"></i>Upload file</button><input class="field" id="durl" style="flex:1;min-width:180px;width:auto" placeholder="https://… link to a manual or web page" aria-label="Document link"><button class="btn sm" data-act="dlink"><i class="ti ti-link"></i>Add link</button></div>'
  +'<input type="file" id="dfile" accept="'+DOCACC+'" hidden></div>'}
 /* manifest of every document: what the parsing module reads (also rebuilt by tools/fetch_manuals.py) */
-function docManifest(){const docs=[];LIB.items.forEach(it=>(it.docs||[]).forEach(d=>docs.push({model:it.id,modelName:it.name,brand:it.brand||'',part:it.model||'',category:it.category,id:d.id,type:d.type,title:d.title,kind:d.kind,copy:d.copy!==false,note:d.note||null,file:d.file||null,url:d.url||null,mime:d.mime||null,size:d.size||null,sha256:d.sha256||null,added:d.added||null,fetched:d.fetched||null})));
+function docManifest(list){const docs=[];(list||BASE.items).forEach(it=>(it.docs||[]).forEach(d=>docs.push({model:it.id,modelName:it.name,brand:it.brand||'',part:it.model||'',category:it.category,id:d.id,type:d.type,title:d.title,kind:d.kind,copy:d.copy!==false,note:d.note||null,file:d.file||null,url:d.url||null,mime:d.mime||null,size:d.size||null,sha256:d.sha256||null,added:d.added||null,fetched:d.fetched||null})));
  return{app:'kh-manuals',version:1,generated:new Date().toISOString(),docs}}
 const dslug=v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'other',IMGX={'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp','image/gif':'.gif','image/svg+xml':'.svg'};
 const jfile=o=>JSON.stringify(o,null,1)+'\n';
 /* Admin mode: write kh-equipment-db.zip = data/equipment/db.json, one file per model (+ image), manuals; tools/equipment_db.py import applies it */
-async function exportDbZip(){const P=dbPending(),files={},nv=BASE.version+(P.n?1:0),d0=today(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
- const notes=(DBN===null?dbNotes(P):DBN).split('\n').map(x=>x.trim()).filter(Boolean);
- const log=(BASE.changelog||[]).slice();if(P.n)log.unshift(Object.assign({version:nv,date:d0},DBBY.trim()?{by:DBBY.trim()}:{},{changes:notes.length?notes:['Updated.']}));
- files['data/equipment/db.json']=jfile({app:'kh-equipment-db',schema:1,version:nv,updated:P.n?d0:(BASE.updated||d0),source:BASE.source||'',categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:LIB.portTypes,cables:LIB.cables,changelog:log});
- const its=LIB.items.filter(i=>!isHallM(i.id)).sort((a,b)=>ci(a.category)-ci(b.category)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())||(a.id<b.id?-1:1));
+/* Publish (Admin mode): the database with drafts becomes the next version, live in this browser at once (PUB); drafts are cleared; the zip downloads */
+function publishDb(){const P=dbPending();if(!P.n)return toast('There are no changes to publish.');const nv=BASE.version+1,d0=today();
+ const notes=(DBN===null?dbNotes(P):DBN).split('\n').map(x=>x.trim()).filter(Boolean),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
+ const items=dbList().filter(i=>!LX.del.includes(i.id)).map(cl).sort((a,b)=>ci(a.category)-ci(b.category)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())||(a.id<b.id?-1:1));
+ items.forEach(m=>{m.added=m.added||d0;m.updated=m.updated||d0});
+ const db={version:nv,updated:d0,source:BASE.source||'',categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:BASE.portTypes||LIB.portTypes,cables:BASE.cables||LIB.cables,
+  changelog:[Object.assign({version:nv,date:d0},DBBY.trim()?{by:DBBY.trim()}:{},{changes:notes.length?notes:['Updated.']})].concat(BASE.changelog||[]),items};
+ try{localStorage.setItem('khs_pubdb',JSON.stringify(db))}catch(e){return toast('This browser is out of space, so the database could not be published. Use smaller images and try again.')}
+ PUB=db;BASE=db;setBaseCats();LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();save();exportDbZip(db);render();
+ const up=Object.keys(S.models||{}).filter(id=>hallState(id)==='Update').length;
+ toast('Version '+nv+' published. kh-equipment-db.zip downloaded for the repo.'+(up?' Your hall has '+up+' model'+(up>1?'s':'')+' with an update available in the Equipment Configurator.':''))}
+/* write kh-equipment-db.zip from a database object: data/equipment/db.json, one file per model (+ image), manuals; tools/equipment_db.py import applies it */
+async function exportDbZip(DBO){DBO=DBO||BASE;const files={},nv=DBO.version,d0=today(),ci=n=>{const k=(DBO.categories||[]).findIndex(c=>c.name===n);return k<0?99:k};
+ files['data/equipment/db.json']=jfile({app:'kh-equipment-db',schema:1,version:nv,updated:DBO.updated||d0,source:DBO.source||'',categories:DBO.categories,portTypes:DBO.portTypes||LIB.portTypes,cables:DBO.cables||LIB.cables,changelog:DBO.changelog||[]});
+ const its=DBO.items.slice().sort((a,b)=>ci(a.category)-ci(b.category)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())||(a.id<b.id?-1:1));
  for(const it of its){const m=cl(it),dir='data/equipment/'+dslug(m.category)+'/';delete m.base;m.added=m.added||d0;m.updated=m.updated||d0;
   if(hasImg(m)){const mm=m.img.match(/^data:([^;,]+);base64,(.*)$/);if(mm){const ext=IMGX[mm[1]]||'.png',bin=atob(mm[2]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);files[dir+m.id+ext]=u;m.img=m.id+ext}else delete m.img}else delete m.img;
   files[dir+m.id+'.json']=jfile(m)}
  let miss=0;for(const it of its)for(const dd of(it.docs||[]))if(dd.kind==='file'){const b=await docGet(dd.id);if(b)files[dd.file]=new Uint8Array(await b.arrayBuffer());else miss++}
- const man=docManifest();man.docs=man.docs.filter(x=>!isHallM(x.model));files['manuals/index.json']=jfile(man);
+ const man=docManifest(its);files['manuals/index.json']=jfile(man);
  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([zipStore(files)],{type:'application/zip'}));el.download='kh-equipment-db.zip';document.body.appendChild(el);el.click();el.remove();
- toast('Database version '+nv+' exported ('+its.length+' models). In the repo run: python tools/equipment_db.py import kh-equipment-db.zip, then python build.py.'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and are expected in the repo already.':''))}
+ if(DBO===BASE&&!PUB)toast('Database version '+nv+' downloaded ('+its.length+' models).'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and are expected in the repo already.':''))}
 async function exportLibZip(){const files={},te=new TextEncoder();const j={version:BASE.version,source:BASE.source,categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:LIB.portTypes,cables:LIB.cables,items:LIB.items};
  files['data/library.json']=JSON.stringify(j,null,1);let miss=0;
  for(const it of LIB.items)for(const d of(it.docs||[]))if(d.kind==='file'){const b=await docGet(d.id);if(b)files[d.file]=new Uint8Array(await b.arrayBuffer());else miss++}
@@ -924,9 +977,9 @@ document.addEventListener('click',e=>{
  else if(a==='sample'){if((S.inst.length||S.conns.length)&&!twice('sample','This replaces your gear and connections.'))return;sample();save();render()}
  else if(a==='clear'){if(twice('clear','This removes all gear and connections.')){S.inst=[];S.conns=[];S.pos={};save();render()}}
  else if(a==='mto')exportTakeoff();
- else if(a==='exp'){const j={app:'kh-setup',version:'0.3',dbv:LIB.version,hall:S.hall,models:S.models,inst:S.inst,conns:S.conns,pos:S.pos,locs:S.locs,locc:S.locc,cv:S.cv,lbn:S.lbn,lib:setupLib()};const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/json'}));el.download=((S.hall||'kingdom-hall').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'-')||'hall')+'-setup.json';document.body.appendChild(el);el.click();el.remove();toast('Setup file exported')}
+ else if(a==='exp'){const j={app:'kh-setup',version:'0.3',dbv:LIB.version,hc:S.hc,hall:S.hall,models:S.models,inst:S.inst,conns:S.conns,pos:S.pos,locs:S.locs,locc:S.locc,cv:S.cv,lbn:S.lbn,lib:setupLib()};const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/json'}));el.download=((S.hall||'kingdom-hall').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'-')||'hall')+'-setup.json';document.body.appendChild(el);el.click();el.remove();toast('Setup file exported')}
  else if(a==='imp')$('#imp').click();
- else if(a==='pok'){const j=PEND;(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});const vm=j.dbv&&j.dbv!==LIB.version?' It was saved with equipment database version '+j.dbv+'; this app has version '+LIB.version+'.':'';S={hall:j.hall||'',inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,lbn:j.lbn||{},filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside'],models:j.models||{}};const nm=mergeSetupLib(j.lib);applyLib();PEND=null;UNDO=[];SYNC={};migrateModels();save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' saved with the hall':'')+'.'+vm)}
+ else if(a==='pok'){const j=PEND;(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});const vm=j.dbv&&j.dbv!==LIB.version?' It was saved with equipment database version '+j.dbv+'; this app has version '+LIB.version+'.':'';S={hall:j.hall||'',inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,lbn:j.lbn||{},filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside'],models:j.models||{},hc:j.hc};const nm=mergeSetupLib(j.lib);applyLib();PEND=null;UNDO=[];SYNC={};migrateModels();save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' saved with the hall':'')+'.'+vm)}
  else if(a==='pno'){PEND=null;render()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.etag){const i=S.inst.find(x=>x.iid===d.etag);if(i){const v=t.value.trim().toUpperCase(),old=i.tag||'',oth=v&&v!==old?S.inst.find(x=>x!==i&&x.tag===v):null;const set=()=>{if(v)i.tag=v;else delete i.tag};
   if(oth){askSwap(v,iname(oth),old,ok=>{if(ok){set();if(old)oth.tag=old;else delete oth.tag;save();toast('Swapped: '+v+' and '+(old||'no label')+'.')}render();reopenCM()});return}
@@ -1407,7 +1460,7 @@ function render(){
  const h=location.hash||'#/',a=$('#app');a.className=h.startsWith('#/graph')?'wide':h.startsWith('#/guide/')||h==='#/labels'?'guide':'';closePop();
  const m=h.match(/^#\/(cat|dev)\/(.+)$/);if(m&&m[1]==='cat'){setOpen('cat:'+decodeURIComponent(m[2]),true);location.replace('#/lib');return}
  const oc=$('#cv'),sl=oc?oc.scrollLeft:0,stp=oc?oc.scrollTop:0;
- a.innerHTML=h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'?libPage():h==='#/libdb'?dbPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):m?devPage(m[2]):home();
+ a.innerHTML=h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'?libPage():h==='#/libdb'?dbPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):h.startsWith('#/db/')?libEditPage(decodeURIComponent(h.slice(5))):m?devPage(m[2]):home();
  if(h==='#/labels'||h.startsWith('#/guide/'))applyGZ();
  if(h.startsWith('#/graph')){fitCv();drawLines();const nc=$('#cv');if(oc&&nc){nc.scrollLeft=sl;nc.scrollTop=stp}}}
 if(migrateModels()|S.inst.reduce((n,i)=>n+biFix(i.ports),0))save();

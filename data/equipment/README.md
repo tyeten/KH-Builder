@@ -26,8 +26,9 @@ python tools/fetch_manuals.py          # download linked manuals, fill size/sha2
 
 ## Who edits what
 
-- **Users (Admin mode off, the default).** Database models are read-only in the app. "Make an editable copy for this hall" copies a model into the hall (`S.models`); the hall's cards switch to the copy and keep their connections. New models and custom gear made without Admin mode are hall models too. Hall models are saved and exported with the hall setup file, never in this database.
-- **Admins (Admin mode on, Equipment Configurator toolbar).** Edits to database models are drafts on that device (browser storage). The Equipment database page lists them and exports `kh-equipment-db.zip` with the next version number and the change notes. Apply it here with `tools/equipment_db.py import`, review the git diff, build and commit. An admin can also move a hall model into the database ("Add to the equipment database").
+- **The database is only edited on the Equipment database page, in Admin mode.** Edits are drafts on that device and only that page shows them. **Publish** makes the next version live in that browser at once and downloads `kh-equipment-db.zip`; apply it here with `tools/equipment_db.py import`, review the git diff, build and commit so every copy of the app gets it.
+- **Halls never write to the database.** Adding a model to a hall gives the hall its own copy (saved and exported with the hall). The configurator, device page and graphical editor change only that copy, and every card of that model in the hall shares it.
+- **Updates.** When a published version changes a model a hall uses, the configurator marks it "Update available"; the user chooses to update the hall copy (connections to jacks that no longer exist are removed).
 - Hall setups record the database version they were saved with (`dbv`), and importing a setup made with another version says so.
 
 ## Toward a central database
