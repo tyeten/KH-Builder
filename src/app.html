@@ -21,7 +21,8 @@ button,select,input{font:inherit;color:inherit}
 .btn.link{border:0;padding:6px 4px;color:var(--ac)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}.htile{margin:0}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hmain{min-width:0}.hmain>div{margin-top:2px}.hopen{flex:0 0 auto;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:#1f8f4e;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.hopen i{font-size:28px}.hopen:hover{background:#18763f}.hopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #1f8f4e}.hmenu{margin-top:10px;padding-top:10px;border-top:.5px solid var(--bd)}.hdel{align-items:center;padding:6px 0;border-top:.5px solid var(--bd)}#hsave{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--card);border:.5px solid var(--bd);color:var(--mu,#999)}#hsave .btn{margin-left:4px}#hsave.hs-local,#hsave.hs-err{color:#e0a030;border-color:#e0a030}@media print{#hsave{display:none}}.hconn{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.hdet{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.hdet label{display:block;margin-bottom:4px}@media(max-width:700px){.hgrid{grid-template-columns:1fr}}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}.htile{margin:0}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hmain{min-width:0}.hmain>div{margin-top:2px}.hopen{flex:0 0 auto;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:#1f8f4e;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.hopen i{font-size:28px}.hopen:hover{background:#18763f}.hopen:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #1f8f4e}.hmenu{margin-top:10px;padding-top:10px;border-top:.5px solid var(--bd)}.hdel{align-items:center;padding:6px 0;border-top:.5px solid var(--bd)}#hsave{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--card);border:.5px solid var(--bd);color:var(--mu,#999)}#hsave .btn{margin-left:4px}#hsave.hs-local,#hsave.hs-err{color:#e0a030;border-color:#e0a030}@media print{#hsave{display:none}}.hconn{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.itbl{overflow-x:auto}.itbl table{width:100%;border-collapse:collapse;font-size:14px}.itbl th{text-align:left;font-weight:500;color:var(--tx2);font-size:13px;padding:4px 6px}.itbl td{padding:3px 6px;vertical-align:middle}.itbl td .field{min-width:120px}.isec{display:flex;gap:4px;align-items:center}.isec .btn{margin:0}.irev td{border-top:.5px solid var(--bd)}
+.hdet{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.hdet label{display:block;margin-bottom:4px}@media(max-width:700px){.hgrid{grid-template-columns:1fr}}
 .card{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:14px}
 .tile{cursor:pointer;min-height:100px;text-align:left}.tile.lc{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 12%,var(--card));box-shadow:inset 5px 0 0 var(--lc)}.tile.lc:hover{border-color:var(--tx2)}.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-right:5px;vertical-align:baseline}.tile:hover{border-color:var(--tx2)}.tile i{font-size:24px;color:var(--ac)}.tile b{display:block;font-weight:500;margin-top:6px}
 .field{width:100%;border:.5px solid var(--bd2);background:var(--card);border-radius:8px;padding:8px 10px}
@@ -158,13 +159,14 @@ const sidF=s=>String(s).replace(/[^\w\-]/g,'_');
 function splitState(st){const j=JSON.parse(JSON.stringify(st)),imgs={},docs=[];delete j.filter;
  const take=(o,base)=>{if(typeof o.img==='string'&&o.img.indexOf('data:image/')===0){const mime=o.img.slice(5,o.img.search(/[;,]/)),p='images/'+base+(MIMEX[mime]||'.png');imgs[p]=o.img;o.img=p}};
  Object.keys(j.models||{}).forEach(k=>{const m=j.models[k];take(m,'model-'+sidF(k));(m.docs||[]).forEach(d=>{if(d.kind==='file')docs.push({id:d.id,name:sidF(d.id)+((String(d.file||'').match(/\.[A-Za-z0-9]+$/)||[''])[0].toLowerCase())})})});
+ (((j.info||{}).docs)||[]).forEach(d=>docs.push({id:d.id,name:sidF(d.id)+((String(d.file||'').match(/(\.[A-Za-z0-9]+)+$/)||[''])[0].toLowerCase())}));
  (j.inst||[]).forEach(i=>take(i,'card-'+sidF(i.iid)));return{json:j,imgs,docs}}
 function stateOf(j){const st={...j};['app','version','id','created','edited','deleted'].forEach(k=>delete st[k]);if(st.lib&&Object.keys(st.lib).length)st._implib=st.lib;delete st.lib;return st}
 async function joinState(d,st){let idir=null;try{idir=await d.getDirectoryHandle('images')}catch(e){}
  const put=async o=>{if(typeof o.img!=='string'||o.img.indexOf('images/')!==0)return;if(!idir){delete o.img;return}const n=o.img.slice(7);
   try{const f=await(await idir.getFileHandle(n)).getFile(),ex=(n.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();o.img=await blobData(f.type?f:new Blob([f],{type:EXMIME[ex]||'image/png'}))}catch(e){delete o.img}};
  for(const k of Object.keys(st.models||{}))await put(st.models[k]);for(const i of st.inst||[])await put(i);
- const docs=splitState({models:st.models||{}}).docs;if(docs.length){let dd=null;try{dd=await d.getDirectoryHandle('docs')}catch(e){}
+ const docs=splitState({models:st.models||{},info:st.info}).docs;if(docs.length){let dd=null;try{dd=await d.getDirectoryHandle('docs')}catch(e){}
   if(dd)for(const x of docs)if(!(await kdGet(x.id))){try{await kdPut(x.id,await(await dd.getFileHandle(x.name)).getFile())}catch(e){}}}
  return st}
 const WROTE={};
@@ -416,10 +418,274 @@ function takeoffBook(){const T=takeoffData(),hall=S.hall||'Kingdom Hall',date=ne
  return{blob:xBook([{name:'Summary',rows:sr,o:{w:[18,48,16,26,11,7,7,15,12,14,44],freeze:4,filter:fr(last,11)}},{name:'By location',rows:lr,o:{w:[30,18,48,16,26,7,7],freeze:4,filter:fr(lr.length,7)}},{name:'Cable schedule',rows:cr,o:{w:[9,16,22,30,22,22,30,22,44,11],freeze:4,filter:fr(cr.length,10)}}]),T}}
 function exportTakeoff(){if(!S.inst.length)return toast('Add some equipment first.');const{blob,T}=takeoffBook(),el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=((S.hall||'kingdom-hall').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'-')||'hall')+'-material-takeoff.xlsx';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),4000);
  toast(T.noLen.length?'Takeoff downloaded. '+T.noLen.length+' cable'+(T.noLen.length>1?'s have':' has')+' no length yet.':'Takeoff downloaded.')}
+/* LDC RFI reader: reads "LDC 05.06 Computer / Account RFI" (.docx with Word content controls) into a plain object.
+   unzipFile reads one file out of a zip (stored or deflated, via DecompressionStream). rfiParse walks the document by section heading
+   and row label, so it does not depend on content-control ids. Blank answers (placeholder text showing) read as ''. */
+async function unzipFile(buf,name){
+ const d=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('not a zip');
+ let p=d.getUint32(e+16,true);const n=d.getUint16(e+10,true),td=new TextDecoder();
+ for(let k=0;k<n;k++){
+  const meth=d.getUint16(p+10,true),csz=d.getUint32(p+20,true),fl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);
+  const fn=td.decode(u8.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;
+  if(fn!==name)continue;
+  const st=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),data=u8.subarray(st,st+csz);
+  if(meth===0)return td.decode(data);
+  if(meth!==8)throw new Error('zip method '+meth);
+  const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return td.decode(await new Response(s).arrayBuffer())}
+ return null}
+/* prompt texts that some fields keep as real text instead of a placeholder */
+const RFIPH=new Set(['type of conference system used','choose an item.','click or tap here to enter text.']);
+function rfiParse(xml){
+ const doc=new DOMParser().parseFromString(xml,'application/xml'),WN='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const kids=(e,n)=>[...e.childNodes].filter(c=>c.localName===n),kid=(e,n)=>kids(e,n)[0];
+ const txt=e=>{let s='';const w=x=>{for(const c of x.childNodes){if(c.nodeType!==1)continue;const l=c.localName;
+   if(l==='t')s+=c.textContent;else if(l==='tab')s+='\t';else if(l==='br'||l==='cr')s+='\n';else if(l==='p'){if(s&&!s.endsWith('\n'))s+='\n';w(c)}else if(l!=='sdtPr'&&l!=='rPr'&&l!=='pPr')w(c)}};w(e);return s.trim()};
+ /* value of a content control: '' when the placeholder shows, true/false for check boxes */
+ const val=sdt=>{const pr=kid(sdt,'sdtPr'),ct=kid(sdt,'sdtContent');
+  const cb=pr&&[...pr.childNodes].find(c=>c.localName==='checkbox');
+  if(cb){const ch=[...cb.childNodes].find(c=>c.localName==='checked');const v=ch&&ch.getAttributeNS(ch.namespaceURI,'val');return v==='1'||v==='true'}
+  if(pr&&kid(pr,'showingPlcHdr'))return'';const v=ct?txt(ct):'';return RFIPH.has(v.toLowerCase())?'':v};
+ /* every leaf content control (no nested controls) inside e, in order */
+ const ctrls=e=>{const out=[];const w=x=>{for(const c of x.childNodes){if(c.nodeType!==1)continue;
+   if(c.localName==='sdt'){const ct=kid(c,'sdtContent');if(ct&&ct.getElementsByTagNameNS(WN,'sdt').length)w(ct);else out.push(val(c))}else w(c)}};w(e);return out};
+ /* label text of e: text outside content controls */
+ const lab=e=>{let s='';const w=x=>{for(const c of x.childNodes){if(c.nodeType!==1||c.localName==='sdt')continue;if(c.localName==='t')s+=c.textContent;else w(c)}};w(e);return s.replace(/\s+/g,' ').trim()};
+ const rowsOf=tbl=>{const out=[];const w=x=>{for(const c of x.childNodes){if(c.localName==='tr')out.push(c);else if(c.localName==='sdt'){const ct=kid(c,'sdtContent');if(ct)w(ct)}}};w(tbl);return out};
+ const body=doc.getElementsByTagNameNS(WN,'body')[0];if(!body)throw new Error('no document body');
+ const R={form:'LDC 05.06 Computer / Account RFI',project:'',complex:{event:'',cyber:'',khoc:''},tech:[],pcs:[],conf:{rows:[],equip:'',pin:''},
+  voip:{user:'',pw:'',poc:'',model:'',ids:[]},cams:{nvr:'',user:'',pw:'',poc:'',stat:null,ips:'',range:'',list:[]},
+  net:{isp:'',type:'',poc:'',mpoe:'',user:'',pw:'',stat:null,gw:'',wifi:[]}};
+ const yn=v=>v[0]===true?true:v[1]===true?false:null,any=o=>Object.values(o).some(v=>v);
+ let sec='',title='',found=0;
+ const blocks=[];const flat=x=>{for(const c of x.childNodes){if(c.localName==='sdt'){const ct=kid(c,'sdtContent');if(ct)flat(ct)}else if(c.localName==='p'||c.localName==='tbl')blocks.push(c)}};flat(body);
+ for(const b of blocks){
+  if(b.localName!=='tbl'){const t=lab(b),low=t.toLowerCase();
+   if(/computer\s*\/\s*account rfi/.test(low))found++;
+   if(/^project\b/.test(low)){R.project=ctrls(b)[0]||'';continue}
+   if(t&&t.length<60&&!/^click the/.test(low))sec=low,title=t;continue}
+  const rows=rowsOf(b).map(tr=>({lab:lab(tr).toLowerCase(),v:ctrls(tr),cells:kids(tr,'tc').length+kids(tr,'sdt').length}));
+  if(/complex pocs/.test(sec)){found++;for(const r of rows){if(/broadcast/.test(r.lab))R.complex.event=r.v[0]||'';else if(/cyber/.test(r.lab))R.complex.cyber=r.v[0]||'';else if(/khoc/.test(r.lab))R.complex.khoc=r.v[0]||''}}
+  else if(/congregation poc|technical poc/.test(sec)){for(const r of rows)if(r.v.length>=2){const o={cong:r.v[0]||'',poc:r.v[1]||'',area:r.v[2]||''};if(any(o))R.tech.push(o)}}
+  else if(/\bpc\b/.test(sec)){const pc={name:title,accts:[]};let k=0;rows.forEach(r=>{if(r.v.length>=3){const o={acct:r.v[0]||'',user:r.v[1]||'',pw:r.v[2]||'',poc:r.v[3]||''};
+    if(any(o)){if(!o.acct&&k<2)o.acct=k?'Specialized account':'Admin account';pc.accts.push(o)}k++}});R.pcs.push(pc)}
+  else if(/conferenc/.test(sec)){for(const r of rows){if(/platform equipment/.test(r.lab)){R.conf.equip=r.v[0]||'';R.conf.pin=r.v[1]||''}
+    else if(r.v.length>=4){const o={cong:r.v[0]||'',sys:r.v[1]||'',user:r.v[2]||'',pw:r.v[3]||'',poc:r.v[4]||''};if(any(o))R.conf.rows.push(o)}}}
+  else if(/voip|telephone/.test(sec)){for(const r of rows){if(/voice|voip/.test(r.lab)){R.voip.user=r.v[0]||'';R.voip.pw=r.v[1]||'';R.voip.poc=r.v[2]||''}
+    else if(/^model/.test(r.lab))R.voip.model=r.v[0]||'';else if(r.v.length>=2){const o={cong:r.v[0]||'',id:r.v[1]||''};if(any(o))R.voip.ids.push(o)}}}
+  else if(/camera/.test(sec)){const C=R.cams;for(const r of rows){if(/^nvr/.test(r.lab)){C.nvr=r.v[0]||'';C.user=r.v[1]||'';C.pw=r.v[2]||'';C.poc=r.v[3]||''}
+    else if(/static ip address/.test(r.lab))C.stat=yn(r.v);else if(/if static/.test(r.lab))C.ips=r.v[0]||'';else if(/if not static/.test(r.lab))C.range=r.v[0]||'';
+    else if(r.v.length>=3){const o={name:r.v[0]||'',model:r.v[1]||'',view:r.v[2]||'',ip:r.v[3]||''};if(any(o))C.list.push(o)}}}
+  else if(/network/.test(sec)){const N=R.net;for(const r of rows){if(/^internet information/.test(r.lab)){N.isp=r.v[0]||'';N.type=r.v[1]||'';N.poc=r.v[2]||''}
+    else if(/^mpoe/.test(r.lab))N.mpoe=r.v[0]||'';else if(/internet company/.test(r.lab)){N.user=r.v[0]||'';N.pw=r.v[1]||''}
+    else if(/static ip address/.test(r.lab)){N.stat=yn(r.v);N.gw=typeof r.v[2]==='string'?r.v[2]:''}
+    else if(/used for/.test(r.lab)||r.v.length>=3&&!/khoc/.test(r.lab)){const o={ssid:r.v[0]||'',pw:r.v[1]||'',use:r.v[2]||''};if(any(o))N.wifi.push(o)}}}}
+ if(!found)throw new Error('This does not look like the LDC Computer / Account RFI form.');
+ return R}
+/* ---------- Kingdom Hall information (#/info), filled from the LDC 05.06 Computer / Account RFI (Alex, 2026-12-11) ----------
+   S.info = the RFI's answers (rfiBlank shape) + docs (uploaded RFI documents, newest first: {id,title,name,file,size,added,enc}) + rfi {name,at}
+   (last applied upload) + sec {salt,chk} (hall passphrase). Secret fields (passwords, PIN: RFIS entries flagged 1) are stored as
+   'enc:'+base64(iv+AES-GCM ciphertext), key from the passphrase by PBKDF2-SHA256. The key lives in memory only (IKEY), so the passphrase is
+   typed once each time the hall is opened; IPLAIN maps stored ciphertext to plain text while unlocked. Stored RFI documents are encrypted too
+   (enc) when the hall has a passphrase. Uploading shows a review list (RREV: New / Changed / Same with tick boxes); Apply writes the ticked
+   items, adds congregation names missing from Hall setup's Congregations, and keeps the document. Blank answers never wipe a field. */
+const RFIA=['Audio / Video','Security System / Camera','Networking'],RFIT=['Cable','Satellite','Fiber','DSL/ISDN','Cellular'];
+const RFIPC=k=>({p:'pcs.'+k+'.accts',k:'acct',c:[['acct','Account'],['user','Username / email'],['pw','Password',1],['poc','POC name']]});
+const RFIS=[
+ {id:'complex',t:'Complex contacts',f:[['project','Project'],['complex.event','Broadcast Event Coordinator'],['complex.cyber','Complex Cyber Security POC'],['complex.khoc','KHOC Coordinator']]},
+ {id:'tech',t:'Technical contacts',note:'Congregation contacts for technical questions about computers, networks, cameras and so on.',l:[{p:'tech',k:'cong',c:[['cong','Congregation'],['poc','Technical POC / contact'],['area','Area of expertise',0,RFIA]]}]},
+ {id:'pcs',t:'Computers',pcs:1},
+ {id:'conf',t:'Conferencing',note:'The conferencing system each congregation uses, such as JWConf, Zoom or Microsoft Teams.',l:[{p:'conf.rows',k:'cong',c:[['cong','Congregation / account'],['sys','System'],['user','Username / email'],['pw','Password',1],['poc','POC name']]}],f:[['conf.equip','Platform equipment'],['conf.pin','System password / PIN',1]]},
+ {id:'voip',t:'Telephone (VoIP)',f:[['voip.model','Model'],['voip.user','Username'],['voip.pw','Password',1],['voip.poc','POC name']],l:[{p:'voip.ids',k:'cong',t:'Congregation identification numbers',c:[['cong','Congregation'],['id','Identification number']]}]},
+ {id:'cams',t:'Exterior cameras',f:[['cams.nvr','NVR model'],['cams.user','NVR username / email'],['cams.pw','NVR password',1],['cams.poc','POC name'],['cams.stat','Static IP address?',0,'yn'],['cams.ips','Static IPs of the NVR'],['cams.range','IP range (if not static)']],l:[{p:'cams.list',k:'name',t:'Cameras',c:[['name','Camera'],['model','Model'],['view','View (position and focus)'],['ip','IP address']]}]},
+ {id:'net',t:'Network',f:[['net.isp','Internet provider'],['net.type','Connection type',0,RFIT],['net.poc','POC name'],['net.mpoe','MPOE (where telecoms enter)'],['net.user','Internet account username'],['net.pw','Internet account password',1],['net.stat','Static IP address?',0,'yn'],['net.gw','Router / gateway IP']],l:[{p:'net.wifi',k:'ssid',t:'Wi-Fi networks',c:[['ssid','SSID'],['pw','Password',1],['use','Used for']]}]}];
+function rfiBlank(){return{project:'',complex:{event:'',cyber:'',khoc:''},tech:[],pcs:[{name:'Main Auditorium PC',accts:[]},{name:'Back Room PC',accts:[]}],conf:{rows:[],equip:'',pin:''},
+ voip:{user:'',pw:'',poc:'',model:'',ids:[]},cams:{nvr:'',user:'',pw:'',poc:'',stat:null,ips:'',range:'',list:[]},net:{isp:'',type:'',poc:'',mpoe:'',user:'',pw:'',stat:null,gw:'',wifi:[]},docs:[]}}
+const IV=()=>S.info||rfiBlank(),IW=()=>S.info||(S.info=rfiBlank());
+const gp=(o,p)=>p.split('.').reduce((x,k)=>x==null?undefined:x[k],o);
+function sp(o,p,v){const a=p.split('.'),l=a.pop();a.reduce((x,k,i)=>x[k]==null?(x[k]=/^\d+$/.test(a[i+1]||l)?[]:{}):x[k],o)[l]=v}
+/* every list (with its path) in the schema, PCs included */
+const rfiLists=I=>RFIS.flatMap(s=>s.pcs?(I.pcs||[]).map((pc,k)=>({...RFIPC(k),t:pc.name})):(s.l||[]));
+const rfiFields=()=>RFIS.flatMap(s=>(s.f||[]).map(f=>({s,f})));
+/* --- passphrase and encryption --- */
+let IKEY=null;const IPLAIN=new Map();
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function ikDerive(pass,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encB(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function decB(key,u){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)))}
+async function encS(key,s){if(!s)return'';const e='enc:'+u8b64(await encB(key,new TextEncoder().encode(s)));IPLAIN.set(e,s);return e}
+async function decS(key,e){if(!e||!String(e).startsWith('enc:'))return e||'';if(IPLAIN.has(e))return IPLAIN.get(e);const s=new TextDecoder().decode(await decB(key,b64u8(e.slice(4))));IPLAIN.set(e,s);return s}
+/* plain text of a stored secret: '' when locked */
+const plain=v=>!v?'':!String(v).startsWith('enc:')?v:IPLAIN.has(v)?IPLAIN.get(v):null;
+/* every secret value path in info I */
+function secPaths(I){const out=[];rfiFields().forEach(({f})=>{if(f[2])out.push(f[0])});rfiLists(I).forEach(L=>(gp(I,L.p)||[]).forEach((r,i)=>L.c.forEach(c=>{if(c[2])out.push(L.p+'.'+i+'.'+c[0])})));return out}
+/* Envelope: the hall's passwords are encrypted with a random hall key (IDK, 32 bytes). I.sec = {v:2,salt,wp} where wp is the hall key
+   encrypted with a key from the passphrase, so changing the passphrase only re-wraps the hall key; recovery methods add more wraps later. */
+let IDK=null;
+const aesKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function ikSet(pass){const I=IW(),salt=crypto.getRandomValues(new Uint8Array(16)),kek=await ikDerive(pass,salt);
+ if(!IDK){if(I.sec&&I.sec.v===2)throw new Error('locked');IDK=crypto.getRandomValues(new Uint8Array(32));const key=await aesKey(IDK);
+  for(const p of secPaths(I)){const v=gp(I,p);if(v&&!String(v).startsWith('enc:'))sp(I,p,await encS(key,v))}
+  for(const d of I.docs||[])if(!d.enc){const b=await docGet(d.id);if(b){await docPut(d.id,new Blob([await encB(key,new Uint8Array(await b.arrayBuffer()))]));d.enc=true;d.file+='.enc'}}
+  IKEY=key}
+ I.sec={...(I.sec||{}),v:2,salt:u8b64(salt),wp:u8b64(await encB(kek,IDK))};save();await ikMasterWrap()}
+/* LDC master passphrase (Alex, 2026-12-11: one master unlocks every hall, built into KH Builder). MASTER (data/master-key.json, embedded by
+   build.py) = {v,id,pub (RSA-OAEP public JWK),salt,epriv (PKCS8 private key, AES-GCM with a key from the master passphrase)}. Every hall key
+   is also wrapped with the public key (I.sec.wm, I.sec.mid = MASTER.id) when the hall passphrase is set or the hall is unlocked, so the
+   master passphrase never has to be typed for that. Forgot the hall passphrase: unlock with the master, then set a new hall passphrase. */
+const MASTER=/*MASTER*/;
+const RSA={name:'RSA-OAEP',hash:'SHA-256'};
+async function ikMasterWrap(){const I=S.info;if(!MASTER||!IDK||!I||!I.sec||I.sec.mid===MASTER.id)return;
+ const pk=await crypto.subtle.importKey('jwk',MASTER.pub,RSA,false,['encrypt']);I.sec.wm=u8b64(new Uint8Array(await crypto.subtle.encrypt(RSA,pk,IDK)));I.sec.mid=MASTER.id;save()}
+async function ikMasterUnlock(pass){const I=IV();if(!MASTER||!I.sec||!I.sec.wm||I.sec.mid!==MASTER.id)return false;let raw;
+ try{const pkcs=await decB(await ikDerive(pass,b64u8(MASTER.salt)),b64u8(MASTER.epriv)),sk=await crypto.subtle.importKey('pkcs8',pkcs,RSA,false,['decrypt']);raw=new Uint8Array(await crypto.subtle.decrypt(RSA,sk,b64u8(I.sec.wm)))}catch(e){return false}
+ IDK=raw;IKEY=await aesKey(raw);for(const p of secPaths(I)){try{await decS(IKEY,gp(I,p))}catch(e){}}return true}
+/* make a new master key file (Alex runs this once from #/master): downloads master-key.json for data/, then rebuild */
+async function masterMake(pass){const kp=await crypto.subtle.generateKey({...RSA,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']),salt=crypto.getRandomValues(new Uint8Array(16));
+ const pkcs=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey)),j={v:1,id:'m'+Date.now().toString(36),made:new Date().toISOString().slice(0,10),pub:await crypto.subtle.exportKey('jwk',kp.publicKey),salt:u8b64(salt),epriv:u8b64(await encB(await ikDerive(pass,salt),pkcs))};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'}));a.download='master-key.json';document.body.appendChild(a);a.click();a.remove()}
+async function ikUnlock(pass){const I=IV();if(!I.sec||!I.sec.wp)return false;let raw;
+ try{raw=await decB(await ikDerive(pass,b64u8(I.sec.salt)),b64u8(I.sec.wp))}catch(e){return false}
+ IDK=raw;IKEY=await aesKey(raw);for(const p of secPaths(I)){try{await decS(IKEY,gp(I,p))}catch(e){}}await ikMasterWrap();return true}
+function askPass(title,msg,isNew,cb){const o=document.createElement('div');o.id='asko';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';
+ o.innerHTML='<div class="card" style="width:100%;max-width:380px"><b style="font-weight:500">'+esc(title)+'</b><p class="muted" style="margin:6px 0 0">'+esc(msg)+'</p><input class="field" type="password" data-p1 style="margin:10px 0 0" placeholder="Passphrase" autocomplete="new-password">'
+  +(isNew?'<input class="field" type="password" data-p2 style="margin:8px 0 0" placeholder="Type it again" autocomplete="new-password">':'')+'<p class="muted" data-er style="color:var(--wtx);margin:6px 0 0;min-height:1em"></p><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>'+(isNew?'Set passphrase':'Unlock')+'</button></div></div>';
+ document.body.appendChild(o);const p1=o.querySelector('[data-p1]'),p2=o.querySelector('[data-p2]'),er=o.querySelector('[data-er]');p1.focus();let busy=false;
+ const ok=async()=>{if(busy)return;const v=p1.value;if(isNew){if(v.length<6){er.textContent='Use at least 6 characters.';return}if(v!==p2.value){er.textContent='The two passphrases don’t match.';return}}else if(!v)return;
+  busy=true;er.textContent=isNew?'Encrypting…':'Checking…';const r=await cb(v);busy=false;if(r===false){er.textContent='That passphrase isn’t right.';p1.select();return}o.remove();render()};
+ o.addEventListener('click',e=>{if(e.target.closest('[data-ok]'))ok();else if(e.target.closest('[data-x]')||e.target===o){o.remove();cb(null)}});
+ o.addEventListener('keydown',e=>{if(e.key==='Enter')ok();else if(e.key==='Escape'){o.remove();cb(null)}})}
+/* unlocked key, asking for (or setting) the passphrase first; resolves null when cancelled */
+function needKey(why){return new Promise(res=>{if(IKEY)return res(IKEY);const I=IV();
+ if(I.sec)askPass('Unlock passwords',why||'Type this hall’s passphrase.',false,async v=>{if(v===null)return res(null);const ok=await ikUnlock(v);if(ok)res(IKEY);return ok});
+ else askPass('Set a passphrase for this hall',(why?why+' ':'')+'Passwords are saved encrypted with it, and you type it once each time you open the hall. It can’t be recovered if forgotten.',true,async v=>{if(v===null)return res(null);await ikSet(v);res(IKEY)})})}
+/* --- reading an upload into a review list --- */
+let RREV=null;
+const same=(a,b)=>String(a||'').trim()===String(b||'').trim();
+const rowKey=(r,k)=>String(r[k]||'').trim().toLowerCase();
+const rowTxt=(r,L)=>L.c.map(c=>c[2]?(r[c[0]]?'••••••':''):r[c[0]]).filter(Boolean).join(' · ');
+function congNames(R){const a=[...R.tech,...R.conf.rows,...R.voip.ids].map(r=>String(r.cong||'').trim()).filter(Boolean),have=new Set(String(S.congs||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)),out=[];
+ a.forEach(n=>{const k=n.toLowerCase();if(!have.has(k)){have.add(k);out.push(n)}});return out}
+const ynT=v=>v===true?'Yes':v===false?'No':'';
+function rfiReview(R){const I=IV(),it=[];
+ const fieldItems=s=>(s.f||[]).forEach(f=>{const nv=gp(R,f[0]);if(nv===''||nv==null)return;const ov=f[3]==='yn'?gp(I,f[0]):plain(gp(I,f[0]));
+  const st=(f[3]==='yn'?ov===nv:same(ov,nv))?'same':(ov===''||ov==null)?'new':'changed';it.push({k:'f',sec:s.t,lab:f[1],p:f[0],secret:!!f[2],yn:f[3]==='yn',ov,nv,st,on:st!=='same'})});
+ const listItems=(L,rows,olds,sec,lab)=>rows.forEach(r=>{const key=rowKey(r,L.k),oi=key?olds.findIndex(o=>rowKey(o,L.k)===key):-1,o=oi>=0?olds[oi]:null;
+  let st='new';if(o){const diff=L.c.some(c=>{const nv=r[c[0]];if(!nv)return false;const ov=c[2]?plain(o[c[0]]):o[c[0]];return !same(ov,nv)});st=diff?'changed':'same'}
+  it.push({k:'r',sec,lab,L,row:r,oi,o,st,on:st!=='same'})});
+ RFIS.forEach(s=>{fieldItems(s);if(s.pcs){R.pcs.forEach(pc=>{const k=(I.pcs||[]).findIndex(x=>same(x.name.toLowerCase(),pc.name.toLowerCase()));
+   if(k<0){if(pc.accts.length)it.push({k:'pc',sec:s.t,lab:pc.name,pc,st:'new',on:true})}else listItems(RFIPC(k),pc.accts,I.pcs[k].accts||[],s.t,pc.name)})}
+  else(s.l||[]).forEach(L=>listItems(L,gp(R,L.p)||[],gp(I,L.p)||[],s.t,L.t||s.t))});
+ congNames(R).forEach(n=>it.push({k:'cong',sec:'Hall setup',lab:'Congregations',nv:n,st:'new',on:true}));
+ return it}
+/* PDF RFIs (fillable form): PDF.js is loaded from the web only when a PDF is uploaded (Alex, 2026-12-11); Word files work offline. */
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/';let PDFP=null;
+function pdfLib(){if(!PDFP)PDFP=import(PDFJS+'pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';return m}).catch(e=>{PDFP=null;throw new Error('KH Builder couldn’t load the PDF reader from the internet. Check the connection, or upload the Word (.docx) RFI instead.')});return PDFP}
+/* form fields of a PDF: {name: value}; check boxes read as true/false */
+async function pdfFields(buf){const L=await pdfLib(),doc=await L.getDocument({data:new Uint8Array(buf.slice(0))}).promise,F=(await doc.getFieldObjects())||{},out={};
+ for(const[n,a]of Object.entries(F)){const o=a.find(x=>x.value!==undefined&&x.value!==null&&x.value!=='')||a[0];if(!o)continue;let v=o.value;
+  if(o.type==='checkbox'||o.type==='radiobutton')v=v&&v!=='Off'?(o.type==='radiobutton'?String(v):true):false;out[n]=Array.isArray(v)?v.join(', '):v}
+ await doc.destroy();return out}
+function rfiFromFields(F){if(!Object.keys(F).length)throw new Error('This PDF has no form fields. Upload the fillable RFI PDF, or the Word (.docx) RFI.');
+ throw new Error('KH Builder can’t read the fillable RFI PDF yet (its field names are still to be mapped). Upload the Word (.docx) RFI for now.')}
+const isPdf=u=>u[0]===0x25&&u[1]===0x50&&u[2]===0x44&&u[3]===0x46;
+async function rfiUpload(f){let R,buf;
+ try{buf=await f.arrayBuffer();if(isPdf(new Uint8Array(buf,0,4))){R=rfiFromFields(await pdfFields(buf))}
+  else{const x=await unzipFile(buf,'word/document.xml');if(!x)throw new Error('not a zip');R=rfiParse(x)}}
+ catch(e){return toast(/not a zip/.test(e.message)?'This file isn’t the RFI as a PDF or Word (.docx) document.':e.message)}
+ const hasSec=secPaths(R).some(p=>gp(R,p))||!!R.conf.pin;
+ if(hasSec||IV().sec){const key=await needKey(hasSec?'This RFI has passwords in it.':'');if(!key)return toast('Upload cancelled. Nothing was changed.')}
+ RREV={R,f:{name:f.name,size:f.size,buf},items:rfiReview(R)};location.hash='#/info';render();window.scrollTo(0,0)}
+async function rfiApply(){const rv=RREV;if(!rv)return;const I=IW(),key=IKEY,enc=v=>key&&v?encS(key,v):v;
+ for(const x of rv.items){if(!x.on)continue;
+  if(x.k==='f')sp(I,x.p,x.secret?await enc(x.nv):x.nv);
+  else if(x.k==='cong')S.congs=(S.congs&&S.congs.trim()?S.congs.trim().replace(/,\s*$/,'')+', ':'')+x.nv;
+  else if(x.k==='pc'){const accts=[];for(const r of x.pc.accts)accts.push({...r,pw:await enc(r.pw)});I.pcs.push({name:x.pc.name,accts})}
+  else if(x.k==='r'){const arr=gp(I,x.L.p)||(sp(I,x.L.p,[]),gp(I,x.L.p)),r={};for(const c of x.L.c){const v=x.row[c[0]];r[c[0]]=c[2]?await enc(v):v}
+   if(x.o){const t=arr[x.oi];for(const c of x.L.c)if(x.row[c[0]])t[c[0]]=r[c[0]]}else arr.push(r)}}
+ const id='d'+nid(),u8=new Uint8Array(rv.f.buf),encd=!!(key&&I.sec),pdf=isPdf(u8),ext=pdf?'.pdf':'.docx',mime=pdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+ try{await docPut(id,new Blob([encd?await encB(key,u8):u8],{type:encd?'application/octet-stream':mime}))}catch(e){toast('This browser couldn’t store the document.')}
+ const now=new Date().toISOString();(I.docs=I.docs||[]).unshift({id,title:rv.f.name.replace(/\.(docx|pdf)$/i,''),name:rv.f.name,mime,file:'rfi/'+slugF(rv.f.name)+ext+(encd?'.enc':''),size:rv.f.size,added:now,enc:encd});
+ I.rfi={name:rv.f.name,at:now};const n=rv.items.filter(x=>x.on).length;RREV=null;save();render();toast(n?n+' item'+(n>1?'s':'')+' added from the RFI.':'The RFI document was saved. Nothing else changed.')}
+async function rfiOpenDoc(id){const d=(IV().docs||[]).find(x=>x.id===id);if(!d)return;const b=await docGet(id);if(!b)return toast('This document’s file is missing from this browser. Connect the halls folder and reload.');
+ let out=b;if(d.enc){const key=await needKey('The stored RFI document is encrypted.');if(!key)return;try{out=new Blob([await decB(key,new Uint8Array(await b.arrayBuffer()))],{type:d.mime||'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}catch(e){return toast('This document couldn’t be decrypted.')}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=d.name||'LDC RFI.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function rfiPick(){const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';inp.onchange=()=>{if(inp.files[0])rfiUpload(inp.files[0]).catch(e=>toast('Couldn’t read the document: '+(e.message||e)))};inp.click()}
+/* --- page --- */
+function iField(I,f){const p=f[0],v=gp(I,p),id='if_'+p.replace(/\./g,'_');
+ return'<div><label class="muted" for="'+id+'">'+esc(f[1])+'</label>'+(f[2]?iSecret(id,p,v):f[3]==='yn'?'<select class="field" id="'+id+'" data-if="'+p+'" data-yn><option value=""></option><option value="y"'+(v===true?' selected':'')+'>Yes</option><option value="n"'+(v===false?' selected':'')+'>No</option></select>'
+  :'<input class="field" id="'+id+'" data-if="'+p+'" value="'+esc(v||'')+'"'+(f[3]?' list="dl_'+id+'"':'')+'>'+(f[3]?'<datalist id="dl_'+id+'">'+f[3].map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist>':''))+'</div>'}
+function iSecret(id,p,v){const pv=plain(v);
+ if(pv===null||(!IKEY&&IV().sec))return'<div class="isec"><input class="field" id="'+id+'" value="'+(v?'••••••••':'')+'" placeholder="'+(v?'':'Locked')+'" disabled><button class="btn sm" data-act="iunlock" title="Unlock passwords"><i class="ti ti-lock"></i></button></div>';
+ if(!IKEY)return'<div class="isec"><input class="field" id="'+id+'" disabled placeholder="Set a passphrase to add passwords"><button class="btn sm" data-act="iunlock" title="Set a passphrase"><i class="ti ti-lock"></i></button></div>';
+ return'<div class="isec"><input class="field" type="password" id="'+id+'" data-ifs="'+p+'" value="'+esc(pv)+'" autocomplete="off"><button class="btn sm" data-act="ishow" title="Show or hide"><i class="ti ti-eye"></i></button><button class="btn sm" data-act="icopy" title="Copy"><i class="ti ti-copy"></i></button></div>'}
+function iTable(I,L){const rows=gp(I,L.p)||[];
+ return(L.t?'<div style="font-weight:500;margin:12px 0 6px">'+esc(L.t)+'</div>':'')+'<div class="itbl"><table><thead><tr>'+L.c.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'<th></th></tr></thead><tbody>'
+  +rows.map((r,i)=>'<tr>'+L.c.map(c=>{const p=L.p+'.'+i+'.'+c[0],id='if_'+p.replace(/\./g,'_');return'<td>'+(c[2]?iSecret(id,p,r[c[0]]):'<input class="field" id="'+id+'" aria-label="'+esc(c[1])+'" data-if="'+p+'" value="'+esc(r[c[0]]||'')+'"'+(c[3]?' list="dl_'+L.p.replace(/\./g,'_')+c[0]+'"':'')+'>')+'</td>'}).join('')
+   +'<td><button class="btn sm" data-act="irm" data-p="'+L.p+'" data-i="'+i+'" aria-label="Remove row"><i class="ti ti-x"></i></button></td></tr>').join('')
+  +'</tbody></table>'+L.c.filter(c=>c[3]).map(c=>'<datalist id="dl_'+L.p.replace(/\./g,'_')+c[0]+'">'+c[3].map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist>').join('')
+  +'</div><button class="btn sm" data-act="iadd" data-p="'+L.p+'" style="margin-top:6px"><i class="ti ti-plus"></i>Add row</button>'}
+function iReview(){const rv=RREV,it=rv.items,ch=it.filter(x=>x.st!=='same'),sm=it.filter(x=>x.st==='same');
+ const val=(x,v)=>x.secret&&v?'••••••':x.yn?ynT(v):esc(v||'');
+ const row=x=>{const i=it.indexOf(x),cur=x.k==='f'?val(x,x.ov):x.k==='r'?(x.o?esc(rowTxt(x.o,x.L)):''):'',nw=x.k==='f'?val(x,x.nv):x.k==='r'?esc(rowTxt(x.row,x.L)):x.k==='pc'?esc(x.pc.accts.length+' account'+(x.pc.accts.length>1?'s':'')):esc(x.nv);
+  return'<tr><td><input type="checkbox" data-rv="'+i+'"'+(x.on?' checked':'')+' aria-label="Use this"></td><td>'+esc(x.sec)+'</td><td>'+esc(x.lab)+'</td><td class="muted">'+cur+'</td><td>'+nw+'</td><td><span class="chip '+(x.st==='new'?'g':x.st==='changed'?'w':'')+'">'+(x.st==='new'?'New':x.st==='changed'?'Changed':'Same')+'</span></td></tr>'};
+ const head='<thead><tr><th></th><th>Section</th><th>Field</th><th>Now in KH Builder</th><th>From the document</th><th></th></tr></thead>';
+ return'<div class="card irev" style="margin-bottom:12px"><b style="font-weight:500">Review the RFI: '+esc(rv.f.name)+'</b><p class="muted" style="margin:4px 0 10px">'+(ch.length?ch.length+' new or changed item'+(ch.length>1?'s are':' is')+' ticked. Untick anything you don’t want, then Apply. Blank answers in the document never clear a field.':'Everything in this document is already in KH Builder.')+'</p>'
+  +(ch.length?'<div class="itbl"><table>'+head+'<tbody>'+ch.map(row).join('')+'</tbody></table></div>':'')
+  +(sm.length?'<details style="margin-top:8px"><summary class="muted">'+sm.length+' item'+(sm.length>1?'s are':' is')+' the same</summary><div class="itbl"><table>'+head+'<tbody>'+sm.map(row).join('')+'</tbody></table></div></details>':'')
+  +'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="rvok"><i class="ti ti-check"></i>Apply</button><button class="btn" data-act="rvall">Tick all</button><button class="btn" data-act="rvnone">Untick all</button><button class="btn" data-act="rvno">Cancel</button></div></div>'}
+function infoPage(){const I=IV(),docs=I.docs||[];
+ const lock=I.sec?(IKEY?'<i class="ti ti-lock-open"></i> Passwords are unlocked until you leave this hall. <button class="btn sm" data-act="ilock">Lock</button><button class="btn sm" data-act="ipchg">Change passphrase</button>'
+   :'<i class="ti ti-lock"></i> Passwords are encrypted. <button class="btn sm pri" data-act="iunlock">Unlock</button><button class="btn sm link" data-act="ireset">Forgot the passphrase? Use the LDC master passphrase</button>')
+  :'<i class="ti ti-lock"></i> Passwords are saved encrypted with a passphrase for this hall. <button class="btn sm pri" data-act="iunlock">Set passphrase</button>';
+ return'<div class="bar"><button class="btn" data-act="go" data-to="#/"><i class="ti ti-arrow-left"></i>Hall setup</button><button class="btn wb" data-act="rfiup"><i class="ti ti-file-upload"></i>Upload LDC RFI document</button></div>'
+ +'<div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px">KH Builder · '+esc(S.hall||'Untitled hall')+'</div><h1>Kingdom Hall information</h1><p class="muted" style="margin:0 0 12px">Computer and account information from the LDC 05.06 Computer / Account RFI. Upload a filled-in RFI, or type it here; changes save automatically.</p>'
+ +(RREV?iReview():'')+'<div class="call info" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+lock+'</div>'
+ +'<div class="card" style="margin-bottom:12px"><b style="font-weight:500">RFI documents</b>'+(docs.length?docs.map(d=>'<div class="pe" style="align-items:center;margin:8px 0 0"><i class="ti ti-file-text" style="font-size:18px;color:var(--ac)"></i><span style="flex:1 1 auto">'+esc(d.name||d.title)+' <span class="muted" style="font-size:12px">'+fmtT(Date.parse(d.added))+' · '+fmtSize(d.size||0)+(d.enc?' · encrypted':'')+'</span></span><button class="btn sm" data-act="idopen" data-id="'+d.id+'"><i class="ti ti-download"></i>Open</button><button class="btn sm" data-act="idrm" data-id="'+d.id+'" aria-label="Remove document"><i class="ti ti-x"></i></button></div>').join(''):'<p class="muted" style="margin:6px 0 0">No RFI uploaded yet.</p>')+'</div>'
+ +RFIS.map(s=>'<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">'+esc(s.t)+'</h3>'+(s.note?'<p class="muted" style="margin:0 0 8px">'+esc(s.note)+'</p>':'')
+  +(s.pcs?(I.pcs||[]).map((pc,k)=>'<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><input class="field" style="max-width:320px;font-weight:500" data-if="pcs.'+k+'.name" value="'+esc(pc.name)+'" aria-label="Computer name"><button class="btn sm" data-act="ipcrm" data-i="'+k+'"><i class="ti ti-trash"></i>Remove computer</button></div>'+iTable(I,RFIPC(k))+'</div>').join('')+'<div style="margin-top:12px"><button class="btn sm" data-act="ipcadd"><i class="ti ti-plus"></i>Add computer</button></div>'
+   :(s.f?'<div class="hdet">'+s.f.map(f=>iField(I,f)).join('')+'</div>':'')+(s.l||[]).map(L=>iTable(I,L)).join(''))+'</div>').join('')}
+/* Hall setup tile */
+function infoTile(){const I=S.info,n=(a)=>a.length;let d;
+ if(!I)d='Computer and account information from the LDC Computer / Account RFI. Upload the hall’s filled-in RFI, or type it in.';
+ else{const ac=(I.pcs||[]).reduce((t,p)=>t+p.accts.length,0),bits=[n(I.tech||[])+' technical contact'+(n(I.tech||[])===1?'':'s'),(I.pcs||[]).length+' computer'+((I.pcs||[]).length===1?'':'s')+' ('+ac+' account'+(ac===1?'':'s')+')'];
+  if(I.net&&I.net.isp)bits.push('internet: '+I.net.isp+(I.net.type?' '+I.net.type:''));if(I.cams&&I.cams.list.length)bits.push(I.cams.list.length+' camera'+(I.cams.list.length>1?'s':''));if(I.net&&I.net.wifi.length)bits.push(I.net.wifi.length+' Wi-Fi network'+(I.net.wifi.length>1?'s':''));
+  d=(I.rfi?'Last RFI: '+I.rfi.name+', '+fmtT(Date.parse(I.rfi.at))+'. ':'Typed in by hand. ')+bits.join(', ')+'.'}
+ return'<div class="card atile"><div><b style="font-weight:500">Kingdom Hall information</b><p class="muted" style="margin:2px 0 0">'+esc(d)+'</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/info"><i class="ti ti-id"></i>Open</button></div></div>'}
+/* clicks and typing on the info page; return true when handled */
+function infoAct(a,d,t){
+ if(a==='rfiup'){rfiPick();return true}
+ if(a==='rvok'){rfiApply().catch(e=>toast('Couldn’t apply: '+(e.message||e)));return true}
+ if(a==='rvno'){RREV=null;render();toast('Nothing was changed.');return true}
+ if(a==='rvall'||a==='rvnone'){RREV.items.forEach(x=>x.on=a==='rvall');render();return true}
+ if(a==='iunlock'){needKey().then(()=>render());return true}
+ if(a==='ilock'){IKEY=null;IDK=null;IPLAIN.clear();render();return true}
+ if(a==='ipchg'){askPass('Change passphrase','Type a new passphrase for this hall. The old one stops working.',true,async v=>{if(v===null)return;await ikSet(v);toast('Passphrase changed.')});return true}
+ if(a==='ireset'){const I=IV();if(!MASTER||!I.sec||I.sec.mid!==MASTER.id||!I.sec.wm)return toast(MASTER?'This hall’s passwords were locked before the LDC master passphrase was set up, so only the hall passphrase opens them.':'The LDC master passphrase isn’t set up in this copy of KH Builder yet.'),true;
+  askPass('Unlock with the LDC master passphrase','Then set a new passphrase for this hall.',false,async v=>{if(v===null)return;const ok=await ikMasterUnlock(v);if(!ok)return false;setTimeout(()=>askPass('Set a new passphrase for this hall','The old hall passphrase stops working.',true,async w=>{if(w===null)return;await ikSet(w);toast('New hall passphrase set.')}));return true});return true}
+ if(a==='ishow'){const f=t.parentNode.querySelector('input');f.type=f.type==='password'?'text':'password';return true}
+ if(a==='icopy'){const f=t.parentNode.querySelector('input');navigator.clipboard.writeText(f.value).then(()=>toast('Copied.'),()=>toast('Couldn’t copy.'));return true}
+ if(a==='iadd'){const I=IW(),L=rfiLists(I).find(x=>x.p===d.p);if(!L)return true;const arr=gp(I,d.p)||(sp(I,d.p,[]),gp(I,d.p));arr.push(Object.fromEntries(L.c.map(c=>[c[0],''])));save();render();return true}
+ if(a==='irm'){const arr=gp(IW(),d.p);if(!arr)return true;const r=arr[+d.i];if(Object.values(r).some(v=>v)&&!twice('irm'+d.p+d.i,'Remove this row?'))return true;arr.splice(+d.i,1);save();render();return true}
+ if(a==='ipcadd'){IW().pcs.push({name:'Computer '+(IW().pcs.length+1),accts:[]});save();render();return true}
+ if(a==='ipcrm'){const I=IW(),pc=I.pcs[+d.i];if(!pc)return true;if(!twice('ipcrm'+d.i,'Remove '+pc.name+' and its accounts?'))return true;I.pcs.splice(+d.i,1);save();render();return true}
+ if(a==='idopen'){rfiOpenDoc(d.id);return true}
+ if(a==='idrm'){if(!twice('idrm'+d.id,'Remove this RFI document? The information it filled in stays.'))return true;const I=IW();I.docs=I.docs.filter(x=>x.id!==d.id);docDel(d.id);save();render();return true}
+ return false}
+const ISEQ={};
+function infoInput(t,d){
+ if(d.rv!==undefined){RREV.items[+d.rv].on=t.checked;return true}
+ if(d.if!==undefined){sp(IW(),d.if,d.yn!==undefined?(t.value==='y'?true:t.value==='n'?false:null):t.value);save();return true}
+ if(d.ifs!==undefined){if(!IKEY)return true;const p=d.ifs,v=t.value,q=ISEQ[p]=(ISEQ[p]||0)+1;encS(IKEY,v).then(e=>{if(ISEQ[p]!==q)return;sp(IW(),p,e);save()});return true}
+ return false}
 function home(){
  return'<div class="bar" style="margin-bottom:12px"><button class="btn" data-hact="home"><i class="ti ti-home"></i>Home</button></div><div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px">KH Builder · '+esc(S.hall||'Untitled hall')+'</div><h1>Hall setup</h1><p class="muted" style="margin:0 0 14px">Add your equipment by category in the Equipment Configurator, then connect it jack by jack or on the graphical editor.</p>'
- +'<div class="card hdet" style="margin-bottom:10px"><div><label class="muted" for="hs_name">Hall name</label><input class="field" id="hs_name" data-hall value="'+esc(S.hall)+'" placeholder="Maple Street Kingdom Hall"></div><div><label class="muted" for="hs_addr">Address</label><input class="field" id="hs_addr" data-hf="addr" value="'+esc(S.addr||'')+'" placeholder="123 Maple Street, Springfield"></div><div><label class="muted" for="hs_congs">Congregations</label><input class="field" id="hs_congs" data-hf="congs" value="'+esc(S.congs||'')+'" placeholder="Maple Street, Springfield Spanish"></div></div>'
- +'<div class="agrid"><div class="card atile"><div><b style="font-weight:500">Graphical editor</b><p class="muted" style="margin:2px 0 0">Place equipment cards and draw the connections between their jacks.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Open editor</button></div></div>'
+ +'<div class="card hdet" style="margin-bottom:10px"><div><label class="muted" for="hs_name">Hall name</label><input class="field" id="hs_name" data-hall value="'+esc(S.hall)+'" placeholder="Maple Street Kingdom Hall"></div><div><label class="muted" for="hs_addr">Address</label><input class="field" id="hs_addr" data-hf="addr" value="'+esc(S.addr||'')+'" placeholder="123 Maple Street, Springfield"></div><div><label class="muted" for="hs_congs">Congregations</label><input class="field" id="hs_congs" data-hf="congs" value="'+esc(S.congs||'')+'" placeholder="Maple Street, Springfield Spanish"></div><div style="grid-column:1/-1"><button class="btn wb" data-act="rfiup"><i class="ti ti-file-upload"></i>Upload LDC RFI document</button></div></div>'
+ +'<div class="agrid">'+infoTile()+'<div class="card atile"><div><b style="font-weight:500">Graphical editor</b><p class="muted" style="margin:2px 0 0">Place equipment cards and draw the connections between their jacks.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/graph"><i class="ti ti-topology-star-3"></i>Open editor</button></div></div>'
  +'<div class="card atile"><div><b style="font-weight:500">Equipment</b><p class="muted" style="margin:2px 0 0">'+S.inst.length+' item'+(S.inst.length===1?'':'s')+' in this hall. Add equipment by category in the configurator, from the equipment database or your own models.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/lib"><i class="ti ti-settings"></i>Equipment Configurator</button></div></div>'
  +'<div class="card atile"><div><b style="font-weight:500">Material takeoff</b><p class="muted" style="margin:2px 0 0">A spreadsheet of this hall’s equipment and cables, with a cable schedule, and printable cable labels.</p></div><div class="acts"><button class="btn wb" data-act="mto"><i class="ti ti-file-spreadsheet"></i>Download takeoff</button><button class="btn wb" data-act="go" data-to="#/labels"><i class="ti ti-tags"></i>Cable labels</button></div></div>'
  +'<div class="card atile"><div><b style="font-weight:500">Installation and user guides</b><p class="muted" style="margin:2px 0 0">Printable guides built from this hall. Save them as PDF from the print dialog.</p></div><div class="acts"><button class="btn wb" data-act="go" data-to="#/guide/install"><i class="ti ti-book"></i>Installation guide</button><button class="btn wb" data-act="go" data-to="#/guide/user"><i class="ti ti-book-2"></i>User guide</button></div></div>'
@@ -450,11 +716,12 @@ function homePage(){const live=KHB.halls.slice().sort((a,b)=>(b.edited||0)-(a.ed
  +(live.length?'<div class="hgrid">'+live.map(tile).join('')+'</div>':'<div class="card muted" style="margin-bottom:12px">No halls yet. Create a new hall, or create the sample hall to look around.</div>')
  +(dead.length?'<details class="card" style="margin-top:12px"'+(HMENU==='del'?' open':'')+'><summary style="cursor:pointer"><b style="font-weight:500">Recently deleted</b> <span class="muted">('+dead.length+')</span></summary><p class="muted" style="margin:6px 0 8px">These are in the halls\\_deleted folder. Restore a hall to bring it back, or delete it for good.</p>'
   +dead.map(h=>'<div class="row hdel"><span style="flex:1 1 auto"><b style="font-weight:500">'+esc(h.name||h.dir)+'</b> <span class="muted">'+(h.deleted?'· deleted '+esc(fmtT(h.deleted)):'')+'</span></span><button class="btn sm" data-hact="restore" data-id="'+esc(h.dir)+'"><i class="ti ti-arrow-back-up"></i>Restore</button><button class="btn sm" data-hact="purge" data-id="'+esc(h.dir)+'"><i class="ti ti-trash-x"></i>Delete forever</button></div>').join('')+'</details>':'')
- +(KHB.root?'<p class="muted" style="margin-top:14px">Halls are saved in the folder <b style="font-weight:500">'+esc(KHB.rootName)+'</b>, one folder per hall. <button class="btn sm" data-hact="pick" style="margin-left:6px"><i class="ti ti-folder-cog"></i>Change folder</button></p>':'')}
+ +(KHB.root?'<p class="muted" style="margin-top:14px">Halls are saved in the folder <b style="font-weight:500">'+esc(KHB.rootName)+'</b>, one folder per hall. <button class="btn sm" data-hact="pick" style="margin-left:6px"><i class="ti ti-folder-cog"></i>Change folder</button></p>':'')
+ +'<p class="muted" style="margin-top:6px">'+(MASTER?'<i class="ti ti-key"></i> The LDC master passphrase can unlock the passwords of every hall (set up '+esc(MASTER.made||'')+').':'<i class="ti ti-key"></i> The LDC master passphrase isn’t set up yet. <button class="btn sm" data-hact="master">Set up the LDC master passphrase</button>')+'</p>'}
 function uniqName(n){const a=KHB.halls.map(h=>h.name);if(!a.includes(n))return n;let k=2;while(a.includes(n+' ('+k+')'))k++;return n+' ('+k+')'}
-function setupFile(s){return{app:'kh-setup',version:'0.5',dbv:s.dbv||(typeof LIB!=='undefined'?LIB.version:''),hc:s.hc,hall:s.hall,addr:s.addr,congs:s.congs,gd:s.gd,models:s.models,inst:s.inst,conns:s.conns,pos:s.pos,locs:s.locs,locc:s.locc,cv:s.cv,lbn:s.lbn,lib:setupLib()}}
+function setupFile(s){return{app:'kh-setup',version:'0.5',dbv:s.dbv||(typeof LIB!=='undefined'?LIB.version:''),hc:s.hc,hall:s.hall,addr:s.addr,congs:s.congs,gd:s.gd,models:s.models,inst:s.inst,conns:s.conns,pos:s.pos,locs:s.locs,locc:s.locc,cv:s.cv,lbn:s.lbn,info:s.info,lib:setupLib()}}
 function dlSetup(s){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(setupFile(s))],{type:'application/json'}));el.download=((s.hall||'kingdom-hall').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'-')||'hall')+'-setup.json';document.body.appendChild(el);el.click();el.remove()}
-const docIds=s=>Object.values((s&&s.models)||{}).flatMap(m=>(m.docs||[]).filter(d=>d.kind==='file').map(d=>d.id));
+const docIds=s=>Object.values((s&&s.models)||{}).flatMap(m=>(m.docs||[]).filter(d=>d.kind==='file').map(d=>d.id)).concat((((s&&s.info)||{}).docs||[]).map(d=>d.id));
 async function hRefresh(){await hList();if(!CUR)render()}
 async function hAddRec(st){const r={id:hNewId(),dir:'',state:st,meta:metaOf(st,{},true),dirty:true,mtime:0};await cPut(r);if(KHB.root){await diskWrite(KHB.root,r);r.dirty=false;await cPut(r)}return r.id}
 async function trashDir(){return KHB.root.getDirectoryHandle('_deleted',{create:true})}
@@ -464,6 +731,7 @@ async function homeAct(a,id){
  if(a==='home'){await hFlush();location.href=hallUrl('');return}
  if(a==='open'){location.href=hallUrl(id);return}
  if(a==='retry'){hFlushDisk();return}
+ if(a==='master'){askPass('Set up the LDC master passphrase','It unlocks the saved passwords of every hall and can’t be recovered if forgotten. KH Builder downloads master-key.json: put it in KH-Builder\\data and rebuild.',true,async v=>{if(v===null)return;await masterMake(v);toast('master-key.json downloaded. Put it in KH-Builder\\data and rebuild.')});return}
  if(a==='connect'||a==='pick'){const ok=await hConnect(a==='pick');if(CUR){if(ok)hStat(KHB.rec&&KHB.rec.dirty?'pending':'saved')}else render();if(ok)toast('Halls are saved in '+KHB.rootName+'.');else if(KHB.err)toast(KHB.err);return}
  if(a==='new'){HNEW=!HNEW;HEDIT='';render();if(HNEW)setTimeout(()=>{const f=$('#hn_name');if(f)f.focus()});return}
  if(a==='cancel'){HNEW=false;HEDIT='';render();return}
@@ -480,6 +748,7 @@ async function homeAct(a,id){
   if(KHB.root){await diskWrite(KHB.root,r);r.dirty=false;await cPut(r)}HEDIT='';await hRefresh();toast('Saved.');return}
  if(a==='dup'){const r=await cGet(id);if(!r)return toast('That hall’s data is missing.');const s=JSON.parse(JSON.stringify(r.state));s.hall=uniqName((s.hall||'Hall')+' (copy)');
   for(const m of Object.values(s.models||{}))m.docs=await Promise.all((m.docs||[]).map(async d=>{if(d.kind!=='file')return d;const c={...d,id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};const b=await docGet(d.id);if(b)await docPut(c.id,b);return c}));
+  if(s.info&&s.info.docs)s.info.docs=await Promise.all(s.info.docs.map(async d=>{const c={...d,id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};const b=await docGet(d.id);if(b)await docPut(c.id,b);return c}));
   await hAddRec(s);await hRefresh();toast('Made '+s.hall+'.');return}
  if(a==='del'){const h=KHB.halls.find(x=>x.id===id);if(!twice('hdel'+id,'This moves '+((h&&h.name)||'the hall')+' to Recently deleted.'))return;if(!(await needRoot()))return;
   const r=await cGet(id);if(!r)return;if(r.dirty||!r.dir||!(await hasDir(KHB.root,r.dir)))await diskWrite(KHB.root,r);const t=await trashDir(),nn=await freeName(t,r.dir);await moveDir(KHB.root,r.dir,t,nn);await setDeleted(t,nn,Date.now());await cDel(id);
@@ -1039,6 +1308,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,d=t.dataset;
  if(a==='migok'){MIG=null;try{localStorage.removeItem(MIGK)}catch(x){}render();return}
  if(libAct(a,d,t))return;
+ if(infoAct(a,d,t))return;
  if(a==='go'){location.hash=d.to;window.scrollTo(0,0)}
  else if(a==='gprint')window.print();
  else if(a==='lblren'){if(!twice('lblren','Renumber the automatic labels from 01? Edited labels and blank cables stay as they are.'))return;snap();renumberLabels();render();toast('Cable labels renumbered.')}
@@ -1091,7 +1361,7 @@ document.addEventListener('click',e=>{
  else if(a==='mto')exportTakeoff();
  else if(a==='exp'){dlSetup(S);toast('Setup file exported')}
  else if(a==='imp')$('#imp').click();
- else if(a==='pok'){const j=PEND;(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});const vm=j.dbv&&j.dbv!==LIB.version?' It was saved with equipment database version '+j.dbv+'; this app has version '+LIB.version+'.':'';S={hall:j.hall||S.hall||'',addr:j.addr!==undefined?j.addr:S.addr,congs:j.congs!==undefined?j.congs:S.congs,gd:j.gd||S.gd,inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,lbn:j.lbn||{},filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside'],models:j.models||{},hc:j.hc};const nm=mergeSetupLib(j.lib);applyLib();PEND=null;UNDO=[];SYNC={};migrateModels();save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' saved with the hall':'')+'.'+vm)}
+ else if(a==='pok'){const j=PEND;(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});const vm=j.dbv&&j.dbv!==LIB.version?' It was saved with equipment database version '+j.dbv+'; this app has version '+LIB.version+'.':'';S={hall:j.hall||S.hall||'',addr:j.addr!==undefined?j.addr:S.addr,congs:j.congs!==undefined?j.congs:S.congs,gd:j.gd||S.gd,inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,lbn:j.lbn||{},filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside'],models:j.models||{},hc:j.hc,info:j.info};const nm=mergeSetupLib(j.lib);applyLib();PEND=null;UNDO=[];SYNC={};migrateModels();save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' saved with the hall':'')+'.'+vm)}
  else if(a==='pno'){PEND=null;render()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.etag){const i=S.inst.find(x=>x.iid===d.etag);if(i){const v=t.value.trim().toUpperCase(),old=i.tag||'',oth=v&&v!==old?S.inst.find(x=>x!==i&&x.tag===v):null;const set=()=>{if(v)i.tag=v;else delete i.tag};
   if(oth){askSwap(v,iname(oth),old,ok=>{if(ok){set();if(old)oth.tag=old;else delete oth.tag;save();toast('Swapped: '+v+' and '+(old||'no label')+'.')}render();reopenCM()});return}
@@ -1109,7 +1379,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.etag){c
  else if(d.cable){const c=S.conns.find(x=>x.id===d.cable);if(c){c.cable=t.value;save();if(t.closest('.pop')){const li=t.closest('.pop').querySelector('[data-clen]');if(li)li.style.display=NOCAB.has(c.cable)?'none':'';const lf=t.closest('.pop').querySelector('[data-clbl]');if(lf){lf.value=c.lbl||'';lf.style.color=lblCol(c.lbl)}popChip(t,c);drawLines()}else render()}}
  else if(d.jack&&multi((portOf(d.jack)||{}).p)){if(!t.value)return;const tp=portOf(t.value);snap();if(!(connMap()[t.value]&&!multi(tp&&tp.p))&&!linked(d.jack,t.value))addConn(d.jack,t.value);save();render()}
  else if(d.jack){const ref=d.jack,cm=connMap(),old=cm[ref];snap();if(old)S.conns=S.conns.filter(c=>c.id!==old.id);if(t.value){const o2=cm[t.value],tp=portOf(t.value);if(!o2||o2===old||multi(tp&&tp.p))addConn(ref,t.value)}save();render()}});
-document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(libInput(t,d))return;if(d.hall!==undefined){S.hall=t.value;document.title=(S.hall||'Untitled hall')+' · KH Builder';save()}else if(d.hf){S[d.hf]=t.value;save()}else if(d.mf){const i=S.inst.find(x=>x.iid===d.id);if(i){const v=t.value.trim();if(v)i[d.mf]=v;else delete i[d.mf];save()}}else if(d.gd){S.gd=S.gd||{};S.gd[d.gd]=t.value;save();const c=document.querySelector('.gcover');if(c){const k=d.gd==='by'?1:2,td=c.querySelectorAll('.cv td')[k*2+1];if(td)td.innerHTML=t.value?esc(t.value):(k===1?GBL:GBS)}}else if(d.rn){const i=S.inst.find(x=>x.iid===d.rn);if(i){const v=t.value.trim();delete i.nm;if(v&&v!==iname(i))i.nm=v;save();const s=document.querySelector('.gc[data-iid="'+i.iid+'"] .gh span');if(s)s.textContent=iname(i)}}else if(d.clen){const c=S.conns.find(x=>x.id===d.clen);if(c){const v=Math.round(+t.value*10)/10;if(v>0)c.len=v;else delete c.len;save();if(t.closest('.pop'))drawLines()}}else if(d.pe==='label'&&t.tagName==='INPUT'){const i=S.inst.find(x=>x.iid===d.iid),p=ownPorts(i).find(q=>q.id===d.pid);if(p){p.label=t.value;save()}}});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(infoInput(t,d))return;if(libInput(t,d))return;if(d.hall!==undefined){S.hall=t.value;document.title=(S.hall||'Untitled hall')+' · KH Builder';save()}else if(d.hf){S[d.hf]=t.value;save()}else if(d.mf){const i=S.inst.find(x=>x.iid===d.id);if(i){const v=t.value.trim();if(v)i[d.mf]=v;else delete i[d.mf];save()}}else if(d.gd){S.gd=S.gd||{};S.gd[d.gd]=t.value;save();const c=document.querySelector('.gcover');if(c){const k=d.gd==='by'?1:2,td=c.querySelectorAll('.cv td')[k*2+1];if(td)td.innerHTML=t.value?esc(t.value):(k===1?GBL:GBS)}}else if(d.rn){const i=S.inst.find(x=>x.iid===d.rn);if(i){const v=t.value.trim();delete i.nm;if(v&&v!==iname(i))i.nm=v;save();const s=document.querySelector('.gc[data-iid="'+i.iid+'"] .gh span');if(s)s.textContent=iname(i)}}else if(d.clen){const c=S.conns.find(x=>x.id===d.clen);if(c){const v=Math.round(+t.value*10)/10;if(v>0)c.len=v;else delete c.len;save();if(t.closest('.pop'))drawLines()}}else if(d.pe==='label'&&t.tagName==='INPUT'){const i=S.inst.find(x=>x.iid===d.iid),p=ownPorts(i).find(q=>q.id===d.pid);if(p){p.label=t.value;save()}}});
 $('#imgf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const i=S.inst.find(x=>x.iid===IMGT);if(!f||!i)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);i.img=c.toDataURL('image/jpeg',.78);i.imgAR=c.height/c.width;save();render();toast('Image added. Drag a jack name to place it on the image.')};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f)});
 $('#imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='kh-setup')throw 0;PEND=j;location.hash='#/';render()}catch(x){toast('That isn’t a setup file from this app.')}};r.readAsText(f)});
 document.addEventListener('dblclick',e=>{const vh=e.target.closest&&e.target.closest('.vh');if(!vh)return;const c=S.conns.find(x=>x.id===vh.dataset.cid);if(!c||!c.via)return;snap();c.via.splice(+vh.dataset.idx,1);if(!c.via.length)delete c.via;save();render()});
@@ -1574,7 +1844,7 @@ function render(){
  const m=h.match(/^#\/(cat|dev)\/(.+)$/);if(m&&m[1]==='cat'){setOpen('cat:'+decodeURIComponent(m[2]),true);location.replace('#/lib');return}
  const oc=$('#cv'),sl=oc?oc.scrollLeft:0,stp=oc?oc.scrollTop:0;
  if(!CUR){a.className='';a.innerHTML=homePage();return}
- a.innerHTML=h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'||h==='#/libdb'||h.startsWith('#/db/')?libPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):m?devPage(m[2]):home();
+ a.innerHTML=h==='#/info'?infoPage():h==='#/labels'?labelsPage():h.startsWith('#/guide/')?guidePage(h.slice(8)):h.startsWith('#/graph')?graphPage():h==='#/lib'||h==='#/libdb'||h.startsWith('#/db/')?libPage():h.startsWith('#/lib/')?libEditPage(decodeURIComponent(h.slice(6))):m?devPage(m[2]):home();
  if(h==='#/labels'||h.startsWith('#/guide/'))applyGZ();
  if(h.startsWith('#/graph')){fitCv();drawLines();const nc=$('#cv');if(oc&&nc){nc.scrollLeft=sl;nc.scrollTop=stp}}}
 if(migrateModels()|S.inst.reduce((n,i)=>n+biFix(i.ports),0))save();
