@@ -582,21 +582,9 @@ function rfiReview(R){const I=IV(),it=[];
   else(s.l||[]).forEach(L=>listItems(L,gp(R,L.p)||[],gp(I,L.p)||[],s.t,L.t||s.t))});
  congNames(R).forEach(n=>it.push({k:'cong',sec:'Hall setup',lab:'Congregations',nv:n,st:'new',on:true}));
  return it}
-/* PDF RFIs (fillable form): PDF.js is loaded from the web only when a PDF is uploaded (Alex, 2026-12-11); Word files work offline. */
-const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/';let PDFP=null;
-function pdfLib(){if(!PDFP)PDFP=import(PDFJS+'pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';return m}).catch(e=>{PDFP=null;throw new Error('KH Builder couldn’t load the PDF reader from the internet. Check the connection, or upload the Word (.docx) RFI instead.')});return PDFP}
-/* form fields of a PDF: {name: value}; check boxes read as true/false */
-async function pdfFields(buf){const L=await pdfLib(),doc=await L.getDocument({data:new Uint8Array(buf.slice(0))}).promise,F=(await doc.getFieldObjects())||{},out={};
- for(const[n,a]of Object.entries(F)){const o=a.find(x=>x.value!==undefined&&x.value!==null&&x.value!=='')||a[0];if(!o)continue;let v=o.value;
-  if(o.type==='checkbox'||o.type==='radiobutton')v=v&&v!=='Off'?(o.type==='radiobutton'?String(v):true):false;out[n]=Array.isArray(v)?v.join(', '):v}
- await doc.destroy();return out}
-function rfiFromFields(F){if(!Object.keys(F).length)throw new Error('This PDF has no form fields. Upload the fillable RFI PDF, or the Word (.docx) RFI.');
- throw new Error('KH Builder can’t read the fillable RFI PDF yet (its field names are still to be mapped). Upload the Word (.docx) RFI for now.')}
-const isPdf=u=>u[0]===0x25&&u[1]===0x50&&u[2]===0x44&&u[3]===0x46;
 async function rfiUpload(f){let R,buf;
- try{buf=await f.arrayBuffer();if(isPdf(new Uint8Array(buf,0,4))){R=rfiFromFields(await pdfFields(buf))}
-  else{const x=await unzipFile(buf,'word/document.xml');if(!x)throw new Error('not a zip');R=rfiParse(x)}}
- catch(e){return toast(/not a zip/.test(e.message)?'This file isn’t the RFI as a PDF or Word (.docx) document.':e.message)}
+ try{buf=await f.arrayBuffer();const x=await unzipFile(buf,'word/document.xml');if(!x)throw new Error('not a zip');R=rfiParse(x)}
+ catch(e){return toast(/not a zip/.test(e.message)?'This file isn’t a Word document (.docx). Upload the filled-in LDC RFI Word form.':e.message)}
  const hasSec=secPaths(R).some(p=>gp(R,p))||!!R.conf.pin;
  if(hasSec||IV().sec){const key=await needKey(hasSec?'This RFI has passwords in it.':'');if(!key)return toast('Upload cancelled. Nothing was changed.')}
  RREV={R,f:{name:f.name,size:f.size,buf},items:rfiReview(R)};location.hash='#/info';render();window.scrollTo(0,0)}
@@ -607,14 +595,14 @@ async function rfiApply(){const rv=RREV;if(!rv)return;const I=IW(),key=IKEY,enc=
   else if(x.k==='pc'){const accts=[];for(const r of x.pc.accts)accts.push({...r,pw:await enc(r.pw)});I.pcs.push({name:x.pc.name,accts})}
   else if(x.k==='r'){const arr=gp(I,x.L.p)||(sp(I,x.L.p,[]),gp(I,x.L.p)),r={};for(const c of x.L.c){const v=x.row[c[0]];r[c[0]]=c[2]?await enc(v):v}
    if(x.o){const t=arr[x.oi];for(const c of x.L.c)if(x.row[c[0]])t[c[0]]=r[c[0]]}else arr.push(r)}}
- const id='d'+nid(),u8=new Uint8Array(rv.f.buf),encd=!!(key&&I.sec),pdf=isPdf(u8),ext=pdf?'.pdf':'.docx',mime=pdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+ const id='d'+nid(),u8=new Uint8Array(rv.f.buf),encd=!!(key&&I.sec),ext='.docx',mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
  try{await docPut(id,new Blob([encd?await encB(key,u8):u8],{type:encd?'application/octet-stream':mime}))}catch(e){toast('This browser couldn’t store the document.')}
- const now=new Date().toISOString();(I.docs=I.docs||[]).unshift({id,title:rv.f.name.replace(/\.(docx|pdf)$/i,''),name:rv.f.name,mime,file:'rfi/'+slugF(rv.f.name)+ext+(encd?'.enc':''),size:rv.f.size,added:now,enc:encd});
+ const now=new Date().toISOString();(I.docs=I.docs||[]).unshift({id,title:rv.f.name.replace(/\.docx$/i,''),name:rv.f.name,mime,file:'rfi/'+slugF(rv.f.name)+ext+(encd?'.enc':''),size:rv.f.size,added:now,enc:encd});
  I.rfi={name:rv.f.name,at:now};const n=rv.items.filter(x=>x.on).length;RREV=null;save();render();toast(n?n+' item'+(n>1?'s':'')+' added from the RFI.':'The RFI document was saved. Nothing else changed.')}
 async function rfiOpenDoc(id){const d=(IV().docs||[]).find(x=>x.id===id);if(!d)return;const b=await docGet(id);if(!b)return toast('This document’s file is missing from this browser. Connect the halls folder and reload.');
  let out=b;if(d.enc){const key=await needKey('The stored RFI document is encrypted.');if(!key)return;try{out=new Blob([await decB(key,new Uint8Array(await b.arrayBuffer()))],{type:d.mime||'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}catch(e){return toast('This document couldn’t be decrypted.')}}
  const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=d.name||'LDC RFI.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-function rfiPick(){const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';inp.onchange=()=>{if(inp.files[0])rfiUpload(inp.files[0]).catch(e=>toast('Couldn’t read the document: '+(e.message||e)))};inp.click()}
+function rfiPick(){const inp=document.createElement('input');inp.type='file';inp.accept='.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';inp.onchange=()=>{if(inp.files[0])rfiUpload(inp.files[0]).catch(e=>toast('Couldn’t read the document: '+(e.message||e)))};inp.click()}
 /* --- page --- */
 function iField(I,f){const p=f[0],v=gp(I,p),id='if_'+p.replace(/\./g,'_');
  return'<div><label class="muted" for="'+id+'">'+esc(f[1])+'</label>'+(f[2]?iSecret(id,p,v):f[3]==='yn'?'<select class="field" id="'+id+'" data-if="'+p+'" data-yn><option value=""></option><option value="y"'+(v===true?' selected':'')+'>Yes</option><option value="n"'+(v===false?' selected':'')+'>No</option></select>'
