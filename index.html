@@ -1351,7 +1351,7 @@ document.addEventListener('click',e=>{
  else if(a==='imp')$('#imp').click();
  else if(a==='pok'){const j=PEND;(j.inst||[]).forEach(i=>{if(i.img&&String(i.img).indexOf('data:image/')!==0){delete i.img}});const vm=j.dbv&&j.dbv!==LIB.version?' It was saved with equipment database version '+j.dbv+'; this app has version '+LIB.version+'.':'';S={hall:j.hall||S.hall||'',addr:j.addr!==undefined?j.addr:S.addr,congs:j.congs!==undefined?j.congs:S.congs,gd:j.gd||S.gd,inst:j.inst||[],conns:j.conns||[],pos:j.pos||{},cv:j.cv,locc:j.locc,lbn:j.lbn||{},filter:{},locs:j.locs||['Sound console','Stage','Network rack','Ceiling','Outside'],models:j.models||{},hc:j.hc,info:j.info};const nm=mergeSetupLib(j.lib);applyLib();PEND=null;UNDO=[];SYNC={};migrateModels();save();render();toast('Setup imported'+(nm?', with '+nm+' model'+(nm>1?'s':'')+' saved with the hall':'')+'.'+vm)}
  else if(a==='pno'){PEND=null;render()}});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.etag){const i=S.inst.find(x=>x.iid===d.etag);if(i){const v=t.value.trim().toUpperCase(),old=i.tag||'',oth=v&&v!==old?S.inst.find(x=>x!==i&&x.tag===v):null;const set=()=>{if(v)i.tag=v;else delete i.tag};
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.etag){const i=S.inst.find(x=>x.iid===d.etag);if(i){const v=t.value.trim().toUpperCase(),old=i.tag||'',oth=v&&v!==old?S.inst.find(x=>x!==i&&x.tag===v&&!(cat(i)==='Power'&&cat(x)==='Power')):null;const set=()=>{if(v)i.tag=v;else delete i.tag};
   if(oth){askSwap(v,iname(oth),old,ok=>{if(ok){set();if(old)oth.tag=old;else delete oth.tag;save();toast('Swapped: '+v+' and '+(old||'no label')+'.')}render();reopenCM()});return}
   set();save();render();reopenCM()}return}if(d.mfs){const i=S.inst.find(x=>x.iid===d.id);if(i){if(t.value)i[d.mfs]=t.value;else delete i[d.mfs];save();render()}return}if(libChange(t,d))return;
  if(d.clbl){const c=S.conns.find(x=>x.id===d.clbl);if(!c)return;const v=t.value.trim().toUpperCase().replace(/\s+/g,''),old=c.lbl||'',oth=v&&v!==old?S.conns.find(x=>x!==c&&x.lbl===v):null;
@@ -1607,7 +1607,8 @@ function gRackSVG(r){const placed=r.items.filter(i=>+i.ru>0),max=Math.max(r.unit
  return'<div class="gdia rk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 '+(x0+W+10)+' '+(max*U+8)+'"><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fafaf7"/><line x1="0" y1="0" x2="0" y2="8" stroke="#e3e1d9" stroke-width="3"/></pattern></defs>'+h+'</svg></div>'}
 /* equipment tags: role code + number, e.g. AMP1, MIC2, WP1 */
 const TAGC={amp:'AMP',module:'MOD',wireless_rx:'RX',wireless_tx:'TX',mic:'MIC',wallplate:'WP',speaker:'SPK',volume:'VOL',switch:'SW',interface:'IF',di:'DI',als_tx:'ALS',als_rx:'ALR',computer:'PC',monitor:'MON',display:'DSP',camera:'CAM',capture:'CAP',converter:'CNV',sdi_dist:'DA',router:'RTR',ap:'AP',nvr:'NVR',ipcam:'IPC',viewport:'VP',patch:'PP',power:'PWR',rack:'RK',accessory:'ACC',gear:'EQ',custom:'EQ'};
-/* Equipment labels (Alex, 2026-12-09): blank by default, stored per card as i.tag. Auto gives the role prefix plus the next free number (AMP1, WP2);
+/* Power items may share a label with other Power items (Alex, 2026-12-11); every other label stays unique (askSwap).
+   Equipment labels (Alex, 2026-12-09): blank by default, stored per card as i.tag. Auto gives the role prefix plus the next free number (AMP1, WP2);
    Clear removes it. Label all / Clear all on the label sheet. */
 const TAGID={privacy:'PSW',wall_outlet:'REC',ups:'UPS'};
 const tagPfx=i=>TAGID[lib(i).id]||(lib(i).role==='power'?'PDU':TAGC[lib(i).role]||'EQ');
