@@ -279,7 +279,7 @@ const CUR=KHB.cur,HFLAG=KHB.flag;
 const MIGK=CUR?'khs_mig_'+CUR:'khs_mig';
 function hallUrl(id){return location.pathname+(id?'?hall='+encodeURIComponent(id):'')+'#/'}
 let S=load(),UNDO=[],PEND=null,uid=0,GEXP={};
-function load(){let s=CUR&&KHB.state?KHB.state:{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];s.models=s.models||{};return s}
+function load(){let s=CUR&&KHB.state?KHB.state:{};s.hall=s.hall||'';s.inst=s.inst||[];s.conns=s.conns||[];s.pos=s.pos||{};s.filter=s.filter||{};s.locs=s.locs||['Sound console','Stage','Network rack','Ceiling','Outside'];s.models=s.models||{};{const ids=new Set(s.inst.map(i=>i.iid));s.conns=s.conns.filter(c=>ids.has(String(c.a).split('|')[0])&&ids.has(String(c.b).split('|')[0]))}return s}
 /* USB, SFP and Ethernet jacks are always two-way (Alex, 2026-12-10): enforced on the library, every model and every card */
 const BIT=new Set(['usb','sfp','rj45']);
 function biFix(ps){let n=0;(ps||[]).forEach(p=>{if(BIT.has(p.type)&&p.dir!=='bi'){p.dir='bi';n++}});return n}
@@ -302,8 +302,8 @@ function connsOf(ref){return S.conns.filter(c=>c.a===ref||c.b===ref)}
 function linked(r1,r2){return S.conns.some(c=>(c.a===r1&&c.b===r2)||(c.a===r2&&c.b===r1))}
 function candidates(ref,cm,withinInst){const A=portOf(ref);if(!A)return[];const out=[];S.inst.forEach(i=>{if(i===A.i)return;if(withinInst&&i!==withinInst)return;ports(i).forEach(p=>{const r=pref(i,p);if(cm[r]&&!multi(p))return;if(multi(p)&&linked(ref,r))return;if(!dirOK(A.p,p))return;if(!fits(A.p.type,p.type).length)return;out.push({i,p,ref:r})})});return out}
 function addConn(r1,r2,r1Src){const A=portOf(r1),B=portOf(r2);if(!A||!B)return;let src=r1;if(A.p.dir==='out'||B.p.dir==='in')src=r1;else if(B.p.dir==='out'||A.p.dir==='in')src=r2;else if(r1Src===false)src=r2;const a=src,b=src===r1?r2:r1,f=fits(A.p.type,B.p.type);S.conns.push({id:nid(),a,b,cable:f[0]?f[0].id:''})}
-function snap(){UNDO.push(JSON.stringify({c:S.conns,p:S.pos,n:S.inst.map(i=>i.iid),x:S.inst.filter(i=>i.ex).map(i=>i.iid)}));if(UNDO.length>30)UNDO.shift()}
-function undo(){if(!UNDO.length)return toast('Nothing to undo.');const u=JSON.parse(UNDO.pop());if(Array.isArray(u))S.conns=u;else{S.conns=u.c;S.pos=u.p;if(u.n){const keep=new Set(u.n);S.inst=S.inst.filter(i=>keep.has(i.iid));SEL=new Set([...SEL].filter(x=>keep.has(x)))}if(u.x){const ex=new Set(u.x);S.inst.forEach(i=>{if(ex.has(i.iid))i.ex=true;else delete i.ex})}}save();render()}
+function snap(){UNDO.push(JSON.stringify({c:S.conns,p:S.pos,n:S.inst.map(i=>i.iid),x:S.inst.filter(i=>i.ex).map(i=>i.iid),i:S.inst.map(i=>{const o={...i};delete o.img;return o})}));if(UNDO.length>30)UNDO.shift()}
+function undo(){if(!UNDO.length)return toast('Nothing to undo.');const u=JSON.parse(UNDO.pop());if(Array.isArray(u))S.conns=u;else{S.conns=u.c;S.pos=u.p;if(u.n){const keep=new Set(u.n),have=new Map(S.inst.map(i=>[i.iid,i])),was=new Map((u.i||[]).map(i=>[i.iid,i]));/* cards deleted since the snapshot come back with their saved data (same order); cards added since go away */S.inst=u.n.map(id=>have.get(id)||was.get(id)).filter(Boolean);SEL=new Set([...SEL].filter(x=>keep.has(x)))}{const ids=new Set(S.inst.map(i=>i.iid));S.conns=S.conns.filter(c=>ids.has(c.a.split('|')[0])&&ids.has(c.b.split('|')[0]))}if(u.x){const ex=new Set(u.x);S.inst.forEach(i=>{if(ex.has(i.iid))i.ex=true;else delete i.ex})}}save();render()}
 function dropInst(id){S.conns=S.conns.filter(c=>c.a.split('|')[0]!==id&&c.b.split('|')[0]!==id);S.inst=S.inst.filter(i=>i.iid!==id);delete S.pos[id]}
 function jacksOf(i){const cm=connMap(),ps=ports(i);return[ps.filter(p=>cm[pref(i,p)]).length,ps.length]}
 
