@@ -53,7 +53,7 @@ index.html opens on the home page (list of halls; Alex will grow it over the com
 - Source gear list: LDC_LV_AV_Items.xlsx (LDC AV low-voltage supplies).
 
 ## Hosting (Alex, 2026-12-11)
-Both repos are public on GitHub with GitHub Pages from `main` / root: KH Builder runs at https://tyeten.github.io/KH-Builder/ and the database at https://tyeten.github.io/KH-Equipment-Database/ (so `../KH-Equipment-Database/` paths work on the web too). A push to `main` updates the site in 1-2 minutes; checking the live site is how Alex verifies what is on GitHub. Halls stay on each computer (folder picker in Chrome/Edge), never in the repo except the Sample hall. Alex may make the repos private again later (free plan: the site then goes offline).
+Both repos are public on GitHub with GitHub Pages from `main` / root: KH Builder runs at https://tyeten.github.io/KH-Builder/ and the database at https://tyeten.github.io/KH-Equipment-Database/ (so `../KH-Equipment-Database/` paths work on the web too). A push to `main` updates the site in 1-2 minutes; checking the live site is how Alex verifies what is on GitHub. Halls stay on each computer (folder picker in Chrome/Edge), never in the repo except the Sample hall. Alex may make the repos private again later (free plan: the site then goes offline). Database publishing is locked to invited collaborators with a GitHub Action check before deploy (see the database repo CLAUDE.md, "Who can publish"); KH Builder still just reads equipment.js.
 
 ## Testing
 Playwright headless tests in `tests/` (t2-t8.py; they point to file:///home/claude/index.html and a scratchpad path, so adjust paths). Run Python with `python3 -I`. Load the sample hall via the "Load sample hall" button.
