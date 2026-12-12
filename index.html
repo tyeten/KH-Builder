@@ -714,7 +714,7 @@ function homePage(){const live=KHB.halls.slice().sort((a,b)=>(b.edited||0)-(a.ed
   +(HEDIT===h.id?'<div class="hmenu">'+hallForm('he',h,'rensave','Save')+'</div>':'')+'</div>';
  return'<div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px">KH Builder</div><h1>Kingdom Halls</h1><p class="muted" style="margin:0 0 14px">Each hall has its own equipment, connections, labels and guides. Open a hall to work on its setup.</p>'
  +connCard()+(KHB.err?'<div class="call" style="margin-bottom:12px"><b style="font-weight:500">Something went wrong with the halls folder.</b> '+esc(KHB.err)+'</div>':'')
- +'<div class="row" style="margin-bottom:12px"><button class="btn pri" data-hact="new"><i class="ti ti-plus"></i>Create new hall</button><button class="btn" data-hact="sample"><i class="ti ti-flask"></i>Create sample hall</button><button class="btn" data-hact="imp"><i class="ti ti-upload"></i>Import hall</button><a class="btn" href="../KH-Equipment-Database/index.html" target="_blank" rel="noopener" style="text-decoration:none;color:#000;background:#d9d9d9;border-color:#bdbdbd"><i class="ti ti-database"></i>Equipment Database'+(BASE&&BASE.version?' v.'+BASE.version:'')+'</a></div>'
+ +'<div class="row" style="margin-bottom:12px"><button class="btn pri" data-hact="new"><i class="ti ti-plus"></i>Create new hall</button><button class="btn" data-hact="sample"><i class="ti ti-flask"></i>Create sample hall</button><button class="btn" data-hact="imp"><i class="ti ti-upload"></i>Import hall</button><a class="btn" id="dbbtn" href="../KH-Equipment-Database/index.html" target="_blank" rel="noopener" style="text-decoration:none;color:#000;background:#d9d9d9;border-color:#bdbdbd"><i class="ti ti-database"></i>Equipment Database'+(BASE&&BASE.version?' v.'+BASE.version:'')+'</a></div>'
  +(HNEW?'<div class="card" style="margin-bottom:12px"><b style="font-weight:500">New hall</b><p class="muted" style="margin:2px 0 10px">Only the name is needed. You can change these later on the hall’s setup page.</p>'+hallForm('hn',{},'create','Create hall')+'</div>':'')
  +(live.length?'<div class="hgrid">'+live.map(tile).join('')+'</div>':'<div class="card muted" style="margin-bottom:12px">No halls yet. Create a new hall, or create the sample hall to look around.</div>')
  +(dead.length?'<details class="card" style="margin-top:12px"'+(HMENU==='del'?' open':'')+'><summary style="cursor:pointer"><b style="font-weight:500">Recently deleted</b> <span class="muted">('+dead.length+')</span></summary><p class="muted" style="margin:6px 0 8px">These are in the halls\\_deleted folder. Restore a hall to bring it back, or delete it for good.</p>'
@@ -1890,10 +1890,11 @@ function checkDb(force,auto){const now=Date.now();if(DBBUSY||(!force&&now-DBCHK<
   s.onload=()=>{const d=window.KH_EQUIPMENT_DB;window.KH_EQUIPMENT_DB=keep;s.remove();if(!d||!Array.isArray(d.items))return one(k+1);fin(d,u)};
   s.onerror=()=>{window.KH_EQUIPMENT_DB=keep;s.remove();one(k+1)};s.src=u+(/^https?:/.test(u)?(u.indexOf('?')<0?'?':'&')+'t='+now:'');document.head.appendChild(s)};
  one(0)}
-function dbBar(){const b=$('#dbbar');if(!b)return;if(!DBNEW){b.hidden=true;b.innerHTML='';return}
+function dbBtn(){const x=$('#dbbtn');if(!x)return;const n=!!DBNEW;x.innerHTML='<i class="ti ti-database"></i>Equipment Database'+(BASE&&BASE.version?' v.'+BASE.version:'')+(n?' · v.'+DBNEW.version+' available':'');x.style.background=n?'#ffd9d6':'#d9d9d9';x.title=n?'GitHub has a newer equipment database than this copy of KH Builder. Open an Equipment Configurator to update.':'KH Builder has the latest equipment database.'}
+function dbBar(){dbBtn();const b=$('#dbbar');if(!b)return;if(!DBNEW){b.hidden=true;b.innerHTML='';return}
  b.innerHTML='<i class="ti ti-alert-triangle"></i><span><b style="font-weight:600">Equipment database update needed.</b> Version '+DBNEW.version+(DBNEW.updated?' (published '+esc(DBNEW.updated)+')':'')+' is available; KH Builder is using version '+BASE.version+'.</span><button class="btn sm" data-act="dbsync"><i class="ti ti-refresh"></i>Resync database</button>';
  b.hidden=false;if(location.hash.startsWith('#/graph'))fitCv()}
-const dbTick=()=>{const h=location.hash||'';if(h==='#/lib')checkDb(true,true);else if(/^#\/(lib|dev)\//.test(h))checkDb()};
+const dbTick=()=>{const h=location.hash||'';if(h==='#/lib')checkDb(true,true);else if(/^#\/(lib|dev)\//.test(h))checkDb();else if(!CUR)checkDb(true)};
 window.addEventListener('hashchange',dbTick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDb()});
 window.addEventListener('storage',e=>{if(e.key==='khdb_pub')checkDb(true,location.hash==='#/lib'||GADD)});
@@ -1903,7 +1904,7 @@ if(CUR){document.title=(S.hall||'Untitled hall')+' · KH Builder';
  if(S._implib){mergeSetupLib(S._implib);delete S._implib;applyLib();migrateModels();save()}
  if(HFLAG){if(HFLAG==='sample'){if(BASE.items.length){sample();save()}else setTimeout(()=>toast('The sample hall takes its models from the equipment database, which isn’t loaded.'),50)}history.replaceState(null,'',hallUrl(CUR))}}
 else document.title='KH Builder';
-window.addEventListener('hashchange',render);render();dbTick();
+window.addEventListener("hashchange",render);render();dbTick();new MutationObserver(()=>{const x=$("#dbbtn");if(x&&!x.dataset.o){x.dataset.o=1;dbBtn()}}).observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
